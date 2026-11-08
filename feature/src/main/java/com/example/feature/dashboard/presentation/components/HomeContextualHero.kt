@@ -97,7 +97,7 @@ fun HomeContextualHero(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = hijriDate.ifBlank { "23 جمادى الأولى 1448" },
+                text = hijriDate.ifBlank { "التاريخ الهجري غير متاح" },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colors.textSecondary
             )
@@ -116,7 +116,7 @@ fun HomeContextualHero(
                     tint = if (isDark) Color(0xFF6ED9C5) else Color(0xFF2C6D9E)
                 )
                 Text(
-                    text = location.ifBlank { "حلب" },
+                    text = location.ifBlank { "الموقع غير محدد" },
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     color = colors.textPrimary
                 )
@@ -176,25 +176,37 @@ fun HomeContextualHero(
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = Color.White
                             )
-                            if (countdownText.isNotBlank()) {
-                                Text(
-                                    text = "الوقت المتبقي للصلاة",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFB0C4DE)
-                                )
+                            val hasValidCountdown = countdownText.isNotBlank() && countdownText != "—"
+                            val prayerStateLabel = when {
+                                hasValidCountdown -> countdownText
+                                location.contains("غير متاح") || location.contains("غير متوفر") || location == "الموقع غير محدد" -> "الموقع غير محدد"
+                                location.contains("جاري") || location.contains("جارٍ") -> "جارٍ حساب المواقيت"
+                                nextPrayerName.isBlank() || nextPrayerName == "—" -> "تعذر الحصول على المواقيت"
+                                else -> "المواقيت جاهزة"
                             }
+                            Text(
+                                text = if (hasValidCountdown) "الوقت المتبقي للصلاة" else "حالة المواقيت",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFB0C4DE)
+                            )
                             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                             Text(
-                                text = countdownText.ifBlank { "01:04:07" },
-                                style = if (fontScale > 1.3f) {
-                                    MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        textDirection = TextDirection.Ltr
-                                    )
+                                text = prayerStateLabel,
+                                style = if (hasValidCountdown) {
+                                    if (fontScale > 1.3f) {
+                                        MaterialTheme.typography.titleLarge.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            textDirection = TextDirection.Ltr
+                                        )
+                                    } else {
+                                        MaterialTheme.typography.headlineMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            textDirection = TextDirection.Ltr
+                                        )
+                                    }
                                 } else {
-                                    MaterialTheme.typography.headlineMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        textDirection = TextDirection.Ltr
+                                    MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold
                                     )
                                 },
                                 maxLines = 1,

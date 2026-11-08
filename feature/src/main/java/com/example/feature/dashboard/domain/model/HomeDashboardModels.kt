@@ -65,7 +65,11 @@ data class HomeAsmaSummary(
 
 data class HomeCharitySummary(
     val offersCount: Int,
-    val requestsCount: Int
+    val requestsCount: Int,
+    val userOffersCount: Int = 0,
+    val userRequestsCount: Int = 0,
+    val demoOffersCount: Int = 0,
+    val demoRequestsCount: Int = 0
 )
 
 data class HomeDailyActivityItem(
@@ -80,7 +84,8 @@ data class HomeDailyActivityItem(
 
 data class HomeDailyActivitySummary(
     val dateKey: String,
-    val items: List<HomeDailyActivityItem>
+    val items: List<HomeDailyActivityItem>,
+    val completedDates: Set<String> = emptySet()
 )
 
 data class HomeDateSummary(

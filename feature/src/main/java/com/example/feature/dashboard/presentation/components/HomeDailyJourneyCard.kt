@@ -29,6 +29,8 @@ fun HomeDailyJourneyCard(
     onGoToChecklist: () -> Unit,
     modifier: Modifier = Modifier,
     activities: List<DailyActivityItemData> = emptyList(),
+    prayerCurrent: Int? = null,
+    prayerTarget: Int? = null,
     onPrayerClick: () -> Unit = onGoToChecklist,
     onQuranClick: () -> Unit = onGoToChecklist,
     onAzkarClick: () -> Unit = onGoToChecklist
@@ -83,8 +85,8 @@ fun HomeDailyJourneyCard(
             JourneyProgressCard(
                 title = stringResource(R.string.polish_service_prayer),
                 icon = Icons.Outlined.Mosque,
-                current = null,
-                target = null,
+                current = prayerCurrent,
+                target = prayerTarget,
                 onClick = onPrayerClick,
                 modifier = Modifier.weight(1f)
             )

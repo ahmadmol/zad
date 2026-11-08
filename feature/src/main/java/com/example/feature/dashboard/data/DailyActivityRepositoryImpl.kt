@@ -25,8 +25,9 @@ class DailyActivityRepositoryImpl(
         combine(
             userPreferences.dailyActivitySnapshot,
             dayFlow(),
-            azkarDao?.getAllAzkar() ?: kotlinx.coroutines.flow.flowOf(emptyList())
-        ) { snapshot, today, rows ->
+            azkarDao?.getAllAzkar() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+            userPreferences.dailyCompletedDates
+        ) { snapshot, today, rows, completedDates ->
             val counts = if (snapshot.first == today) snapshot.second else emptyMap()
             // Room owns accepted taps. Recover a lagging secondary summary after process
             // interruption without replaying writes or inferring from lifetime counts.
@@ -35,7 +36,16 @@ class DailyActivityRepositoryImpl(
                 .sumOf { it.dailyProgress.coerceAtLeast(0).toLong() }
                 .coerceAtMost(DailyActivityIds.targetFor(DailyActivityIds.TASBEEH).toLong()).toInt()
             val recovered = counts + (DailyActivityIds.TASBEEH to maxOf(counts[DailyActivityIds.TASBEEH] ?: 0, recorded))
-            HomeDailyActivitySummary(dateKey=today,items=DailyActivityMapper.mapItems(recovered))
+            val effectiveCompletedDates = if (recovered.values.any { it > 0 }) {
+                completedDates + today
+            } else {
+                completedDates
+            }
+            HomeDailyActivitySummary(
+                dateKey = today,
+                items = DailyActivityMapper.mapItems(recovered),
+                completedDates = effectiveCompletedDates
+            )
         }.distinctUntilChanged()
 
     override suspend fun increment(activityId: String): Result<Unit> = runCatching {

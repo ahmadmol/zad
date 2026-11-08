@@ -20,6 +20,7 @@ class DailyActivityCounterRecoveryTest {
         id=id,text="synthetic",category=category,targetCount=0,currentCount=900,dailyProgress=count,lastUpdatedDate=day)
     private fun repository(prefDay:String,prefCount:Int,rows:List<ZikrEntity>):DailyActivityRepositoryImpl {
         every {prefs.dailyActivitySnapshot} returns flowOf(prefDay to mapOf(DailyActivityIds.TASBEEH to prefCount))
+        every {prefs.dailyCompletedDates} returns flowOf(emptySet())
         every {dao.getAllAzkar()} returns flowOf(rows)
         return DailyActivityRepositoryImpl(prefs,clock,dao)
     }

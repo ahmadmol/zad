@@ -67,6 +67,10 @@ data class HomeDashboardUiState(
                 dailyZikrPercentage = dhikrContent?.percentageLabel ?: "٠٪",
                 communityOffersCount = charityContent?.offersCount ?: 0,
                 communityRequestsCount = charityContent?.requestsCount ?: 0,
+                userOffersCount = charityContent?.userOffersCount ?: 0,
+                userRequestsCount = charityContent?.userRequestsCount ?: 0,
+                demoOffersCount = charityContent?.demoOffersCount ?: 0,
+                demoRequestsCount = charityContent?.demoRequestsCount ?: 0,
                 dailyDuas = dhikrContent?.previewItems?.map {
                     Zikr(
                         id = it.id,
@@ -127,6 +131,10 @@ data class HomeDashboardData(
     val dailyZikrPercentage: String = "٠٪",
     val communityOffersCount: Int = 0,
     val communityRequestsCount: Int = 0,
+    val userOffersCount: Int = 0,
+    val userRequestsCount: Int = 0,
+    val demoOffersCount: Int = 0,
+    val demoRequestsCount: Int = 0,
     val dailyDuas: List<Zikr> = emptyList(),
     val dailyActivities: List<DailyActivityItemData> = emptyList(),
     val lastReadSurahId: Int? = null,
@@ -153,5 +161,6 @@ sealed interface HomeDashboardAction {
     data class OnUpdatePrePrayerNotification(val minutes: Int) : HomeDashboardAction
     data class OnUpdateIqamahNotification(val minutes: Int) : HomeDashboardAction
     data class OnUpdateNotificationSound(val type: String) : HomeDashboardAction
+    data class OnToggleActivityComplete(val activityId: String) : HomeDashboardAction
     data object OnRetryPrayer : HomeDashboardAction
 }

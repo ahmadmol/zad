@@ -88,7 +88,16 @@ class ObserveHomePrayerSummaryUseCase(
             }.orEmpty()
 
             val locationLabel = when (location) {
-                is PrayerLocationState.Available -> location.location.displayName
+                is PrayerLocationState.Available -> {
+                    when (location.source) {
+                        com.example.feature.prayer.domain.model.PrayerLocationSource.Manual ->
+                            "${location.location.displayName} (يدوي)"
+                        com.example.feature.prayer.domain.model.PrayerLocationSource.Saved ->
+                            "${location.location.displayName} (محفوظ)"
+                        com.example.feature.prayer.domain.model.PrayerLocationSource.Device ->
+                            location.location.displayName
+                    }
+                }
                 is PrayerLocationState.Unavailable -> "الموقع غير متاح"
                 PrayerLocationState.Loading -> "جاري تحديد الموقع..."
             }
@@ -203,10 +212,21 @@ class ObserveHomeCharitySummaryUseCase(
                 if (donations.isEmpty()) {
                     HomeSectionState.Empty()
                 } else {
+                    val userOffers = donations.count { it.type == "OFFER" && it.origin == "USER" }
+                    val userRequests = donations.count { it.type == "REQUEST" && it.origin == "USER" }
+                    val demoOffers = donations.count { it.type == "OFFER" && it.origin == "DEMO" }
+                    val demoRequests = donations.count { it.type == "REQUEST" && it.origin == "DEMO" }
+                    val totalOffers = donations.count { it.type == "OFFER" }
+                    val totalRequests = donations.count { it.type == "REQUEST" }
+
                     HomeSectionState.Content(
                         HomeCharitySummary(
-                            offersCount = donations.count { it.type == "OFFER" },
-                            requestsCount = donations.count { it.type == "REQUEST" }
+                            offersCount = totalOffers,
+                            requestsCount = totalRequests,
+                            userOffersCount = userOffers,
+                            userRequestsCount = userRequests,
+                            demoOffersCount = demoOffers,
+                            demoRequestsCount = demoRequests
                         )
                     )
                 }

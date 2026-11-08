@@ -81,8 +81,18 @@ fun SupportScreen(onBack: () -> Unit, approvedEmail: String? = IhsanPublicSuppor
                         openExternalActivity(context, Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", contact, null))
                             .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body))
                     }, enabled = message.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("فتح تطبيق البريد") }
-                    else Text("لم تُحدد وسيلة تواصل معتمدة للنشر بعد. يمكنك الاحتفاظ بالنص المنسوخ؛ لم يُرسل بلاغ أو يُفتح طلب دعم.",
-                        style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+                    else Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = IhsanTheme.colors.surfaceMint,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "ملاحظة: لا يتوفر خادم أو بريد إلكتروني معتمد لتلقي الرسائل تلقائياً حالياً. يتم نسخ مسودتك إلى الحافظة عند الضغط على «نسخ الرسالة»؛ لم يُرسل بلاغ تلقائي ولم يُفتح طلب دعم.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = IhsanTheme.colors.textSecondary,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
                 }
             }
             item(key = "support_about") {

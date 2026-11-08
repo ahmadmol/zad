@@ -55,7 +55,10 @@ import com.example.feature.dashboard.presentation.components.HomeLiveStreamCard
 import com.example.feature.prayer.presentation.CitySelectionBottomSheet
 import com.example.feature.prayer.presentation.PrayerDetailsBottomSheet
 import com.example.feature.prayer.presentation.PrayerSettingsBottomSheet
+import com.example.feature.prayer.domain.repository.ManualPrayerLogRepository
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
+import java.time.LocalDate
 
 data class HomeIslamicAction(
     val title: String,
@@ -135,19 +138,44 @@ fun HomeDashboardScreen(
         }
     }
 
+    val prayerLogRepo: ManualPrayerLogRepository = koinInject()
+    val today by com.example.feature.core.util.rememberCurrentDate()
+    val todayPrayerSummary by remember(today, prayerLogRepo) {
+        prayerLogRepo.observeDay(today)
+    }.collectAsStateWithLifecycle(initialValue = null)
+
     val data = uiState.data
     val activePrayer = data.allPrayers.firstOrNull { it.isActive }
     val listState = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), state = listState,
         contentPadding = PaddingValues(bottom = 24.dp)) {
         item(key = "home_header_prayer") {
-            HomeContextualHero(location = data.location, hijriDate = data.hijriDate,
-                currentPrayerName = activePrayer?.nameAr.orEmpty(), countdownText = data.nextPrayerTimeLeft,
-                nextPrayerName = data.nextPrayerName, nextPrayerTime = data.nextPrayerTimeLabel,
-                dailyVerseText = data.dailyVerse, dailyVerseSource = data.dailyVerseSource,
-                onNotificationClick = onNavigateToReminders, onSearchClick = onNavigateToSearch,
-                onQiblaClick = onNavigateToQibla, onPrayerClick = onNavigateToPrayer,
-                onLocationClick = { viewModel.onAction(HomeDashboardAction.OnShowCitySelection) }, userName = data.userName)
+            HomeContextualHero(
+                location = data.location,
+                hijriDate = data.hijriDate,
+                currentPrayerName = activePrayer?.nameAr.orEmpty(),
+                countdownText = data.nextPrayerTimeLeft,
+                nextPrayerName = data.nextPrayerName,
+                nextPrayerTime = data.nextPrayerTimeLabel,
+                dailyVerseText = data.dailyVerse,
+                dailyVerseSource = data.dailyVerseSource,
+                onNotificationClick = onNavigateToReminders,
+                onSearchClick = onNavigateToSearch,
+                onQiblaClick = onNavigateToQibla,
+                onPrayerClick = {
+                    val prayerIdx = data.allPrayers.indexOfFirst { it.timestamp == data.nextPrayerEpochMillis }.takeIf { it >= 0 }
+                        ?: data.allPrayers.indexOfFirst { it.nameAr == data.nextPrayerName }.takeIf { it >= 0 }
+                        ?: data.allPrayers.indexOfFirst { it.isActive }.takeIf { it >= 0 }
+                        ?: 0
+                    if (data.allPrayers.isNotEmpty()) {
+                        viewModel.onAction(HomeDashboardAction.OnPrayerClick(prayerIdx))
+                    } else {
+                        onNavigateToPrayer()
+                    }
+                },
+                onLocationClick = { viewModel.onAction(HomeDashboardAction.OnShowCitySelection) },
+                userName = data.userName
+            )
         }
         item(key = "home_notices") {
             Column(Modifier.padding(horizontal = 20.dp)) {
@@ -160,14 +188,25 @@ fun HomeDashboardScreen(
         }
         item(key = "home_quran") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                HomeQuranContinueCard(data.lastReadSurahName, data.lastReadSurahId, data.lastReadAyahNumber,
-                    onContinueLastRead, onNavigateToQuran)
+                HomeQuranContinueCard(
+                    quranState = uiState.quran,
+                    onContinueClick = onContinueLastRead,
+                    onStartQuranClick = onNavigateToQuran,
+                    onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) }
+                )
             }
         }
         item(key = "home_journey") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                HomeDailyJourneyCard(onNavigateToDailyActivities, activities = data.dailyActivities,
-                    onPrayerClick = onNavigateToPrayerJournal, onQuranClick = onNavigateToQuran, onAzkarClick = onNavigateToAzkar)
+                HomeDailyJourneyCard(
+                    onGoToChecklist = onNavigateToDailyActivities,
+                    activities = data.dailyActivities,
+                    onPrayerClick = onNavigateToPrayerJournal,
+                    onQuranClick = onNavigateToQuran,
+                    onAzkarClick = onNavigateToAzkar,
+                    prayerCurrent = todayPrayerSummary?.performedCount,
+                    prayerTarget = 5
+                )
             }
         }
         item(key = "home_goals") {
@@ -192,7 +231,17 @@ fun HomeDashboardScreen(
             }
         }
         item(key = "home_community") {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) { HomeEhsanCommunityCard(onNavigateToDonations = onNavigateToDonations) }
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                HomeEhsanCommunityCard(
+                    onNavigateToDonations = onNavigateToDonations,
+                    offersCount = data.communityOffersCount,
+                    requestsCount = data.communityRequestsCount,
+                    userOffersCount = data.userOffersCount,
+                    userRequestsCount = data.userRequestsCount,
+                    demoOffersCount = data.demoOffersCount,
+                    demoRequestsCount = data.demoRequestsCount
+                )
+            }
         }
         item(key = "home_discover") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -298,10 +347,10 @@ private fun HomeDashboardPreviewLight() {
                     .verticalScroll(rememberScrollState())
             ) {
                 HomeContextualHero(
-                    location = "حلب",
-                    hijriDate = "23 جمادى الأولى 1448",
-                    currentPrayerName = "—",
-                    countdownText = "01:04:07",
+                    location = "المدينة المنورة",
+                    hijriDate = "14 رمضان 1447 هـ",
+                    currentPrayerName = "الظهر",
+                    countdownText = "00:45:12",
                     nextPrayerName = "العصر",
                     nextPrayerTime = "03:10 م",
                     dailyVerseText = "",

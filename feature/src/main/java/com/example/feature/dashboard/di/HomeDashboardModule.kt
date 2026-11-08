@@ -37,7 +37,8 @@ val homeDashboardModule = module {
             observeHomeCharity = get(),
             refreshHome = get(),
             updatePrayerSettings = get(),
-            prayerLocationRepository = get()
+            prayerLocationRepository = get(),
+            dailyActivityRepository = get()
         )
     }
 }

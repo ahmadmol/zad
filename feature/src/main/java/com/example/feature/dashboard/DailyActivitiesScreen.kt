@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NightsStay
@@ -58,6 +59,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,7 +103,8 @@ fun DailyActivitiesScreen(
     onActivityOpenRoute: (String) -> Unit,
     onBack: () -> Unit = {},
     onRetry: () -> Unit = {},
-    onNavigateToCourse: (String) -> Unit = onActivityOpenRoute
+    onNavigateToCourse: (String) -> Unit = onActivityOpenRoute,
+    onToggleComplete: (String) -> Unit = {}
 ) {
     val colors = IhsanTheme.colors
 
@@ -140,13 +145,16 @@ fun DailyActivitiesScreen(
 
                     is HomeSectionState.Content -> {
                         val activities = activityState.value.items
+                        val completedDates = activityState.value.completedDates
                         if (activities.isEmpty()) {
                             DailyActivitiesEmpty()
                         } else {
                             DailyActivitiesContent(
                                 activities = activities,
+                                completedDates = completedDates,
                                 onActivityOpenRoute = onActivityOpenRoute,
-                                onNavigateToCourse = onNavigateToCourse
+                                onNavigateToCourse = onNavigateToCourse,
+                                onToggleComplete = onToggleComplete
                             )
                         }
                     }
@@ -170,18 +178,20 @@ private fun DailyActivitiesHero(onBack: () -> Unit, onSearchClick: () -> Unit = 
 @Composable
 private fun DailyActivitiesContent(
     activities: List<HomeDailyActivityItem>,
+    completedDates: Set<String> = emptySet(),
     onActivityOpenRoute: (String) -> Unit,
-    onNavigateToCourse: (String) -> Unit
+    onNavigateToCourse: (String) -> Unit,
+    onToggleComplete: (String) -> Unit = {}
 ) {
     val summary = DailyProgressSummary(
         totalCount = activities.size,
         doneCount = activities.count { it.isCompleted }
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        val density = LocalDensity.current
-        val isNarrow = true
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val isNarrow = configuration.screenWidthDp < 600
 
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
@@ -221,8 +231,13 @@ private fun DailyActivitiesContent(
                         color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else Color(0xFF007A6E),
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .clickable { }
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                            .clickable { onActivityOpenRoute("services") }
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            .clearAndSetSemantics {
+                                role = Role.Button
+                                contentDescription = "عرض كافة الخدمات والأعمال"
+                                onClick { onActivityOpenRoute("services"); true }
+                            }
                     )
                 }
             }
@@ -236,7 +251,8 @@ private fun DailyActivitiesContent(
                     val activity = activities[index]
                     DailyActivityGridCard(
                         activity = activity,
-                        onClick = { onActivityOpenRoute(activity.route) }
+                        onClick = { onActivityOpenRoute(activity.route) },
+                        onToggleComplete = onToggleComplete
                     )
                 }
             } else {
@@ -254,7 +270,8 @@ private fun DailyActivitiesContent(
                             Box(modifier = Modifier.weight(1f)) {
                                 DailyActivityGridCard(
                                     activity = activity,
-                                    onClick = { onActivityOpenRoute(activity.route) }
+                                    onClick = { onActivityOpenRoute(activity.route) },
+                                    onToggleComplete = onToggleComplete
                                 )
                             }
                         }
@@ -267,7 +284,10 @@ private fun DailyActivitiesContent(
 
             // 4. Weekly Activity Card ("نشاطي هذا الأسبوع")
             item {
-                WeeklyActivityCard()
+                WeeklyActivityCard(
+                    todayDoneCount = summary.doneCount,
+                    completedDates = completedDates
+                )
             }
 
             // 5. Educational Journey Card ("رحلتي التعليمية")
@@ -309,7 +329,8 @@ private fun DailySummaryAndStreakCard(summary: DailyProgressSummary) {
 @Composable
 private fun DailyActivityGridCard(
     activity: HomeDailyActivityItem,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onToggleComplete: (String) -> Unit = {}
 ) {
     val colors = IhsanTheme.colors
     val progress by animateFloatAsState(activityProgress(activity), tween(PROGRESS_ANIMATION_MILLIS), label = "${activity.id}-progress")
@@ -320,6 +341,7 @@ private fun DailyActivityGridCard(
     }
     val semanticLabel = stringResource(R.string.daily_activities_item_semantics, activity.title, status,
         if (activity.isCompleted) stringResource(R.string.daily_activities_completed) else stringResource(R.string.daily_activities_not_completed))
+    var lastClickMillis by remember { mutableLongStateOf(0L) }
     Card(modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick)
         .clearAndSetSemantics { contentDescription = semanticLabel; role = Role.Button; onClick { onClick(); true } },
         shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, colors.borderSubtle),
@@ -331,19 +353,76 @@ private fun DailyActivityGridCard(
                 Text(activity.title, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                 Text(status, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
             }
-            if (activity.isCompleted) Icon(Icons.Default.Check, null, Modifier.size(24.dp), colors.success)
-            else CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(22.dp),
-                color = IhsanTheme.colors.accentContent, trackColor = colors.borderSubtle, strokeWidth = 2.dp)
+            IconButton(
+                onClick = {
+                    val now = System.currentTimeMillis()
+                    if ((now - lastClickMillis) > 400L) {
+                        lastClickMillis = now
+                        onToggleComplete(activity.id)
+                    }
+                },
+                modifier = Modifier.size(48.dp)
+            ) {
+                if (activity.isCompleted) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = "تم الإنجاز - اضغط لتحديث الحالة",
+                        modifier = Modifier.size(24.dp),
+                        tint = colors.success
+                    )
+                } else {
+                    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxSize(),
+                            color = IhsanTheme.colors.accentContent,
+                            trackColor = colors.borderSubtle,
+                            strokeWidth = 2.dp
+                        )
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "تسجيل الإنجاز",
+                            modifier = Modifier.size(12.dp),
+                            tint = colors.textSecondary.copy(alpha = 0.5f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
+internal fun isWeeklyDayActive(
+    dayDate: java.time.LocalDate,
+    today: java.time.LocalDate,
+    todayDoneCount: Int,
+    completedDates: Set<String>
+): Boolean {
+    return if (dayDate == today) {
+        todayDoneCount > 0
+    } else {
+        completedDates.contains(dayDate.toString())
+    }
+}
+
 @Composable
-private fun WeeklyActivityCard() {
+private fun WeeklyActivityCard(
+    todayDoneCount: Int = 0,
+    completedDates: Set<String> = emptySet()
+) {
     val colors = IhsanTheme.colors
     val days = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
-    // Active days matching reference design (Saturday, Sunday, Tuesday, Wednesday, Thursday, Friday active; Monday inactive)
-    val activeState = listOf(true, true, false, true, true, true, true)
+    val today = java.time.LocalDate.now()
+    val todayIndex = when (today.dayOfWeek) {
+        java.time.DayOfWeek.SATURDAY -> 0
+        java.time.DayOfWeek.SUNDAY -> 1
+        java.time.DayOfWeek.MONDAY -> 2
+        java.time.DayOfWeek.TUESDAY -> 3
+        java.time.DayOfWeek.WEDNESDAY -> 4
+        java.time.DayOfWeek.THURSDAY -> 5
+        java.time.DayOfWeek.FRIDAY -> 6
+        else -> 0
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -365,8 +444,9 @@ private fun WeeklyActivityCard() {
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
+                val subtitle = if (todayDoneCount > 0) "أنجزت اليوم $todayDoneCount نشاطاً • استمر في الخير" else "مواصلة الخير تصنع الفرق"
                 Text(
-                    text = "مواصلة الخير تصنع الفرق",
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary
                 )
@@ -380,7 +460,9 @@ private fun WeeklyActivityCard() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 days.forEachIndexed { index, day ->
-                    val isActive = activeState.getOrElse(index) { false }
+                    val dayDate = today.minusDays((todayIndex - index).toLong())
+                    val isToday = index == todayIndex
+                    val isActive = isWeeklyDayActive(dayDate, today, todayDoneCount, completedDates)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f)
@@ -389,10 +471,10 @@ private fun WeeklyActivityCard() {
                             modifier = Modifier
                                 .size(28.dp)
                                 .clip(CircleShape)
-                                .background(if (isActive) colors.success else Color.Transparent)
+                                .background(if (isActive) colors.success else if (isToday) colors.surfaceMint else Color.Transparent)
                                 .border(
-                                    width = if (isActive) 0.dp else 1.5.dp,
-                                    color = if (isActive) Color.Transparent else colors.borderSubtle,
+                                    width = if (isActive) 0.dp else if (isToday) 2.dp else 1.dp,
+                                    color = if (isActive) Color.Transparent else if (isToday) colors.accentContent else colors.borderSubtle,
                                     shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -404,14 +486,21 @@ private fun WeeklyActivityCard() {
                                     tint = colors.onSuccess,
                                     modifier = Modifier.size(16.dp)
                                 )
+                            } else if (isToday) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.accentContent)
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = day,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                            fontWeight = FontWeight.Medium,
-                            color = if (isActive) colors.textPrimary else colors.textSecondary
+                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isToday) colors.accentContent else if (isActive) colors.textPrimary else colors.textSecondary
                         )
                     }
                 }

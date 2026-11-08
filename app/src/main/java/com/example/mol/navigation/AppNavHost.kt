@@ -324,7 +324,10 @@ fun AppNavHost(
                     }
                 },
                 onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onToggleComplete = { activityId ->
+                    viewModel.onAction(HomeDashboardAction.OnToggleActivityComplete(activityId))
+                }
             )
         }
 
@@ -799,7 +802,9 @@ fun AppNavHost(
                 },
                 onOpenEpisode = { newEpId ->
                     navController.navigate(Screen.NabiIhsanEpisodeDetails.createRoute(newEpId)) {
-                        popUpTo(Screen.NabiIhsanMain.route)
+                        popUpTo(Screen.NabiIhsanEpisodeDetails.route) {
+                            inclusive = true
+                        }
                     }
                 }
             )
