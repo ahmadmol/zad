@@ -392,6 +392,11 @@ private fun DailyActivityGridCard(
     }
 }
 
+/**
+ * A day is active only when an activity was fully completed.
+ * Today uses the live completed-activity count. Earlier days use stored completion
+ * dates and nothing else: missing days stay inactive, and stored dates are not reinterpreted.
+ */
 internal fun isWeeklyDayActive(
     dayDate: java.time.LocalDate,
     today: java.time.LocalDate,

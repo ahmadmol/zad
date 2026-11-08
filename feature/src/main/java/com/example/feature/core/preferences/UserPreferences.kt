@@ -161,7 +161,9 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             val max = DailyActivityIds.targetFor(id)
             val coerced = count.coerceIn(0, max)
             prefs[keyForActivity(id)] = coerced
-            if (coerced > 0) {
+            // A stored day means at least one activity reached its target.
+            // Partial progress must not become a completion mark after midnight.
+            if (coerced >= max) {
                 recordActivityDateLocked(prefs, today)
             }
         }
@@ -180,7 +182,7 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             if (current >= max) return@edit
             val newCount = (current + delta).coerceIn(0, max)
             prefs[keyForActivity(id)] = newCount
-            if (newCount > 0) {
+            if (newCount >= max) {
                 recordActivityDateLocked(prefs, today)
             }
         }

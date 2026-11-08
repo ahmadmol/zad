@@ -36,14 +36,17 @@ class DailyActivityRepositoryImpl(
                 .sumOf { it.dailyProgress.coerceAtLeast(0).toLong() }
                 .coerceAtMost(DailyActivityIds.targetFor(DailyActivityIds.TASBEEH).toLong()).toInt()
             val recovered = counts + (DailyActivityIds.TASBEEH to maxOf(counts[DailyActivityIds.TASBEEH] ?: 0, recorded))
-            val effectiveCompletedDates = if (recovered.values.any { it > 0 }) {
+            val items = DailyActivityMapper.mapItems(recovered)
+            // Keep previously stored days. Add today only when an activity is fully complete,
+            // matching the weekly mark. Never drop or invent historical dates.
+            val effectiveCompletedDates = if (items.any { it.isCompleted }) {
                 completedDates + today
             } else {
                 completedDates
             }
             HomeDailyActivitySummary(
                 dateKey = today,
-                items = DailyActivityMapper.mapItems(recovered),
+                items = items,
                 completedDates = effectiveCompletedDates
             )
         }.distinctUntilChanged()

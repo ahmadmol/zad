@@ -310,18 +310,9 @@ fun AppNavHost(
             DailyActivitiesScreen(
                 activityState = uiState.dailyActivities,
                 onActivityOpenRoute = { route ->
-                    when (route) {
-                        "quran", "quran_list", Screen.Quran.route -> navController.navigate(Screen.Quran.route)
-                        "azkar", "azkar_screen", Screen.Azkar.route -> navController.navigate(Screen.Azkar.route)
-                        "dua", "dua_screen", Screen.Dua.route -> navController.navigate(Screen.Dua.route)
-                        "asma", "asma_screen", Screen.Asma.route -> navController.navigate(Screen.Asma.route)
-                        "tasbih", "tasbih_screen", Screen.Tasbih.route -> navController.navigate(Screen.Tasbih.route)
-                        "statistics", "statistics_screen", Screen.Statistics.route -> navController.navigate(Screen.Statistics.route)
-                        Screen.Qibla.route -> navController.navigate(Screen.Qibla.route)
-                        Screen.HaramLive.route -> navController.navigate(Screen.HaramLive.route)
-                        Screen.NabawiLive.route -> navController.navigate(Screen.NabawiLive.route)
-                        else -> runCatching { navController.navigate(route) }
-                    }
+                    val destination = dailyActivityDestination(route)
+                    if (destination != null) navController.navigate(destination)
+                    else runCatching { navController.navigate(route) }
                 },
                 onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) },
                 onBack = { navController.popBackStack() },
