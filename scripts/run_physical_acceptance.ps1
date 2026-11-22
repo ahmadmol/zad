@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $adb = 'C:\android_sdk\platform-tools\adb.exe'
 $serial = 'ac190123'
-$package = 'com.example.mol.referenceqa'
+$package = 'com.ihsan.app.referenceqa'
 $preflight = & (Join-Path $PSScriptRoot 'physical_device_preflight.ps1') -CandidateApk $CandidateApk -JavaHome $JavaHome
 if ($LASTEXITCODE -ne 0) { throw 'Physical preflight failed; no test launched.' }
 $evidenceLine = @($preflight | Where-Object { $_ -like 'Identity verified only. Evidence: *' })
@@ -19,7 +19,7 @@ $info = & $adb -s $serial shell dumpsys package $package
 if ($LASTEXITCODE -ne 0 -or ($info -join "`n") -notmatch 'pkgFlags=\[[^\]]*DEBUGGABLE') {
     throw 'These diagnostics require the intentionally prepared debug QA target. Direct Release acceptance is separate.'
 }
-$runner = 'com.example.mol.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
+$runner = 'com.ihsan.app.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
 $classes = switch ($Suite) {
     'Data' { 'com.example.mol.ui.ProductionStartupTest,com.example.mol.ui.ReleaseCommunityPersistenceTest,com.example.mol.ui.ReleaseContentAndPlayerTest,com.example.mol.ui.ReleaseCorePersistenceTest#canonicalEditionUpdateRetainsVerseIdAndBookmark,com.example.mol.ui.ReleaseCorePersistenceTest#realSqlDailyRolloverRetainsFavoritesAndTasbihTotal' }
     'Routes' { 'com.example.mol.ui.DarkFinalRouteMatrixTest' }

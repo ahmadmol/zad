@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $adb='C:\android_sdk\platform-tools\adb.exe'
 $device='emulator-5570'
 $base=Join-Path $PSScriptRoot '..\.artifacts\video-audit-20261015'
-$runner='com.example.mol.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
+$runner='com.ihsan.app.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
 New-Item -ItemType Directory -Force "$base\runtime" | Out-Null
 function Run-Audit([string]$name,[string]$testClass,[string[]]$extra=@()) {
     $focus=(& $adb -s $device shell dumpsys window | Select-String 'mCurrentFocus') -join ''
@@ -45,12 +45,12 @@ if(-not $MatrixOnly -and -not $MediaOnly) {
     Run-Audit 'core-community-final' 'com.example.mol.ui.ProductionStartupTest,com.example.mol.ui.ReleaseCorePersistenceTest,com.example.mol.ui.ReleaseContentAndPlayerTest,com.example.mol.ui.ReleaseCommunityPersistenceTest,com.example.mol.ui.LearningInteractionTest,com.example.mol.ui.OfferDraftRestorationTest,com.example.mol.ui.OfferAlbumStorageTest,com.example.mol.ui.AuditCommunityCreateJourneyTest'
     Run-Audit 'functional-final' 'com.example.mol.ui.ReleaseFunctionalJourneyTest#localListingEditCancelStatusAndConfirmedDeleteUseActualRepository,com.example.mol.ui.ReleaseFunctionalJourneyTest#quranReaderZoomCollapseAndReciterSelectionPersistWhileRecordingsAreDisabled,com.example.mol.ui.ReleaseFunctionalJourneyTest#globalBrowseDuasOpensVerifiedLibraryInsteadOfObsoleteSampleId'
     Run-Audit 'native-and-mushaf' 'com.example.mol.ui.DarkFinalNativeNavigationTest,com.example.mol.ui.QuranPageBackgroundTest'
-    & $adb -s $device shell pm grant com.example.mol.referenceqa android.permission.POST_NOTIFICATIONS
-    & $adb -s $device shell appops set com.example.mol.referenceqa SCHEDULE_EXACT_ALARM allow
+    & $adb -s $device shell pm grant com.ihsan.app.referenceqa android.permission.POST_NOTIFICATIONS
+    & $adb -s $device shell appops set com.ihsan.app.referenceqa SCHEDULE_EXACT_ALARM allow
     Run-Audit 'system-delivery' 'com.example.mol.ui.AuditSystemDeliveryTest'
     Run-Audit 'alarm-after-fix' 'com.example.mol.ui.AuditAlarmRegressionTest'
     Run-Audit 'restart-prepare' 'com.example.mol.ui.AuditProcessRestartTest#prepareSavedState'
-    & $adb -s $device shell am force-stop com.example.mol.referenceqa
+    & $adb -s $device shell am force-stop com.ihsan.app.referenceqa
     Run-Audit 'restart-verify' 'com.example.mol.ui.AuditProcessRestartTest#verifySavedStateInNewProcessAndRestoreTestChanges'
     Run-Audit 'final-interactions' 'com.example.mol.ui.AuditFinalInteractionTest'
     Run-Audit 'timezone-change' 'com.example.mol.ui.AuditTimezoneChangeTest'
@@ -58,7 +58,7 @@ if(-not $MatrixOnly -and -not $MediaOnly) {
     if($LASTEXITCODE -ne 0) { throw 'Feature test APK installation failed' }
     & $adb -s $device shell pm grant com.example.feature.test android.permission.POST_NOTIFICATIONS
     $runner='com.example.feature.test/androidx.test.runner.AndroidJUnitRunner'
-    try { Run-Audit 'feature-instrumented' '' } finally { $runner='com.example.mol.referenceqa.test/androidx.test.runner.AndroidJUnitRunner' }
+    try { Run-Audit 'feature-instrumented' '' } finally { $runner='com.ihsan.app.referenceqa.test/androidx.test.runner.AndroidJUnitRunner' }
 }
 if(-not $MediaOnly -and -not $CoreOnly) {
     $matrixRoot=Join-Path $base 'runtime\final-source-matrix'
@@ -73,7 +73,7 @@ if(-not $MediaOnly -and -not $CoreOnly) {
         & $adb -s $device shell wm density 320
         Start-Sleep -Seconds 3
         Run-Audit "matrix-$($case.width)-$($case.font)" 'com.example.mol.ui.DarkFinalRouteMatrixTest' @('-e','darkWidth',"$($case.width)",'-e','darkFont',$case.font)
-        & $adb -s $device pull "/sdcard/Android/data/com.example.mol.referenceqa/files/video-audit-matrix-20261015/$($case.width)-$($case.font)" $matrixRoot *> "$base\runtime\pull-matrix-$($case.width)-$($case.font).log"
+        & $adb -s $device pull "/sdcard/Android/data/com.ihsan.app.referenceqa/files/video-audit-matrix-20261015/$($case.width)-$($case.font)" $matrixRoot *> "$base\runtime\pull-matrix-$($case.width)-$($case.font).log"
     }
 }
 if(-not $MatrixOnly -and -not $CoreOnly) {
@@ -83,13 +83,13 @@ if(-not $MatrixOnly -and -not $CoreOnly) {
 }
 $captureRoot=Join-Path $base 'runtime\final-source-captures'
 New-Item -ItemType Directory -Force $captureRoot | Out-Null
-& $adb -s $device pull /sdcard/Android/data/com.example.mol.referenceqa/files/video-audit-20261015 $captureRoot *> "$base\runtime\pull-search-live.log"
-& $adb -s $device pull /sdcard/Android/data/com.example.mol.referenceqa/files/release-journeys $captureRoot *> "$base\runtime\pull-journeys.log"
-& $adb -s $device pull /sdcard/Android/data/com.example.mol.referenceqa/files/audit-final-interactions $captureRoot *> "$base\runtime\pull-final-interactions.log"
-& $adb -s $device pull /sdcard/Android/data/com.example.mol.referenceqa/files/dark-native $captureRoot *> "$base\runtime\pull-native.log"
-& $adb -s $device pull /sdcard/Android/data/com.example.mol.referenceqa/files/quran-background $captureRoot *> "$base\runtime\pull-quran-paper.log"
+& $adb -s $device pull /sdcard/Android/data/com.ihsan.app.referenceqa/files/video-audit-20261015 $captureRoot *> "$base\runtime\pull-search-live.log"
+& $adb -s $device pull /sdcard/Android/data/com.ihsan.app.referenceqa/files/release-journeys $captureRoot *> "$base\runtime\pull-journeys.log"
+& $adb -s $device pull /sdcard/Android/data/com.ihsan.app.referenceqa/files/audit-final-interactions $captureRoot *> "$base\runtime\pull-final-interactions.log"
+& $adb -s $device pull /sdcard/Android/data/com.ihsan.app.referenceqa/files/dark-native $captureRoot *> "$base\runtime\pull-native.log"
+& $adb -s $device pull /sdcard/Android/data/com.ihsan.app.referenceqa/files/quran-background $captureRoot *> "$base\runtime\pull-quran-paper.log"
 foreach($marker in @('audit-alarm-delivery.txt','audit-reminder-delivery.txt','audit-reminder-scheduled-delivery.txt','audit-live-results.txt','audit-process-restart.txt','audit-timezone-change.txt')) {
-    & $adb -s $device pull "/sdcard/Android/data/com.example.mol.referenceqa/files/$marker" "$base\runtime\$marker" *> "$base\runtime\pull-$marker.log"
+    & $adb -s $device pull "/sdcard/Android/data/com.ihsan.app.referenceqa/files/$marker" "$base\runtime\$marker" *> "$base\runtime\pull-$marker.log"
 }
 & $adb -s $device logcat -b crash -d *> "$base\runtime\crash-buffer.log"
 & $adb -s $device logcat -d -s IhsanYouTube *> "$base\runtime\youtube-errors.log"

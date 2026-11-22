@@ -8,7 +8,7 @@ $out = Join-Path $root ('docs/release/external-evidence/2026-10-17/' + $Evidence
 New-Item -ItemType Directory -Force $out | Out-Null
 $adb = 'C:\android_sdk\platform-tools\adb.exe'
 $serial = 'ac190123'
-$package = 'com.example.mol.referenceqa'
+$package = 'com.ihsan.app.referenceqa'
 $env:JAVA_HOME = 'C:\Users\molha\.jdks\jbr-21.0.3'
 $signer = 'C:\android_sdk\build-tools\35.0.0\apksigner.bat'
 $debugApk = Join-Path $root 'app/build/outputs/apk/debug/app-debug.apk'
@@ -34,7 +34,7 @@ if (Test-Path -LiteralPath $backup) {
 } else { Copy-Item -LiteralPath $currentCopy -Destination $backup }
 $aapt = 'C:\android_sdk\build-tools\35.0.0\aapt.exe'
 $manifest = & $aapt dump badging $debugApk 2>&1
-if (($manifest -join "`n") -notmatch "package: name='com.example.mol.referenceqa'") { throw 'Unexpected candidate package.' }
+if (($manifest -join "`n") -notmatch "package: name='com.ihsan.app.referenceqa'") { throw 'Unexpected candidate package.' }
 function Signer-Digest([string]$Path) {
     $result = & $signer verify --print-certs $Path 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'Signature verification failed.' }
@@ -58,7 +58,7 @@ try {
     & $adb -s $serial install -r -t $testApk *> (Join-Path $out 'install-test.log')
     if ($LASTEXITCODE -ne 0) { throw 'Test install failed.' }
     $logProcess = Start-Process -FilePath $adb -ArgumentList @('-s',$serial,'logcat','-T','1','-v','epoch','IhsanPhysicalQa:I','IhsanYouTube:W','AndroidRuntime:E','*:S') -WindowStyle Hidden -RedirectStandardOutput (Join-Path $out 'player-logcat.txt') -RedirectStandardError (Join-Path $out 'logcat-stderr.txt') -PassThru
-    & $adb -s $serial shell am instrument -w -r -e class $TestClass -e physicalDeviceSerial $serial -e videoIds ($ids -join ',') -e videoCollections ($collections -join ',') -e smokeOnly ($SmokeCount -gt 0).ToString().ToLowerInvariant() 'com.example.mol.referenceqa.test/androidx.test.runner.AndroidJUnitRunner' *> (Join-Path $out 'instrumentation.txt')
+    & $adb -s $serial shell am instrument -w -r -e class $TestClass -e physicalDeviceSerial $serial -e videoIds ($ids -join ',') -e videoCollections ($collections -join ',') -e smokeOnly ($SmokeCount -gt 0).ToString().ToLowerInvariant() 'com.ihsan.app.referenceqa.test/androidx.test.runner.AndroidJUnitRunner' *> (Join-Path $out 'instrumentation.txt')
     $testExit = $LASTEXITCODE
     $transcript = Get-Content (Join-Path $out 'instrumentation.txt') -Raw
     $paths = [regex]::Matches($transcript, 'physicalMediaOutput=(/storage/emulated/0/Android/data/com\.example\.mol\.referenceqa/files/physical-media-[0-9]+)')

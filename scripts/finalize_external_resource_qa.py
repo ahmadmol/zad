@@ -80,7 +80,7 @@ text=f'''# نتائج التحقق — 17 أكتوبر 2026
 
 | الفحص | النتيجة والدليل |
 |---|---|
-| بناء Debug + بناء AndroidTest | `BUILD SUCCESSFUL`؛ [.artifacts/external-resources-build-final-20261017.log](../../.artifacts/external-resources-build-final-20261017.log). الحزمة `com.example.mol.referenceqa` فقط؛ لا تعديل تثبيت المستخدم الرئيسي. |
+| بناء Debug + بناء AndroidTest | `BUILD SUCCESSFUL`؛ [.artifacts/external-resources-build-final-20261017.log](../../.artifacts/external-resources-build-final-20261017.log). الحزمة `com.ihsan.app.referenceqa` فقط؛ لا تعديل تثبيت المستخدم الرئيسي. |
 | اختبارات وحدة feature | {unit['tests']} اختبارًا، {unit['failures']} فشلًا، {unit['errors']} أخطاء، {unit['skipped']} متجاوزة؛ {unit['classes']} ملف نتيجة. Gradle يعيد استخدام نتائج UP-TO-DATE عند صلاحيتها؛ لا تشغيل محاكي. |
 | Lint Debug | {json.dumps(lint_counts,ensure_ascii=False)}. نجاح المهمة لا يعني خلو المشروع السابق من التحذيرات. |
 | سلامة سجلات التسليم | [validation.json](external-evidence/2026-10-17/validation.json): المعرفات والحالات والمسارات؛ 86 فيديو؛ مطابقة الأدعية وذكري النوم؛ جميع حقول 3582 حديثًا تطابق خلايا ملف XLSX الأصلي المحتفظ به، وبصمته تطابق سجل الاستيراد. |

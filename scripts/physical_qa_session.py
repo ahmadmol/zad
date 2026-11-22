@@ -15,7 +15,7 @@ OUT = ROOT / '.artifacts/physical-device-qa/session-20261016'
 OUT.mkdir(parents=True, exist_ok=True)
 ADB = r'C:\android_sdk\platform-tools\adb.exe'
 SERIAL = 'ac190123'
-PACKAGE = 'com.example.mol.referenceqa'
+PACKAGE = 'com.ihsan.app.referenceqa'
 
 def adb(*args, binary=False):
     p = subprocess.run([ADB, '-s', SERIAL, *args], capture_output=True, check=True, timeout=60)

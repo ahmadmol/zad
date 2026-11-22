@@ -41,9 +41,9 @@ class VideoRenderingRootCauseTest {
     }
     @Test fun diagnoseOriginalThenNativeLayoutParameters() {
         check(android.os.Build.MODEL == "23129RAA4G")
-        check(inst.targetContext.packageName == "com.example.mol.referenceqa")
+        check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
         android.os.ParcelFileDescriptor.AutoCloseInputStream(inst.uiAutomation.executeShellCommand(
-            "am start -W -n com.example.mol.referenceqa/androidx.activity.ComponentActivity"
+            "am start -W -n com.ihsan.app.referenceqa/androidx.activity.ComponentActivity"
         )).use { it.readBytes() }
         val deadline = SystemClock.elapsedRealtime() + 15000
         var resumed: ComponentActivity? = null

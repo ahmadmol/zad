@@ -10,16 +10,18 @@ val physicalQa = providers.gradleProperty("ihsanPhysicalQa").orNull == "true"
 
 android {
     namespace = "com.example.mol"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
+        // Store identity (Google Play). The Kotlin/R namespace intentionally stays "com.example.mol":
+        // changing it would move R/BuildConfig and every class package with no user-visible benefit.
         applicationId = if (physicalQa) {
-            "com.example.mol.referenceqa"
+            "com.ihsan.app.referenceqa"
         } else {
-            "com.example.mol"
+            "com.ihsan.app"
         }
         minSdk = 25
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -86,7 +88,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         check(physicalQa || android.signingConfigs.getByName("release").storeFile != null) {
             "Production Release requires locally provisioned IHSAN signing credentials. " +
-                "For internal QA use -PihsanPhysicalQa=true (com.example.mol.referenceqa)."
+                "For internal QA use -PihsanPhysicalQa=true (com.ihsan.app.referenceqa)."
         }
     }
 }

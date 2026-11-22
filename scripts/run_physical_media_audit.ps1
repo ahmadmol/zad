@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $adb = 'C:\android_sdk\platform-tools\adb.exe'
 $serial = 'ac190123'
-$target = 'com.example.mol.referenceqa'
-$runner = 'com.example.mol.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
+$target = 'com.ihsan.app.referenceqa'
+$runner = 'com.ihsan.app.referenceqa.test/androidx.test.runner.AndroidJUnitRunner'
 # This runner never installs a debug build over the RC or modifies device settings.
 # A backed-up, deliberately installed debug QA target is a separate prerequisite.
 $preflight = & (Join-Path $PSScriptRoot 'physical_device_preflight.ps1') -JavaHome $JavaHome -CandidateApk $CandidateApk

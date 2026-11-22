@@ -40,3 +40,30 @@
 -keepclassmembers class com.example.feature.** {
     *** Companion;
 }
+
+# >>> ihsan-r8-hardening (script_1_finalize_project) >>>
+# Room instantiates the generated <Database>_Impl reflectively from Room.databaseBuilder().
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep @androidx.room.Dao interface *
+-keepclassmembers @androidx.room.Entity class * { <fields>; }
+
+# Media3 session services are declared in the manifest and bound through SessionToken.
+-keep class * extends androidx.media3.session.MediaSessionService { <init>(); }
+
+# Koin definitions use constructor references (no reflection). Keeping class names readable
+# in Koin errors makes production crash reports actionable.
+-keepnames class * extends androidx.lifecycle.ViewModel
+
+# kotlinx.serialization - official rules for @Serializable classes and objects.
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1> { static <1>$Companion Companion; }
+-if @kotlinx.serialization.Serializable class ** { static **$* *; }
+-keepclassmembers class <2>$<3> { kotlinx.serialization.KSerializer serializer(...); }
+-if @kotlinx.serialization.Serializable class ** { public static ** INSTANCE; }
+-keepclassmembers class <1> { public static <1> INSTANCE; kotlinx.serialization.KSerializer serializer(...); }
+
+# Readable stack traces in Play Console (upload mapping.txt with every release).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+# <<< ihsan-r8-hardening <<<

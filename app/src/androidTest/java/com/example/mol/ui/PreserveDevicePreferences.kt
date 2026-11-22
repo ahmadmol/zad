@@ -17,7 +17,7 @@ class PreserveDevicePreferences : ExternalResource() {
     @Suppress("UNCHECKED_CAST")
     override fun before() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        check(context.packageName == "com.example.mol.referenceqa")
+        check(context.packageName == "com.ihsan.app.referenceqa")
         check(android.os.Build.MODEL == "23129RAA4G" && android.os.Build.MANUFACTURER.equals("Xiaomi", true))
         for (owner in listOf(
             "com.example.feature.core.preferences.UserPreferencesKt",

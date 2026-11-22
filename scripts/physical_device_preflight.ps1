@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $serial = 'ac190123'
-$package = 'com.example.mol.referenceqa'
+$package = 'com.ihsan.app.referenceqa'
 $adb = 'C:\android_sdk\platform-tools\adb.exe'
 $aapt = 'C:\android_sdk\build-tools\35.0.0\aapt.exe'
 $signer = 'C:\android_sdk\build-tools\35.0.0\apksigner.bat'

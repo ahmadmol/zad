@@ -5,7 +5,7 @@ if ($EvidenceName -notmatch '^phone-[a-z0-9-]+$') { throw 'Invalid evidence dire
 $root = Split-Path $PSScriptRoot -Parent
 $adb = 'C:\android_sdk\platform-tools\adb.exe'
 $serial = 'ac190123'
-$package = 'com.example.mol.referenceqa'
+$package = 'com.ihsan.app.referenceqa'
 $out = Join-Path $root ('docs/release/external-evidence/2026-10-17/' + $EvidenceName)
 $backup = Join-Path $root '.artifacts/external-resources-phone-20261017/installed-before.apk'
 if ((& $adb -s $serial shell getprop ro.product.model).Trim() -ne '23129RAA4G') { throw 'Reconnect physical Xiaomi ac190123; no alternative device allowed.' }

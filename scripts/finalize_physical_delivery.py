@@ -32,7 +32,7 @@ def main():
     assert '870a93498b597d9d32abd030b433f924184d1c384f0e940f6f9da85c20700f63' in signing
     (OUT/'delivery-signature.txt').write_text(signing,encoding='utf-8')
     manifest = subprocess.run([r'C:\android_sdk\build-tools\35.0.0\aapt.exe','dump','badging',str(destination)],capture_output=True,text=True,encoding='utf-8',check=True).stdout
-    assert "package: name='com.example.mol.referenceqa'" in manifest and 'application-debuggable' not in manifest
+    assert "package: name='com.ihsan.app.referenceqa'" in manifest and 'application-debuggable' not in manifest
     (OUT/'delivery-manifest.txt').write_text(manifest,encoding='utf-8')
     apkout = OUT/'delivery-apk'; apkout.mkdir(exist_ok=True)
     diagnostic = []
@@ -68,7 +68,7 @@ def main():
     ],indent=2),encoding='utf-8')
     provenance = dict(capturedAtUtc=datetime.now(timezone.utc).isoformat(),apk=str(destination.relative_to(ROOT)),sha256=digest,
         sourceDigest=sha(OUT/'delivery-source.json'),sourceFiles=len(source),certificateSha256='870a93498b597d9d32abd030b433f924184d1c384f0e940f6f9da85c20700f63',
-        package='com.example.mol.referenceqa',releaseInstalled=False,releasePhoneAcceptance='NOT_EXECUTED_PHONE_DISCONNECTED',
+        package='com.ihsan.app.referenceqa',releaseInstalled=False,releasePhoneAcceptance='NOT_EXECUTED_PHONE_DISCONNECTED',
         testSourceDigest=sha(OUT/'delivery-test-sources.json'),testSourceFiles=len(test_sources),
         unitTests=totals,lint=lint,diagnostics=diagnostic)
     (OUT/'delivery-provenance.json').write_text(json.dumps(provenance,indent=2),encoding='utf-8')
@@ -85,7 +85,7 @@ def main():
 
 - الهاتف الوحيد المستخدم: `ac190123`، Xiaomi `23129RAA4G`، Android 15 / API 35. اجتاز preflight في 16 أكتوبر. لم يُستخدم Emulator أو AVD.
 - APK الهاتف الذي اختُبر مباشرة: `Ihsan-physical-device-20261016-rc-514b7d10.apk`؛ SHA-256 `514B7D101750F791BB9583236C539EE9401DB19A06C476BE545223381B30D121`.
-- آخر نسخة مبنية من الإصلاحات: [{name}](../release/apk/{name})، الحزمة `com.example.mol.referenceqa`، versionCode 1، versionName 1.0؛ Release مصغرة وغير debuggable. **لم تثبت هذه النسخة الجديدة بعد انقطاع الهاتف**.
+- آخر نسخة مبنية من الإصلاحات: [{name}](../release/apk/{name})، الحزمة `com.ihsan.app.referenceqa`، versionCode 1، versionName 1.0؛ Release مصغرة وغير debuggable. **لم تثبت هذه النسخة الجديدة بعد انقطاع الهاتف**.
 - SHA-256 الأخيرة: `{digest}`. شهادة Android Debug المطابقة للمثبت: `870a93498b597d9d32abd030b433f924184d1c384f0e940f6f9da85c20700f63`؛ ليست شهادة متجر.
 - [Provenance]({evidence}/delivery-provenance.json): بصمات {len(source)} ملف إنتاج، Manifest، التوقيع، APKات التشخيص، الوحدات وLint. لا تُعمم نتائج APK الهاتف السابق على الإصلاحات الجديدة.
 - انقطع ADB أثناء رحلة البحث يوم 16 أكتوبر؛ فحص 17 أكتوبر لا يظهر هاتفًا. Xiaomi رفض حزمة instrumentation الجديدة بـ`INSTALL_FAILED_USER_RESTRICTED`. طلب المستخدم متابعة الفحص المباشر حتى يجهز الإذن؛ لم تصل إفادة بجاهزيته.
@@ -198,7 +198,7 @@ def main():
 
 نجحت **477 وحدة** دون فشل أو تخطٍّ، وLint بصفر أخطاء و{lint['Warning']} تحذيرًا، وبناء Release/Debug/instrumentation النهائي. هذه نتائج محلية منفصلة عن قبول الهاتف.
 
-ملف التسليم الحالي: [{name}](../release/apk/{name})؛ SHA-256 `{digest}`. الحزمة `com.example.mol.referenceqa` وشهادة Android Debug مطابقة للمثبت؛ ليست شهادة متجر. **الملف النهائي الجديد غير مثبت/مختبر على الهاتف بسبب انقطاعه**. آخر Release جرى فحصه مباشرة هو RC `514b7d10`؛ لا تنقل أدلته إلى الإصلاحات الأحدث.
+ملف التسليم الحالي: [{name}](../release/apk/{name})؛ SHA-256 `{digest}`. الحزمة `com.ihsan.app.referenceqa` وشهادة Android Debug مطابقة للمثبت؛ ليست شهادة متجر. **الملف النهائي الجديد غير مثبت/مختبر على الهاتف بسبب انقطاعه**. آخر Release جرى فحصه مباشرة هو RC `514b7d10`؛ لا تنقل أدلته إلى الإصلاحات الأحدث.
 
 بقيت البيانات محفوظة في نسخة محلية خاصة؛ لم يحدث Uninstall أو Clear Data أو Reboot أو Git Commit/Push/Reset أو Backend. بقي مظهر حزمة QA على DARK بعد تجربته؛ إرجاع المظهر السابق ومقارنة البيانات ينتظران الهاتف. لا تصنيف شامل «كل المشاكل الداخلية مغلقة» مع قبول معلق.
 
