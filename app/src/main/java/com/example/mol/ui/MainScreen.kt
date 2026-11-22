@@ -41,6 +41,10 @@ import com.example.designsystem.component.IhsanBottomNavigation
 import com.example.mol.navigation.AppNavHost
 import com.example.mol.navigation.Screen
 import com.example.mol.navigation.resolveBottomBarDestination
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.outlined.AccessTime
 
 @Composable
 fun MainScreen(widgetRequest: com.example.mol.widget.WidgetOpenRequest? = null, onWidgetConsumed: () -> Unit = {}, onStartupResolved: () -> Unit = {}) {
@@ -71,6 +75,8 @@ fun MainScreen(widgetRequest: com.example.mol.widget.WidgetOpenRequest? = null, 
 
     val mainItems = listOf(
         NavigationItem(Screen.Home, stringResource(com.example.feature.R.string.polish_nav_home), Icons.Outlined.Home, Icons.Filled.Home),
+        NavigationItem(Screen.Quran, stringResource(com.example.feature.R.string.polish_service_quran), Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
+        NavigationItem(Screen.Prayer, stringResource(com.example.feature.R.string.polish_service_prayer), Icons.Outlined.AccessTime, Icons.Filled.AccessTime),
         NavigationItem(Screen.Donations, stringResource(com.example.feature.R.string.home_hero_title), Icons.Outlined.FavoriteBorder, Icons.Filled.Favorite),
         NavigationItem(Screen.Profile, stringResource(com.example.feature.R.string.polish_nav_profile), Icons.Outlined.Person, Icons.Filled.Person)
     )

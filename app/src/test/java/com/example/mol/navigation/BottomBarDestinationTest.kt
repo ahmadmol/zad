@@ -26,6 +26,13 @@ class BottomBarDestinationTest {
     }
 
     @Test
+    fun `Quran and Prayer roots resolve to their own tabs while the reader stays hidden`() {
+        assertEquals(BottomBarDestination.QURAN, resolveBottomBarDestination(Screen.Quran.route))
+        assertEquals(BottomBarDestination.PRAYER, resolveBottomBarDestination(Screen.Prayer.route))
+        assertNull(resolveBottomBarDestination(Screen.QuranReader.route))
+    }
+
+    @Test
     fun `child and detail routes are hidden`() {
         assertNull(resolveBottomBarDestination(Screen.EditProfile.route))
         assertNull(resolveBottomBarDestination(Screen.DonationHistory.route))
@@ -38,8 +45,6 @@ class BottomBarDestinationTest {
         assertNull(resolveBottomBarDestination(Screen.DuaDetail.route))
         assertNull(resolveBottomBarDestination(Screen.HaramLive.route))
         assertNull(resolveBottomBarDestination(Screen.NabawiLive.route))
-        assertNull(resolveBottomBarDestination(Screen.Quran.route))
-        assertNull(resolveBottomBarDestination(Screen.Prayer.route))
         assertNull(resolveBottomBarDestination(Screen.Azkar.route))
         assertNull(resolveBottomBarDestination(Screen.Hadith.route))
         assertNull(resolveBottomBarDestination(Screen.Asma.route))
@@ -65,12 +70,14 @@ class BottomBarDestinationTest {
         assertTrue(routes.contains(Screen.Home.route))
         assertTrue(routes.contains(Screen.Donations.route))
         assertTrue(routes.contains(Screen.Profile.route))
-        assertEquals(3, BottomBarDestination.entries.size)
+        assertTrue(routes.contains(Screen.Quran.route))
+        assertTrue(routes.contains(Screen.Prayer.route))
+        assertEquals(5, BottomBarDestination.entries.size)
     }
 
     @Test
     fun `exactly one root is selected for each known route`() {
-        val roots = listOf(Screen.Home.route, Screen.Donations.route, Screen.Profile.route)
+        val roots = listOf(Screen.Home.route, Screen.Quran.route, Screen.Prayer.route, Screen.Donations.route, Screen.Profile.route)
         roots.forEach { route ->
             val matches = BottomBarDestination.entries.count { it.route == route }
             assertEquals("Expected exactly one match for $route", 1, matches)
