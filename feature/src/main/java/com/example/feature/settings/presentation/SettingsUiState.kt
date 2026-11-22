@@ -2,6 +2,7 @@ package com.example.feature.settings.presentation
 
 import com.example.feature.azkar.data.local.SettingsManager.ThemeMode
 
+@androidx.compose.runtime.Immutable
 data class SettingsUiState(
     val fontSize: Float = 24f,
     val isDarkMode: Boolean = false,

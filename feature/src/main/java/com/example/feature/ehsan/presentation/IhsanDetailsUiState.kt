@@ -1,5 +1,6 @@
 package com.example.feature.ehsan.presentation
 
+@androidx.compose.runtime.Immutable
 data class IhsanDetailsUi(
     val id: Long,
     val title: String,
@@ -16,6 +17,7 @@ data class IhsanDetailsUi(
     val contactMethod: String = "PHONE"
 )
 
+@androidx.compose.runtime.Immutable
 data class IhsanDetailsUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,

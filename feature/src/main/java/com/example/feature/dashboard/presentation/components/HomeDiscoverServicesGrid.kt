@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.*
 
 /** Public service keys are presentation keys; stored learning IDs and routes stay intact. */
+@androidx.compose.runtime.Immutable
 data class ServiceItemData(val title: String, val icon: ImageVector, val route: String, val group: String = "عبادتك")
 val ihsanServices = listOf(
     ServiceItemData("القرآن الكريم", Icons.AutoMirrored.Outlined.MenuBook, "quran"),

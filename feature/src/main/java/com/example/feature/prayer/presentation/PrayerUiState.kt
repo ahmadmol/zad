@@ -2,6 +2,7 @@ package com.example.feature.prayer.presentation
 
 import com.example.feature.prayer.PrayerTime
 
+@androidx.compose.runtime.Immutable
 data class PrayerUiState(
     val prayerTimes: List<PrayerTime> = emptyList(),
     val nextPrayerName: String = "",

@@ -45,6 +45,7 @@ import org.json.JSONArray
 import kotlin.math.abs
 
 /** Presentation assets only. IDs are matched against the application's existing Quran text. */
+@androidx.compose.runtime.Immutable
 internal data class MushafPage(val number: Int, val verses: List<Verse>, val names: Map<Int, String>)
 
 internal fun loadMushafPages(context: Context): List<MushafPage> {

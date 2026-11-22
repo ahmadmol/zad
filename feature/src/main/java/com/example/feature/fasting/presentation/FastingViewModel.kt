@@ -9,6 +9,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.time.LocalDate
 
+@androidx.compose.runtime.Immutable
 data class FastingState(val records: List<FastingRecord> = emptyList(), val offset: Int = 0,
     val loading: Boolean = true, val busy: Boolean = false, val error: String? = null, val saved: Boolean = false,
     val dataReady: Boolean = false)

@@ -2,6 +2,7 @@ package com.example.feature.duas.presentation
 
 import com.example.feature.duas.domain.model.Dua
 
+@androidx.compose.runtime.Immutable
 data class DuaUiState(
     val duas: List<Dua> = emptyList(),
     val allDuas: List<Dua> = emptyList(),

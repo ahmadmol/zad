@@ -110,6 +110,7 @@ data class HomeDashboardUiState(
     val error: String? = null
 }
 
+@androidx.compose.runtime.Immutable
 data class HomeDashboardData(
     val userName: String = "",
     val location: String = "جاري تحديد الموقع...",

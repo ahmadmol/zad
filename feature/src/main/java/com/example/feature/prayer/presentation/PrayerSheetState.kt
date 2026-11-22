@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 
+@androidx.compose.runtime.Immutable
 internal data class PrayerSheetState(
     val method: String = "MUSLIM_WORLD_LEAGUE",
     val madhab: String = "SHAFI",

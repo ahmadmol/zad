@@ -60,6 +60,7 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.time.LocalDate
 
+@androidx.compose.runtime.Immutable
 data class HomeIslamicAction(
     val title: String,
     val icon: ImageVector,

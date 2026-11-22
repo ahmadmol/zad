@@ -13,6 +13,7 @@ enum class QuranReadingMode {
     ContinuousText
 }
 
+@androidx.compose.runtime.Immutable
 data class QuranUiState(
     val surahs: List<Surah> = emptyList(),
     val ayahs: List<Verse> = emptyList(),

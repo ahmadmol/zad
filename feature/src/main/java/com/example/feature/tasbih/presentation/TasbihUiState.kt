@@ -2,6 +2,7 @@ package com.example.feature.tasbih.presentation
 
 import com.example.feature.azkar.domain.model.Zikr
 
+@androidx.compose.runtime.Immutable
 data class TasbihUiState(
     val tasbihList: List<Zikr> = emptyList(),
     val selectedTasbihIndex: Int = 0,

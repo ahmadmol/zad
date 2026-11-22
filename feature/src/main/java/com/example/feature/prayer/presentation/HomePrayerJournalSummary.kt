@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.*
 import org.koin.compose.koinInject
 import java.time.LocalDate
 
+@androidx.compose.runtime.Immutable
 private data class HomePrayerSummary(val day: ManualPrayerDaySummary?=null,val error: Boolean=false)
 
 @Composable

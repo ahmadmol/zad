@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class QiblaUiState(
     val compassRotation: Float = 0f,
     val qiblaAngle: Float = 0f,

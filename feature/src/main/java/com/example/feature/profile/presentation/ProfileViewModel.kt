@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class ProfileUiState(
     val myDonations: List<Donation> = emptyList(),
     val userName: String = "زائر",

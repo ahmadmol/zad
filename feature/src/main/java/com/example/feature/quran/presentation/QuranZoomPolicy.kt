@@ -19,4 +19,5 @@ internal object QuranZoomPolicy {
     fun anchorAfterZoomCommit(anchor: ReadingAnchor): ReadingAnchor = anchor
 }
 
+@androidx.compose.runtime.Immutable
 internal data class ReadingAnchor(val surahId: Int, val ayahNumber: Int, val pageIndex: Int)

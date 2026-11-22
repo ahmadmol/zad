@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class ControlledPrayerAssistUiModel(
     val nextPrayerArabic: String?,
     val locationAvailable: Boolean,

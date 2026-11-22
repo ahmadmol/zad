@@ -50,6 +50,7 @@ import com.example.designsystem.theme.IhsanTheme
  * item is **not** weighted at 0.5; that would mismatch the user-facing
  * "X من Y مكتملة" copy and the on-screen ring fill.
  */
+@androidx.compose.runtime.Immutable
 data class DailyProgressSummary(
     val totalCount: Int,
     val doneCount: Int
@@ -215,6 +216,7 @@ fun DailyActivityCard(
     }
 }
 
+@androidx.compose.runtime.Immutable
 data class DailyActivityItemData(
     val id: String,
     val title: String,

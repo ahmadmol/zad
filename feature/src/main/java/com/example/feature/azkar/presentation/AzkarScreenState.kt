@@ -2,6 +2,7 @@ package com.example.feature.azkar.presentation
 
 import com.example.feature.azkar.domain.model.Zikr
 
+@androidx.compose.runtime.Immutable
 data class AzkarUiState(
     val azkarList: List<Zikr> = emptyList(),
     val availableCategories: List<String> = emptyList(),

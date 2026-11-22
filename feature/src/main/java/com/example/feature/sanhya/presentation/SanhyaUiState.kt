@@ -4,6 +4,7 @@ import com.example.feature.quran.domain.model.Verse
 import com.example.feature.sanhya.domain.model.QuranStory
 import com.example.feature.sanhya.domain.model.StoryFilterState
 
+@androidx.compose.runtime.Immutable
 data class SanhyaMainUiState(
     val stories: List<QuranStory> = emptyList(),
     val filteredStories: List<QuranStory> = emptyList(),
@@ -14,6 +15,7 @@ data class SanhyaMainUiState(
     val errorMessage: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class SanhyaDetailUiState(
     val story: QuranStory? = null,
     val selectedEpisodeId: String? = null,
@@ -24,6 +26,7 @@ data class SanhyaDetailUiState(
     val errorMessage: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class SanhyaSettingsUiState(
     val videoQuality: String = "تلقائية (موصى بها)",
     val downloadWifiOnly: Boolean = true,
