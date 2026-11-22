@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.R
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
 
 /**
  * Quiet "contact info" card — used when the form needs to
@@ -92,7 +93,7 @@ fun EhsanContactCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "سيتم استخدام هذه المعلومات للتواصل معك",
+                text = stringResource(R.string.ui_ehsan_form_contact_754549c3),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary
             )

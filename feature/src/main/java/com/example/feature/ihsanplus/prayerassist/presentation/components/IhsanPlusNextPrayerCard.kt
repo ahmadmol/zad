@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusNextPrayerInfo
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusNextPrayerCard(
@@ -27,7 +29,7 @@ fun IhsanPlusNextPrayerCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "الصلاة القادمة",
+                text = stringResource(R.string.home_next_prayer_label),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )

@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun LearningSettingsScreen(title: String, onBack: () -> Unit, modifier: Modifier = Modifier,
@@ -20,9 +22,9 @@ fun LearningSettingsScreen(title: String, onBack: () -> Unit, modifier: Modifier
             DisabledLearningSetting("جودة الفيديو", "تُضبط من أدوات مشغل YouTube")
             DisabledLearningSetting("التحميل عبر Wi-Fi فقط", "تنزيل فيديوهات هذا القسم غير متاح حاليًا")
             DisabledLearningSetting("إشعارات الحلقات الجديدة", "لا توجد خدمة إشعارات للحلقات حاليًا")
-            Text("تتبع اللغة والمظهر وحجم الخط إعدادات التطبيق العامة.",
+            Text(stringResource(R.string.ui_learning_settings_screen_6329ffae),
                 style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
-            onGeneralSettings?.let { navigate -> Button(onClick = navigate) { Text("الإعدادات العامة") } }
+            onGeneralSettings?.let { navigate -> Button(onClick = navigate) { Text(stringResource(R.string.ui_learning_settings_screen_1e081b1c)) } }
         }
     }
 }

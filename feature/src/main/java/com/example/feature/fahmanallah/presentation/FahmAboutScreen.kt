@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun FahmAboutScreen(
@@ -76,7 +77,7 @@ fun FahmAboutScreen(
             Spacer(modifier = Modifier.width(4.dp))
 
             Text(
-                text = "عن الفهم عن الله",
+                text = stringResource(R.string.ui_fahm_about_screen_6be4a52c),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -121,7 +122,7 @@ fun FahmAboutScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "الفهم عن الله",
+                        text = stringResource(R.string.polish_service_fahm),
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -130,7 +131,7 @@ fun FahmAboutScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "الجزء الأول • رمضان 2023",
+                        text = stringResource(R.string.ui_fahm_about_screen_8323597d),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.White.copy(alpha = 0.9f)
@@ -139,7 +140,7 @@ fun FahmAboutScreen(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = "مع د. عمرو خالد",
+                        text = stringResource(R.string.ui_fahm_about_screen_c5b98d85),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -162,7 +163,7 @@ fun FahmAboutScreen(
                         .padding(18.dp)
                 ) {
                     Text(
-                        text = "عن البرنامج",
+                        text = stringResource(R.string.ui_fahm_about_screen_dafc6821),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -171,7 +172,7 @@ fun FahmAboutScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "رحلة من 29 درسًا (ضمن تصور 30 قاعدة) لفهم تدبير الله في حياتنا، مستلهمة من قصص الأنبياء، والسيرة، ومبنية على منازل الروح السبعة، لنصل إلى حياة أقرب إلى الله...",
+                        text = stringResource(R.string.ui_fahm_about_screen_6c9cae78),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Normal,
                         color = IhsanTheme.colors.textPrimary,
@@ -195,7 +196,7 @@ fun FahmAboutScreen(
                         .padding(18.dp)
                 ) {
                     Text(
-                        text = "المصدر والنسبة",
+                        text = stringResource(R.string.ui_fahm_about_screen_d51800eb),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -204,7 +205,7 @@ fun FahmAboutScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "برنامج «الفهم عن الله — الجزء الأول» هو محتوى مرئي ودعوي للدكتور عمرو خالد تم بثه في رمضان 2023.",
+                        text = stringResource(R.string.ui_fahm_about_screen_70fc2419),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Normal,
                         color = IhsanTheme.colors.textPrimary,
@@ -236,14 +237,14 @@ fun FahmAboutScreen(
 
                         Column {
                             Text(
-                                text = "قناة د. عمرو خالد الرسمية",
+                                text = stringResource(R.string.ui_fahm_about_screen_6f2e1a4d),
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
                             )
 
                             Text(
-                                text = "زيارة القناة على YouTube",
+                                text = stringResource(R.string.ui_fahm_about_screen_48b390cc),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = IhsanTheme.colors.textSecondaryMuted

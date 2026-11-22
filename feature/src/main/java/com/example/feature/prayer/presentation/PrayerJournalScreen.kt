@@ -16,6 +16,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.prayer.domain.model.ManualPrayerStatus
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewModel = koinViewModel()) {
@@ -25,17 +27,17 @@ fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewMo
     LaunchedEffect(state.date) { dateText = state.date.toString() }
     Scaffold(topBar = { IhsanTopBar("سجل الصلاة اليدوي", onNavigateBack = onBack) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Text("هذا سجل شخصي على جهازك. لا تُسجّل أي صلاة تلقائيًا، وعدم التسجيل لا يعني عدم الصلاة.", color = IhsanTheme.colors.textSecondary) }
+            item { Text(stringResource(R.string.ui_prayer_journal_screen_3d3ef94f), color = IhsanTheme.colors.textSecondary) }
             item { IhsanContentCard {
-                OutlinedTextField(dateText, { dateText = it; dateError = false }, label = { Text("التاريخ الميلادي: YYYY-MM-DD") }, isError = dateError, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                if (dateError) Text("اختر تاريخًا صحيحًا لا يتجاوز اليوم", color = MaterialTheme.colorScheme.error)
+                OutlinedTextField(dateText, { dateText = it; dateError = false }, label = { Text(stringResource(R.string.ui_prayer_journal_screen_ba08beaf)) }, isError = dateError, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                if (dateError) Text(stringResource(R.string.ui_prayer_journal_screen_c4b67ec4), color = MaterialTheme.colorScheme.error)
                 IhsanSecondaryButton(onClick = {
                     val date = runCatching { LocalDate.parse(dateText.trim()) }.getOrNull()
                     if (date == null || date > LocalDate.now()) dateError = true else viewModel.selectDate(date)
-                }, enabled = !state.busy) { Text("عرض اليوم المحدد") }
+                }, enabled = !state.busy) { Text(stringResource(R.string.ui_prayer_journal_screen_07afa1a7)) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { viewModel.selectDate(state.date.minusDays(1)) }, enabled = !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text("اليوم السابق") }
-                    TextButton(onClick = { viewModel.selectDate(state.date.plusDays(1)) }, enabled = state.date < LocalDate.now() && !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text("اليوم التالي") }
+                    TextButton(onClick = { viewModel.selectDate(state.date.minusDays(1)) }, enabled = !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text(stringResource(R.string.ui_prayer_journal_screen_cb8c2cd8)) }
+                    TextButton(onClick = { viewModel.selectDate(state.date.plusDays(1)) }, enabled = state.date < LocalDate.now() && !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text(stringResource(R.string.ui_prayer_journal_screen_0cfc5f4d)) }
                 }
             } }
             if (state.loading) item { IhsanLoadingState() }
@@ -55,7 +57,7 @@ fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewMo
                         Text(label, color = IhsanTheme.colors.textSecondary)
                         Box {
                             IhsanSecondaryButton(onClick = { menu = true }, enabled = !state.busy,
-                                modifier = Modifier.semantics { contentDescription = "تعديل تسجيل ${prayer.arabic}، $label" }) { Text("تعديل الحالة") }
+                                modifier = Modifier.semantics { contentDescription = "تعديل تسجيل ${prayer.arabic}، $label" }) { Text(stringResource(R.string.ui_prayer_journal_screen_e1d66f4a)) }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 listOf("أديتها" to ManualPrayerStatus.PERFORMED, "أديتها متأخرًا" to ManualPrayerStatus.LATE,
                                     "لم أؤدّها" to ManualPrayerStatus.NOT_PERFORMED, "مسح التسجيل" to null).forEach { (title, value) ->
@@ -67,23 +69,23 @@ fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewMo
                 }
             }
             if (!state.loading && state.error == null) item { IhsanContentCard {
-                Text("الأيام السبعة المنتهية بالتاريخ المحدد", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ui_prayer_journal_screen_c0c94db4), style = MaterialTheme.typography.titleMedium)
                 Text("${state.stats.performedThisWeek} صلاة أديتها بحسب تسجيلك • ${state.stats.loggedThisWeek} تسجيلًا من أصل 35")
                 Text("${state.stats.daysWithAnyLog} أيام فيها تسجيل. الأسبوع السابق: ${state.stats.performedLastWeek} صلاة أديتها.", color = IhsanTheme.colors.textSecondary)
-                Text("الإحصاء لا يصنّف الصلوات غير المسجلة على أنها فائتة.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.ui_prayer_journal_screen_9d11f269), style = MaterialTheme.typography.bodySmall)
             } }
             if (!state.loading && state.error == null) {
                 item { IhsanContentCard {
                     Text("ملخص شهر ${state.date.monthValue}/${state.date.year}", style = MaterialTheme.typography.titleMedium)
                     Text("حتى اليوم فقط: ${state.month.performed} أديتها • ${state.month.recorded} تسجيلًا • ${state.month.unrecorded} غير مسجلة")
                     Text("${state.month.explicitlyNotPerformed} لم أؤدّها بتسجيل صريح. لا يُستنتج شيء من غياب التسجيل.")
-                    IhsanSecondaryButton(onClick = { viewModel.selectDate(state.date.withDayOfMonth(1).minusDays(1)) }, enabled = !state.busy) { Text("الشهر السابق") }
+                    IhsanSecondaryButton(onClick = { viewModel.selectDate(state.date.withDayOfMonth(1).minusDays(1)) }, enabled = !state.busy) { Text(stringResource(R.string.ui_prayer_journal_screen_1c63af81)) }
                     val nextMonth = state.date.withDayOfMonth(1).plusMonths(1)
-                    IhsanSecondaryButton(onClick = { viewModel.selectDate(minOf(nextMonth, LocalDate.now())) }, enabled = !state.busy && nextMonth <= LocalDate.now()) { Text("الشهر التالي") }
+                    IhsanSecondaryButton(onClick = { viewModel.selectDate(minOf(nextMonth, LocalDate.now())) }, enabled = !state.busy && nextMonth <= LocalDate.now()) { Text(stringResource(R.string.ui_prayer_journal_screen_0c6938f8)) }
                 } }
                 state.month.days.forEach { day -> item(key = "day:${day.date}") { IhsanContentCard {
                     Text("${day.date} • ${day.loggedCount} مسجلة • ${day.performedCount} أديتها • ${day.unloggedCount} غير مسجلة")
-                    IhsanSecondaryButton(onClick = { viewModel.selectDate(day.date) }, enabled = !state.busy) { Text("عرض وتعديل هذا اليوم") }
+                    IhsanSecondaryButton(onClick = { viewModel.selectDate(day.date) }, enabled = !state.busy) { Text(stringResource(R.string.ui_prayer_journal_screen_548e7f0a)) }
                 } } }
             }
             item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }

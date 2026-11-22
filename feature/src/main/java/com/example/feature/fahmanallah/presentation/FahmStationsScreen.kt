@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmStationCard
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmStationsScreen(
@@ -62,14 +64,14 @@ fun FahmStationsScreen(
 
             Column {
                 Text(
-                    text = "منازل الرحلة",
+                    text = stringResource(R.string.ui_fahm_main_screen_ceb86bb3),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
                 )
 
                 Text(
-                    text = "سبع محطات نحو الإحسان",
+                    text = stringResource(R.string.ui_fahm_stations_screen_9db0afb1),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = IhsanTheme.colors.textSecondaryMuted

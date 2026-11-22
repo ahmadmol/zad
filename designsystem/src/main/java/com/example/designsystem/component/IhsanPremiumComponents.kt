@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.*
+import androidx.compose.ui.res.stringResource
+import com.example.designsystem.R
 
 @Composable
 fun IhsanSectionHeader(
@@ -202,7 +204,7 @@ fun IhsanPrayerTimeline(items: List<IhsanPrayerTimelineItem>, onOpen: () -> Unit
                     RoundedCornerShape(50)))
                 Text(prayer.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
                     color = if (prayer.past) IhsanTheme.colors.textSecondary else IhsanTheme.colors.textPrimary)
-                if (prayer.next) Text("التالية", color = IhsanTheme.colors.accentContent, style = MaterialTheme.typography.labelMedium)
+                if (prayer.next) Text(stringResource(R.string.ui_ihsan_premium_components_0e83a8ac), color = IhsanTheme.colors.accentContent, style = MaterialTheme.typography.labelMedium)
                 Text(prayer.time, style = MaterialTheme.typography.titleSmall)
             }
         } }

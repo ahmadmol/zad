@@ -11,6 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusVerificationItem
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusVerificationChecklist(
@@ -23,7 +25,7 @@ fun IhsanPlusVerificationChecklist(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "خطوات التحقق المتبعة",
+            text = stringResource(R.string.ui_ihsan_plus_verification_checklist_6a331c58),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )

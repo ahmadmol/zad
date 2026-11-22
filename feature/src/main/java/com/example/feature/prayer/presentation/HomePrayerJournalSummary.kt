@@ -10,6 +10,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import org.koin.compose.koinInject
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @androidx.compose.runtime.Immutable
 private data class HomePrayerSummary(val day: ManualPrayerDaySummary?=null,val error: Boolean=false)
@@ -26,12 +28,12 @@ fun HomePrayerJournalSummary(onOpen: () -> Unit) {
     }
     val state by flow.collectAsStateWithLifecycle(initialValue=HomePrayerSummary())
     IhsanContentCard {
-        Text("سجل الصلاة اليوم",style=MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.ui_home_prayer_journal_summary_7cd8dba9),style=MaterialTheme.typography.titleMedium)
         when {
-            state.error -> Text("تعذر قراءة السجل المحلي. افتح السجل لإعادة المحاولة.")
-            state.day==null || state.day?.date!=today -> Text("جارٍ قراءة التسجيلات…")
+            state.error -> Text(stringResource(R.string.ui_home_prayer_journal_summary_14b68186))
+            state.day==null || state.day?.date!=today -> Text(stringResource(R.string.ui_home_prayer_journal_summary_3fd57105))
             else -> Text("${state.day?.performedCount} أديتها بتسجيلك • ${state.day?.unloggedCount} غير مسجلة")
         }
-        IhsanSecondaryButton(onClick=onOpen) { Text("فتح سجل الصلاة وملخص الشهر") }
+        IhsanSecondaryButton(onClick=onOpen) { Text(stringResource(R.string.ui_home_prayer_journal_summary_8fd7e013)) }
     }
 }

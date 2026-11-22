@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
 
 /**
  * Continuous, highly readable Quran text surface with scalable typography.
@@ -183,7 +184,7 @@ fun QuranContinuousTextSurface(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                        text = stringResource(R.string.ui_quran_continuous_text_surface_e178d479),
                         fontFamily = font,
                         fontSize = (fontSizeSp * 1.05f).sp,
                         fontWeight = FontWeight.Bold,

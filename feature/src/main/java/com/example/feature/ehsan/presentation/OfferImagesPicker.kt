@@ -13,12 +13,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun OfferImagesPicker(images: List<String>, onAdd: () -> Unit, onRemove: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("صور العرض (${images.size}/3)", style = MaterialTheme.typography.titleMedium)
-        Text("اختياري — أول صورة هي الغلاف. JPEG/PNG/WebP/GIF، حتى 8 ميغابايت للصورة", style = MaterialTheme.typography.bodySmall,
+        Text(stringResource(R.string.ui_offer_images_picker_34cd31a0), style = MaterialTheme.typography.bodySmall,
             color = IhsanTheme.colors.textSecondary)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(images, key = { it }) { image ->
@@ -33,6 +35,6 @@ fun OfferImagesPicker(images: List<String>, onAdd: () -> Unit, onRemove: (String
             }
         }
         OutlinedButton(onClick = onAdd, enabled = images.size < 3,
-            colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) { Text("إضافة صور") }
+            colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) { Text(stringResource(R.string.ui_offer_images_picker_9edabac5)) }
     }
 }

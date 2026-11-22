@@ -25,6 +25,8 @@ import com.example.designsystem.component.*
 import com.example.designsystem.theme.*
 import com.example.feature.splashScreen.StartupViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 private data class WelcomePage(val eyebrow: String, val title: String, val description: String,
     val detail: String, val scene: IhsanScene)
@@ -60,7 +62,7 @@ private fun OnboardingContent(busy: Boolean = false, error: String? = null,
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             IhsanTextWithKaabaIcon("إحسان", colors.accentContent, logoHeight = 40.dp)
-            TextButton(onComplete, enabled = !busy, colors = ihsanTextButtonColors()) { Text("تخطي") }
+            TextButton(onComplete, enabled = !busy, colors = ihsanTextButtonColors()) { Text(stringResource(R.string.ui_onboarding_screen_d467da0e)) }
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { it }) { index ->
             val page = pages[index]
@@ -93,7 +95,7 @@ private fun OnboardingContent(busy: Boolean = false, error: String? = null,
             }
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                TextButton(onRetry) { Text("إعادة المحاولة") }
+                TextButton(onRetry) { Text(stringResource(R.string.prayer_retry_location)) }
             }
             IhsanPrimaryButton(onClick = {
                 if (pager.currentPage == pages.lastIndex) onComplete()

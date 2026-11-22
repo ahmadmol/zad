@@ -43,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmSettingsScreen(
@@ -58,7 +60,7 @@ fun FahmSettingsScreen(
             onDismissRequest = { if (!state.busy) showConfirmDialog = false },
             title = {
                 Text(
-                    text = "إعادة ضبط بيانات القسم",
+                    text = stringResource(R.string.ui_fahm_settings_screen_ea90a095),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -66,7 +68,7 @@ fun FahmSettingsScreen(
             text = {
                 Column {
                 Text(
-                    text = "هل أنت متأكد من إعادة ضبط بيانات القسم؟ سيتم حذف تقدمك والمحفوظات والمشاهدة لاحقًا في «الفهم عن الله».",
+                    text = stringResource(R.string.ui_fahm_settings_screen_42c6d2bf),
                     fontSize = 13.5.sp
                 )
                 state.actionError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
@@ -82,12 +84,12 @@ fun FahmSettingsScreen(
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text(text = "إعادة الضبط", fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.sprint_reset_confirm), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog = false }, enabled = !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                    Text(text = "إلغاء")
+                    Text(text = stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -116,7 +118,7 @@ fun FahmSettingsScreen(
             Spacer(modifier = Modifier.width(4.dp))
 
             Text(
-                text = "إعدادات الفهم عن الله",
+                text = stringResource(R.string.ui_fahm_settings_screen_9f7897ab),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -146,14 +148,14 @@ fun FahmSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "إعادة ضبط بيانات القسم",
+                        text = stringResource(R.string.ui_fahm_settings_screen_ea90a095),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
                     )
 
                     Text(
-                        text = "سيتم حذف تقدمك والمحفوظات والمشاهدة لاحقًا في «الفهم عن الله».",
+                        text = stringResource(R.string.ui_fahm_settings_screen_bf091590),
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Normal,
                         color = IhsanTheme.colors.textSecondaryMuted,
@@ -178,7 +180,7 @@ fun FahmSettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
-                            text = "إعادة ضبط بيانات القسم",
+                            text = stringResource(R.string.ui_fahm_settings_screen_ea90a095),
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error

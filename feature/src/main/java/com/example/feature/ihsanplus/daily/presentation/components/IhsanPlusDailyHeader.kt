@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusDailyHeader(
@@ -45,7 +47,7 @@ fun IhsanPlusDailyHeader(
         }
         Spacer(modifier = Modifier.height(IhsanTheme.spacing.small))
         Text(
-            text = "يوم جديد، فرصة جديدة للتقرب من الله",
+            text = stringResource(R.string.ui_ihsan_plus_daily_header_19356e91),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )

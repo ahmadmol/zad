@@ -38,6 +38,8 @@ import com.example.designsystem.component.IhsanEmptyState
 import com.example.designsystem.component.IhsanLoadingState
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmEpisodeCard
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmSearchScreen(
@@ -78,7 +80,7 @@ fun FahmSearchScreen(
             Spacer(modifier = Modifier.width(4.dp))
 
             Text(
-                text = "ابحث في الفهم عن الله",
+                text = stringResource(R.string.ui_fahm_search_screen_344b5a14),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -95,7 +97,7 @@ fun FahmSearchScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     Text(
-                        text = "ابحث بالعنوان أو الكلمات المفتاحية...",
+                        text = stringResource(R.string.ui_fahm_search_screen_5c472779),
                         fontSize = 13.5.sp,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -150,7 +152,7 @@ fun FahmSearchScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "اكتب كلمة البحث للوصول إلى الدروس المعنية",
+                        text = stringResource(R.string.ui_fahm_search_screen_1327b448),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted

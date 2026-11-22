@@ -45,6 +45,7 @@ import com.example.feature.R
 import com.example.feature.fahmanallah.domain.model.FahmEpisode
 import com.example.feature.fahmanallah.domain.model.FahmEpisodeProgressState
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun FahmEpisodeCard(
@@ -170,7 +171,7 @@ fun FahmEpisodeCard(
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
-                                text = "مكتمل",
+                                text = stringResource(R.string.ui_fahm_episode_card_bf5148ef),
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = IhsanTheme.colors.accentContent

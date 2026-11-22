@@ -52,6 +52,7 @@ import com.example.feature.hadith.presentation.HadithViewModel
 import com.example.feature.quran.presentation.QuranAction
 import com.example.feature.quran.presentation.QuranViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
 /** Landing view shown while the query is blank: category grid, popular searches and a tip. Stateless. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -68,7 +69,7 @@ internal fun GlobalSearchLanding(
         // Categories Title
         item {
             Text(
-                text = "تصفّح المحتوى",
+                text = stringResource(R.string.ui_global_search_landing_115f5c2e),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
@@ -146,7 +147,7 @@ internal fun GlobalSearchLanding(
             Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
                 border = BorderStroke(.5.dp, IhsanTheme.colors.borderSubtle), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("عمليات البحث الشائعة", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.ui_global_search_landing_c90c85fe), fontSize = 16.sp, fontWeight = FontWeight.Bold,
                         color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal, modifier = Modifier.padding(bottom = 8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         popularSearches.forEach { suggestion ->
@@ -201,14 +202,14 @@ internal fun GlobalSearchLanding(
 
                     Column {
                         Text(
-                            text = "نصيحة",
+                            text = stringResource(R.string.ui_global_search_landing_7f6eeca0),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "استخدم كلمات بسيطة للحصول على نتائج أفضل\nمثل: دعاء، سورة، حديث، صلاة ...",
+                            text = stringResource(R.string.ui_global_search_landing_ce3178c5),
                             fontSize = 12.sp,
                             color = if (isDark) IhsanTheme.colors.textBody else Color(0xFF37474F),
                             lineHeight = 18.sp

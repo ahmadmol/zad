@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.softBrandTonalFill
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /**
  * Quick-access Qibla shortcut card.
@@ -60,7 +62,7 @@ fun QiblaShortcutCard(
                 tint = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "البوصلة",
+                text = stringResource(R.string.ui_qibla_shortcut_card_9556a2af),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else MaterialTheme.colorScheme.primary

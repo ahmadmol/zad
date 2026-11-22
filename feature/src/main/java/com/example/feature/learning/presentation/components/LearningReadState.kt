@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.IhsanErrorState
 import com.example.designsystem.component.IhsanLoadingState
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Prevents a storage failure or initial read being rendered as an empty saved library. */
 @Composable
@@ -23,6 +25,6 @@ fun LearningReadState(loading: Boolean, error: String?, onRetry: () -> Unit): Bo
 fun LearningActionError(error: String?, onRetry: () -> Unit) {
     if (error != null) Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Text(error, color = MaterialTheme.colorScheme.error)
-        TextButton(onClick = onRetry) { Text("إعادة قراءة البيانات") }
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.ui_learning_read_state_3dfdd4a5)) }
     }
 }

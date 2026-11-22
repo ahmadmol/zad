@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusCompassCalibrationTip
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusCompassCalibrationTipsList(
@@ -19,7 +21,7 @@ fun IhsanPlusCompassCalibrationTipsList(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "نصائح لمعايرة البوصلة",
+            text = stringResource(R.string.ui_ihsan_plus_compass_calibration_tips_list_3627a70c),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = IhsanTheme.spacing.small)

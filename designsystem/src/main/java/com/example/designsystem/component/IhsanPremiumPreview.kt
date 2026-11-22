@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.*
+import androidx.compose.ui.res.stringResource
+import com.example.designsystem.R
 
 @Preview(name = "Emerald / Light", locale = "ar", showBackground = true)
 @Preview(name = "Emerald / Dark", locale = "ar", uiMode = 0x20, showBackground = true)
@@ -32,7 +34,7 @@ private fun PreviewContent() {
             IhsanIllustration(IhsanScene.AQSA, Modifier.fillMaxWidth().height(200.dp))
             IhsanServiceCard("اتجاه القبلة", Icons.Outlined.Explore, {})
             IhsanDailyGoalCard("قراءة القرآن", 2, 5, {})
-            IhsanPrimaryButton({}) { Text("ابدأ الآن") }
+            IhsanPrimaryButton({}) { Text(stringResource(R.string.ui_ihsan_premium_preview_e822237b)) }
         }
     }
 }

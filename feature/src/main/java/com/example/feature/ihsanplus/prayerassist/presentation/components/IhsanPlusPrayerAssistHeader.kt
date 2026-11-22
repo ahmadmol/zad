@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerAssistHeader(
@@ -21,7 +23,7 @@ fun IhsanPlusPrayerAssistHeader(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "مساعد الصلاة والقبلة",
+            text = stringResource(R.string.ui_ihsan_plus_prayer_assist_header_3ae30658),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = IhsanTheme.colors.accentContent
@@ -54,7 +56,7 @@ fun IhsanPlusPrayerAssistHeader(
         }
         Spacer(modifier = Modifier.height(IhsanTheme.spacing.small))
         Text(
-            text = "هذه واجهة تحسين تجريبية لميزات الأذان والقبلة القادمة.",
+            text = stringResource(R.string.ui_ihsan_plus_prayer_assist_header_85a3a953),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )

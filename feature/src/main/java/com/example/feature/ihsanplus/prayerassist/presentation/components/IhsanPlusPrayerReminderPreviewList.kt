@@ -11,6 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusPrayerReminderPreviewItem
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerReminderPreviewList(
@@ -23,7 +25,7 @@ fun IhsanPlusPrayerReminderPreviewList(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "معاينة تنبيهات اليوم",
+            text = stringResource(R.string.ui_ihsan_plus_prayer_reminder_preview_list_eb4fd6f3),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = IhsanTheme.spacing.small)

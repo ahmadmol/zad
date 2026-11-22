@@ -26,6 +26,8 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 class IslamicCalendarViewModel(private val preferences: UserPreferences) : ViewModel() {
     private val mutable = MutableStateFlow(CalendarPreferenceState())
@@ -78,7 +80,7 @@ fun IslamicCalendarScreen(onBack: () -> Unit, viewModel: IslamicCalendarViewMode
                     state.error != null -> "التاريخ الهجري غير متاح حاليًا"
                     else -> current?.let(HijriDateProvider::format) ?: "التاريخ الهجري خارج النطاق المدعوم"
                 })
-                Text("تقويم أم القرى حسابي؛ قد يختلف عن الرؤية الرسمية. اليوم المعروض يتبع منتصف الليل المدني والمنطقة الزمنية للجهاز. لا يغيّر مواقيت الصلاة.",style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.ui_islamic_calendar_screen_4162caae),style=MaterialTheme.typography.bodySmall)
             } }
             if(state.loading) item { IhsanLoadingState() }
             state.error?.let { item { IhsanErrorState("تعذر تحديث التقويم",message=it,onRetry=viewModel::reload) } }
@@ -86,11 +88,11 @@ fun IslamicCalendarScreen(onBack: () -> Unit, viewModel: IslamicCalendarViewMode
                 item { IhsanContentCard {
                     Text("${HijriDateProvider.months[anchor.get(ChronoField.MONTH_OF_YEAR)-1]} ${anchor.get(ChronoField.YEAR)}",style=MaterialTheme.typography.titleLarge)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=anchor.minus(1,ChronoUnit.MONTHS).toEpochDay();selectedDay=null},enabled=anchor.get(ChronoField.YEAR)>1300 || anchor.get(ChronoField.MONTH_OF_YEAR)>1) { Text("السابق") }
-                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=null;selectedDay=today.toEpochDay()}) { Text("اليوم") }
-                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=anchor.plus(1,ChronoUnit.MONTHS).toEpochDay();selectedDay=null},enabled=anchor.get(ChronoField.YEAR)<1600 || anchor.get(ChronoField.MONTH_OF_YEAR)<12) { Text("التالي") }
+                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=anchor.minus(1,ChronoUnit.MONTHS).toEpochDay();selectedDay=null},enabled=anchor.get(ChronoField.YEAR)>1300 || anchor.get(ChronoField.MONTH_OF_YEAR)>1) { Text(stringResource(R.string.ui_islamic_calendar_screen_f533ebab)) }
+                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=null;selectedDay=today.toEpochDay()}) { Text(stringResource(R.string.ui_hijri_month_grid_b76444a3)) }
+                        TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={monthAnchor=anchor.plus(1,ChronoUnit.MONTHS).toEpochDay();selectedDay=null},enabled=anchor.get(ChronoField.YEAR)<1600 || anchor.get(ChronoField.MONTH_OF_YEAR)<12) { Text(stringResource(R.string.ui_islamic_calendar_screen_2fa61978)) }
                     }
-                    Text("الأسبوع من السبت إلى الجمعة • كل خلية: هجري ثم ميلادي",style=MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.ui_islamic_calendar_screen_f12cacd9),style=MaterialTheme.typography.bodySmall)
                     HijriMonthGrid(days,today,selectedDay) { selectedDay=it }
 
                 } }
@@ -99,14 +101,14 @@ fun IslamicCalendarScreen(onBack: () -> Unit, viewModel: IslamicCalendarViewMode
             item { IhsanContentCard {
                 Text("تعديل محلي: ${state.offset} يوم")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
-                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(state.offset-1)},enabled=!state.loading && state.error==null && !state.busy && state.offset > -HijriDateProvider.MAX_LOCAL_OFFSET) { Text("− يوم") }
-                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(0)},enabled=!state.loading && state.error==null && !state.busy) { Text("بلا تعديل") }
-                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(state.offset+1)},enabled=!state.loading && state.error==null && !state.busy && state.offset < HijriDateProvider.MAX_LOCAL_OFFSET) { Text("+ يوم") }
+                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(state.offset-1)},enabled=!state.loading && state.error==null && !state.busy && state.offset > -HijriDateProvider.MAX_LOCAL_OFFSET) { Text(stringResource(R.string.ui_islamic_calendar_screen_d5db6228)) }
+                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(0)},enabled=!state.loading && state.error==null && !state.busy) { Text(stringResource(R.string.ui_islamic_calendar_screen_634cf279)) }
+                    TextButton(colors=com.example.designsystem.theme.ihsanTextButtonColors(), onClick={viewModel.offset(state.offset+1)},enabled=!state.loading && state.error==null && !state.busy && state.offset < HijriDateProvider.MAX_LOCAL_OFFSET) { Text(stringResource(R.string.ui_islamic_calendar_screen_9bb69702)) }
                 }
             } }
             item { IhsanContentCard {
-                Text("المناسبات الإسلامية",style=MaterialTheme.typography.titleMedium)
-                Text("لا توجد قائمة مناسبات معتمدة حاليًا. يتطلب نشرها مصدرًا وإصدارًا ومراجعة مختصة وفق D-09؛ لا نعتمد التاريخ الحسابي إعلانًا رسميًا.")
+                Text(stringResource(R.string.ui_islamic_calendar_screen_be275c5d),style=MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ui_islamic_calendar_screen_5b54ccfa))
             } }
             item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
         }

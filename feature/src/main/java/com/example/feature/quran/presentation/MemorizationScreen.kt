@@ -15,6 +15,8 @@ import com.example.designsystem.component.*
 import com.example.feature.quran.domain.model.ReviewResult
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
@@ -49,15 +51,15 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding(), state=listState, contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Text("بيانات خاصة على جهازك. الحفظ والنتيجة بتأكيدك فقط؛ فتح الآيات والتلاوة لا يسجّلان حفظًا.") }
+            item { Text(stringResource(R.string.ui_memorization_screen_cd8a0d53)) }
             if (state.loading) item { IhsanLoadingState() }
             state.error?.let { item { IhsanErrorState("تعذر إكمال العملية", message=it, onRetry={viewModel.reload(); test?.let(viewModel::loadVerses)}) } }
             if (test != null) {
                 item { IhsanContentCard {
                     Text("السورة ${test.surahId} • الآيات ${test.firstAyah}–${test.lastAyah}")
-                    Text("استرجع الآيات من ذاكرتك، ثم اكشفها للمقارنة. لا تقييم آلي.")
+                    Text(stringResource(R.string.ui_memorization_screen_c475b2ba))
                     IhsanSecondaryButton(onClick={ revealed=!revealed }) { Text(if (revealed) "إخفاء النص" else "كشف الآيات كاملة") }
-                    IhsanSecondaryButton(onClick={ onRead(test.surahId,test.firstAyah) }) { Text("فتح المصحف والتكرار") }
+                    IhsanSecondaryButton(onClick={ onRead(test.surahId,test.firstAyah) }) { Text(stringResource(R.string.ui_memorization_screen_d320b563)) }
                 } }
                 if (revealed) {
                     if (state.verses.isEmpty() && state.error == null) item { IhsanLoadingState() }
@@ -68,19 +70,19 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                 }
                 item { IhsanContentCard {
                     if (test.dueDay != null && test.dueDay <= today && !test.archived) {
-                        Text("بعد المقارنة، سجّل نتيجتك:")
+                        Text(stringResource(R.string.ui_memorization_screen_5905d67c))
                         ReviewResult.entries.forEach { result ->
                             IhsanSecondaryButton(onClick={viewModel.review(test.id,result)}, enabled=revealed && state.verses.isNotEmpty() && canWrite) { Text(result.label) }
                         }
-                    } else Text("تدريب فقط؛ تسجيل النتيجة يُتاح عند موعد المراجعة.")
-                    IhsanSecondaryButton(onClick={testId=null}) { Text("إنهاء الاختبار") }
+                    } else Text(stringResource(R.string.ui_memorization_screen_ad6d8214))
+                    IhsanSecondaryButton(onClick={testId=null}) { Text(stringResource(R.string.ui_memorization_screen_fac271fc)) }
                 } }
             } else {
                 item { IhsanContentCard {
                     Text("${state.plans.count { !it.archived && it.confirmedDay != null }} نطاقات حفظ مؤكدة • ${state.plans.filter { !it.archived && it.confirmedDay != null }.sumOf { it.lastAyah-it.firstAyah+1 }} آية ضمن النطاقات (قد تتداخل)")
                     Text("المراجعات المستحقة: ${state.plans.count { !it.archived && it.dueDay != null && it.dueDay <= today }}")
-                    Text("بعد تأكيد الحفظ: غدًا. نتيجة جيدة: 3 ثم 7 ثم 14 ثم 30 يومًا؛ صعبة: غدًا مع ثبات المرحلة؛ إعادة: غدًا وعودة للبداية. موعد المتأخر يبدأ من يوم تسجيلك.", style=MaterialTheme.typography.bodySmall)
-                    IhsanButton(onClick={editId=null; editor=true}, enabled=canWrite) { Text("إنشاء خطة حفظ") }
+                    Text(stringResource(R.string.ui_memorization_screen_23366b84), style=MaterialTheme.typography.bodySmall)
+                    IhsanButton(onClick={editId=null; editor=true}, enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_434254cd)) }
                     IhsanSecondaryButton(onClick={history=!history}) { Text(if(history) "عرض الخطط النشطة" else "الأرشيف وسجل النتائج") }
                 } }
                 if (editor) item { IhsanContentCard {
@@ -91,11 +93,11 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                             state.surahs.forEach { s -> DropdownMenuItem(text={Text("${s.id}. ${s.name} • ${s.totalVerses} آية")},onClick={surah=s.id; first="1"; last="${s.totalVerses}"; menu=false}) }
                         }
                     }
-                    OutlinedTextField(first,{first=it},label={Text("من الآية")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth(),singleLine=true)
-                    OutlinedTextField(last,{last=it},label={Text("إلى الآية")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth(),singleLine=true)
-                    IhsanButton(onClick={viewModel.save(editId,surah,first.toIntOrNull() ?: 0,last.toIntOrNull() ?: 0)},enabled=canWrite && state.surahs.isNotEmpty()) { Text("حفظ النطاق") }
-                    IhsanSecondaryButton(onClick={editor=false},enabled=canWrite) { Text("إلغاء") }
-                    if(state.surahs.isEmpty()) Text("افتح قسم القرآن لإكمال تهيئة النص المعتمد ثم أعد المحاولة.")
+                    OutlinedTextField(first,{first=it},label={Text(stringResource(R.string.ui_memorization_screen_c06333d3))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth(),singleLine=true)
+                    OutlinedTextField(last,{last=it},label={Text(stringResource(R.string.ui_memorization_screen_b7a64e45))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth(),singleLine=true)
+                    IhsanButton(onClick={viewModel.save(editId,surah,first.toIntOrNull() ?: 0,last.toIntOrNull() ?: 0)},enabled=canWrite && state.surahs.isNotEmpty()) { Text(stringResource(R.string.ui_memorization_screen_74db8adb)) }
+                    IhsanSecondaryButton(onClick={editor=false},enabled=canWrite) { Text(stringResource(R.string.common_cancel)) }
+                    if(state.surahs.isEmpty()) Text(stringResource(R.string.ui_memorization_screen_21e5d68f))
                 } }
                 val plans = state.plans.filter { it.archived == history }.sortedWith(compareBy({it.dueDay ?: Long.MAX_VALUE},{it.createdDay}))
                 if (!state.loading && plans.isEmpty()) item { Text(if(history) "لا خطط مؤرشفة بعد." else "لا خطط نشطة. اختر سورة ونطاق آيات للبدء.") }
@@ -103,28 +105,28 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                     Text("${state.surahs.firstOrNull {it.id==plan.surahId}?.name ?: plan.surahId} • ${plan.firstAyah}–${plan.lastAyah}",style=MaterialTheme.typography.titleMedium)
                     Text(if(plan.confirmedDay==null) "بانتظار تأكيد حفظك" else "حفظ مؤكد بتاريخ ${LocalDate.ofEpochDay(plan.confirmedDay)}")
                     plan.dueDay?.let { Text("${if(it<=today) "مستحقة" else "المراجعة التالية"}: ${LocalDate.ofEpochDay(it)}") }
-                    IhsanSecondaryButton(onClick={onRead(plan.surahId,plan.firstAyah)}) { Text("فتح النطاق في المصحف") }
+                    IhsanSecondaryButton(onClick={onRead(plan.surahId,plan.firstAyah)}) { Text(stringResource(R.string.ui_memorization_screen_96591389)) }
                     if(!plan.archived) {
-                        if(plan.confirmedDay==null) IhsanButton(onClick={confirmId=plan.id},enabled=canWrite) { Text("تأكيد أنني حفظت هذا النطاق") }
-                        else IhsanButton(onClick={revealed=false; testId=plan.id},enabled=canWrite) { Text("بدء الاختبار الذاتي") }
+                        if(plan.confirmedDay==null) IhsanButton(onClick={confirmId=plan.id},enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_fa0389d3)) }
+                        else IhsanButton(onClick={revealed=false; testId=plan.id},enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_18ea3917)) }
                         if(plan.confirmedDay != null) {
                             var scheduling by rememberSaveable(plan.id) { mutableStateOf(false) }
                             var dueText by rememberSaveable(plan.id) { mutableStateOf("") }
                             var invalidDate by rememberSaveable(plan.id) { mutableStateOf(false) }
-                            IhsanSecondaryButton(onClick={scheduling=!scheduling;dueText=LocalDate.ofEpochDay(plan.dueDay ?: today+1).toString()}) { Text("تعديل موعد المراجعة") }
+                            IhsanSecondaryButton(onClick={scheduling=!scheduling;dueText=LocalDate.ofEpochDay(plan.dueDay ?: today+1).toString()}) { Text(stringResource(R.string.ui_memorization_screen_1c6576d5)) }
                             if(scheduling) {
-                                OutlinedTextField(dueText,{dueText=it;invalidDate=false},label={Text("الموعد الميلادي YYYY-MM-DD")},
+                                OutlinedTextField(dueText,{dueText=it;invalidDate=false},label={Text(stringResource(R.string.ui_memorization_screen_0c1df9bb))},
                                     modifier=Modifier.fillMaxWidth(),singleLine=true,isError=invalidDate)
-                                if(invalidDate) Text("أدخل تاريخًا صحيحًا من الغد وحتى سنة",color=MaterialTheme.colorScheme.error)
+                                if(invalidDate) Text(stringResource(R.string.ui_memorization_screen_9ef71832),color=MaterialTheme.colorScheme.error)
                                 IhsanSecondaryButton(onClick={
                                     val day=runCatching{LocalDate.parse(dueText.trim()).toEpochDay()}.getOrNull()
                                     if(day==null || day !in today+1..today+365) invalidDate=true
                                     else viewModel.reschedule(plan.id,day)
-                                },enabled=canWrite) { Text("حفظ الموعد") }
+                                },enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_9ab04edc)) }
                             }
                         }
-                        IhsanSecondaryButton(onClick={editId=plan.id; surah=plan.surahId; first="${plan.firstAyah}"; last="${plan.lastAyah}"; editor=true},enabled=canWrite) { Text("تعديل النطاق") }
-                        IhsanSecondaryButton(onClick={archiveId=plan.id},enabled=canWrite) { Text("أرشفة مع حفظ التاريخ") }
+                        IhsanSecondaryButton(onClick={editId=plan.id; surah=plan.surahId; first="${plan.firstAyah}"; last="${plan.lastAyah}"; editor=true},enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_89711b4e)) }
+                        IhsanSecondaryButton(onClick={archiveId=plan.id},enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_21dee457)) }
                     }
                     val events = state.reviews.filter { it.planId==plan.id }
                     Text("${events.size} مراجعة مسجلة")
@@ -140,6 +142,6 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
             Text(if(confirmId!=null) "أؤكد أنني حفظت جميع الآيات المحددة. تبدأ المراجعة غدًا." else "تتوقف المراجعات لهذه الخطة وتبقى الآيات والنتائج السابقة محفوظة.")
             state.error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
         }},
-        confirmButton={TextButton(onClick={confirmId?.let(viewModel::confirm) ?: archiveId?.let(viewModel::archive)},enabled=canWrite) {Text("تأكيد")}},
-        dismissButton={TextButton(onClick={confirmId=null;archiveId=null},enabled=canWrite){Text("إلغاء")}})
+        confirmButton={TextButton(onClick={confirmId?.let(viewModel::confirm) ?: archiveId?.let(viewModel::archive)},enabled=canWrite) {Text(stringResource(R.string.ui_manual_learning_progress_card_911aafd4))}},
+        dismissButton={TextButton(onClick={confirmId=null;archiveId=null},enabled=canWrite){Text(stringResource(R.string.common_cancel))}})
 }

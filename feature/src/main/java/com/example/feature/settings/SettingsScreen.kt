@@ -168,7 +168,7 @@ fun SettingsScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "صغير (16)",
+                                            text = stringResource(R.string.ui_settings_screen_720a6360),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = IhsanTheme.colors.textSecondary
                                         )
@@ -178,7 +178,7 @@ fun SettingsScreen(
                                             color = IhsanTheme.colors.textPrimary
                                         )
                                         Text(
-                                            text = "كبير (42)",
+                                            text = stringResource(R.string.ui_settings_screen_71b93884),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = IhsanTheme.colors.textSecondary
                                         )
@@ -263,7 +263,7 @@ fun SettingsScreen(
                     }
 
                     SettingsSection(title = "اللغة") {
-                        CardGroup { Text("العربية • لغة الواجهة الحالية", Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge) }
+                        CardGroup { Text(stringResource(R.string.ui_settings_screen_cf29a19e), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge) }
                     }
                     SettingsSection(title = "الصلاة والموقع") {
                         CardGroup {
@@ -273,8 +273,8 @@ fun SettingsScreen(
                     SettingsSection(title = "الخصوصية والبيانات المحلية") {
                         CardGroup {
                             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("سجلاتك وملفك على هذا الجهاز", style = MaterialTheme.typography.titleMedium)
-                                Text("لا توجد مزامنة أو خدمة نشر عام حاليًا. تستعمل الوسائط والخرائط مزوّدات خارجية عند فتحها. يمكن تصدير ملاحظات القراءة التي تختارها من رحلتك مع القرآن.",
+                                Text(stringResource(R.string.ui_settings_screen_4fef2ed0), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.ui_settings_screen_b74358e8),
                                     style = MaterialTheme.typography.bodyMedium, color = IhsanTheme.colors.textSecondary)
                             }
                         }
@@ -508,7 +508,7 @@ private fun SettingsSwitchRow(
 private fun PaletteRow(selected: com.example.designsystem.theme.IhsanPalette,
     onSelected: (com.example.designsystem.theme.IhsanPalette) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("هوية الألوان", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.ui_settings_screen_1f1e301a), style = MaterialTheme.typography.titleMedium)
         com.example.designsystem.theme.IhsanPalette.entries.forEach { palette ->
             Surface(Modifier.fillMaxWidth().selectable(selected == palette, role = Role.RadioButton, onClick = { onSelected(palette) }),
                 shape = MaterialTheme.shapes.medium, color = if (selected == palette) IhsanTheme.colors.surfaceMuted else IhsanTheme.colors.surfaceElevated,
@@ -522,6 +522,6 @@ private fun PaletteRow(selected: com.example.designsystem.theme.IhsanPalette,
                 }
             }
         }
-        Text("كل هوية تدعم الفاتح والداكن ومظهر النظام", style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+        Text(stringResource(R.string.ui_settings_screen_fa720042), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
     }
 }

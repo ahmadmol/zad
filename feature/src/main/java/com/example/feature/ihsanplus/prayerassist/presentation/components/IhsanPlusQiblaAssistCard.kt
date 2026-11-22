@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusQiblaAssist
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusQiblaAssistCard(
@@ -35,7 +37,7 @@ fun IhsanPlusQiblaAssistCard(
                 )
                 Spacer(modifier = Modifier.width(IhsanTheme.spacing.small))
                 Text(
-                    text = "مساعد القبلة",
+                    text = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_9a2bd014),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

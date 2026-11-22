@@ -52,6 +52,7 @@ import com.example.feature.hadith.presentation.HadithViewModel
 import com.example.feature.quran.presentation.QuranAction
 import com.example.feature.quran.presentation.QuranViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
@@ -104,7 +105,7 @@ private fun GlobalSearchScreenPreview() {
                                 }
 
                                 Text(
-                                    text = "البحث",
+                                    text = stringResource(R.string.ui_global_search_screen_preview_ddd67d40),
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = DeepTeal,
@@ -139,7 +140,7 @@ private fun GlobalSearchScreenPreview() {
                                     Spacer(modifier = Modifier.width(10.dp))
 
                                     Text(
-                                        text = "... ابحث في كل محتويات إحسان",
+                                        text = stringResource(R.string.ui_global_search_screen_preview_becefeba),
                                         fontSize = 14.sp,
                                         color = Color(0xFF8E9BA0),
                                         modifier = Modifier.weight(1f)
@@ -158,7 +159,7 @@ private fun GlobalSearchScreenPreview() {
                 ) {
                     item {
                         Text(
-                            text = "تصفّح المحتوى",
+                            text = stringResource(R.string.ui_global_search_landing_115f5c2e),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = DeepTeal,
@@ -230,7 +231,7 @@ private fun GlobalSearchScreenPreview() {
 
                     item {
                         Text(
-                            text = "عمليات البحث الشائعة",
+                            text = stringResource(R.string.ui_global_search_landing_c90c85fe),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = DeepTeal,
@@ -320,14 +321,14 @@ private fun GlobalSearchScreenPreview() {
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
                                     Text(
-                                        text = "نصيحة",
+                                        text = stringResource(R.string.ui_global_search_landing_7f6eeca0),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = DeepTeal
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "استخدم كلمات بسيطة للحصول على نتائج أفضل\nمثل: دعاء، سورة، حديث، صلاة ...",
+                                        text = stringResource(R.string.ui_global_search_landing_ce3178c5),
                                         fontSize = 12.sp,
                                         color = Color(0xFF37474F),
                                         lineHeight = 18.sp

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 import com.example.feature.duas.domain.model.Dua
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun DuaDetailScreen(
@@ -204,7 +205,7 @@ fun DuaDetailScreen(
                                             }
                                             Spacer(modifier = Modifier.height(8.dp))
                                             Text(
-                                                text = "الصوت غير متاح",
+                                                text = stringResource(R.string.ui_dua_detail_screen_02b35432),
                                                 color = IhsanTheme.colors.accentContent,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
@@ -246,7 +247,7 @@ fun DuaDetailScreen(
                                             }
                                             Spacer(modifier = Modifier.height(8.dp))
                                             Text(
-                                                text = "نسخ",
+                                                text = stringResource(R.string.asma_copy_action),
                                                 color = IhsanTheme.colors.accentContent,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
@@ -306,7 +307,7 @@ fun DuaDetailScreen(
                         ) {
                             // Section 1: "شرح الدعاء"
                             Text(
-                                text = "شرح الدعاء",
+                                text = stringResource(R.string.ui_dua_detail_screen_89488989),
                                 style = TextStyle(
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
@@ -328,7 +329,7 @@ fun DuaDetailScreen(
 
                             // Section 2: "متى يقال؟"
                             Text(
-                                text = "متى يقال؟",
+                                text = stringResource(R.string.ui_dua_detail_screen_358c2129),
                                 style = TextStyle(
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,

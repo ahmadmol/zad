@@ -37,6 +37,8 @@ import com.example.designsystem.component.IhsanErrorState
 import com.example.designsystem.component.IhsanLoadingState
 import com.example.feature.ihsanplus.integration.model.IhsanPlusDailySourceSnapshot
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /**
  * Controlled Daily experience — production read-only snapshot.
@@ -56,7 +58,7 @@ fun ControlledDailyExperienceScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            "تجربة اليوم",
+                            stringResource(R.string.ui_daily_experience_card_8c6c6e40),
                             fontWeight = FontWeight.Bold,
                             color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else MaterialTheme.colorScheme.primary
                         )
@@ -106,7 +108,7 @@ private fun ControlledDailyContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "ملخص للقراءة فقط من بيانات التطبيق المحلية",
+            text = stringResource(R.string.ui_controlled_daily_experience_screen_6c19206c),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

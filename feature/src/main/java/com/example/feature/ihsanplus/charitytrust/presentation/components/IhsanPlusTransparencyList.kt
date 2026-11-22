@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusTransparencyItem
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusTransparencyList(
@@ -20,7 +22,7 @@ fun IhsanPlusTransparencyList(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "الشفافية والوضوح",
+            text = stringResource(R.string.ui_ihsan_plus_transparency_list_9a6ca8da),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )

@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.core.util.openExternalActivity
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 object HaramainOfficialSources {
     const val NUSUK = "https://www.nusuk.sa/"
@@ -34,9 +36,9 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             item(key = "visit_intro") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
                     IhsanIconContainer(Icons.Outlined.TravelExplore)
-                    Text("رحلتك تبدأ بمعرفة", style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.ui_haramain_visit_screen_3373606d), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "«لا تُشَدُّ الرِّحالُ إلَّا إلى ثلاثةِ مساجِدَ: المسجِدِ الحَرامِ، ومسجِدِ الرَّسولِ ﷺ، ومسجِدِ الأقْصى». مدخل إرشادي إلى المساجد الثلاثة المقدسة وخدمات الزائر الرسمية.",
+                        stringResource(R.string.ui_haramain_visit_screen_a652fc04),
                         color = IhsanTheme.colors.textSecondary
                     )
                 }
@@ -44,9 +46,9 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             item(key = "visit_makkah") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
                     IhsanIllustration(IhsanScene.MAKKAH_KAABA, Modifier.fillMaxWidth().height(180.dp))
-                    Text("مكة المكرمة — الكعبة المشرفة", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ui_haramain_visit_screen_f36d29ae), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "مهوى الأفئدة، وقبلة المسلمين، ومهد الرسالة الخاتمة.",
+                        stringResource(R.string.ui_haramain_visit_screen_ccc23fa5),
                         style = MaterialTheme.typography.bodySmall,
                         color = IhsanTheme.colors.textSecondary
                     )
@@ -61,9 +63,9 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             item(key = "visit_madinah") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
                     IhsanIllustration(IhsanScene.MADINAH_NABAWI, Modifier.fillMaxWidth().height(180.dp))
-                    Text("المدينة المنورة — المسجد النبوي الشريف", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ui_haramain_visit_screen_89aa7d6b), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "طيبة الطيبة، القبة الخضراء، ومظلات السكينة والرحمة.",
+                        stringResource(R.string.ui_haramain_visit_screen_c570b77d),
                         style = MaterialTheme.typography.bodySmall,
                         color = IhsanTheme.colors.textSecondary
                     )
@@ -86,9 +88,9 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             item(key = "visit_aqsa") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
                     IhsanIllustration(IhsanScene.AQSA, Modifier.fillMaxWidth().height(180.dp))
-                    Text("القدس الشريف — المسجد الأقصى وقبة الصخرة", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ui_haramain_visit_screen_a1fdb476), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "أولى القبلتين وثالث الحرمين الشريفين ومسرى رسول الله ﷺ.",
+                        stringResource(R.string.ui_haramain_visit_screen_9bc2c6f5),
                         style = MaterialTheme.typography.bodySmall,
                         color = IhsanTheme.colors.textSecondary
                     )
@@ -96,12 +98,12 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             }
             item(key = "visit_services") {
                 IhsanPrimaryButton({ open(HaramainOfficialSources.SERVICES) }, Modifier.fillMaxWidth()) {
-                    Text("فتح دليل خدمات نسك الرسمي")
+                    Text(stringResource(R.string.ui_haramain_visit_screen_1f1028e1))
                 }
             }
             item(key = "visit_boundary") {
                 Text(
-                    "يفتح الرابط في تطبيق خارجي. إحسان لا يصدر تصاريح ولا يعرض توافر مواعيد ولا يجمع بيانات سفر.",
+                    stringResource(R.string.ui_haramain_visit_screen_60eafa3b),
                     style = MaterialTheme.typography.bodySmall,
                     color = IhsanTheme.colors.textSecondary
                 )

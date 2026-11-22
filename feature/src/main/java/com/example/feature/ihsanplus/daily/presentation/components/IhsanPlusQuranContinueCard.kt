@@ -11,6 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusQuranProgress
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusQuranContinueCard(
@@ -49,7 +51,7 @@ fun IhsanPlusQuranContinueCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "تابع القراءة",
+                    text = stringResource(R.string.ui_ihsan_plus_quran_continue_card_3f675ff3),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary
                 )

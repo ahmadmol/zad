@@ -146,7 +146,7 @@ internal fun WeeklyActivityCard(
         ) {
             Column {
                 Text(
-                    text = "نشاطي هذا الأسبوع",
+                    text = stringResource(R.string.ui_daily_activities_weekly_e26cae10),
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary

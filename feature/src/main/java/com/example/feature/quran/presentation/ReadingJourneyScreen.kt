@@ -29,6 +29,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Uses the approved 604-page index; it never guesses pages from average verse counts. */
 internal fun readPageAnchors(context: android.content.Context): List<Pair<Int, Int>> {
@@ -97,11 +99,11 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     Scaffold(topBar = { IhsanTopBar("رحلتي مع القرآن", onNavigateBack = onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("خطة القراءة") }, selectedContentColor = IhsanTheme.colors.accentContent)
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("ملاحظاتي الخاصة") }, selectedContentColor = IhsanTheme.colors.accentContent)
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.ui_reading_journey_screen_60f5c791)) }, selectedContentColor = IhsanTheme.colors.accentContent)
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.ui_reading_journey_screen_5608fa05)) }, selectedContentColor = IhsanTheme.colors.accentContent)
             }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text("محفوظة على جهازك فقط. الإنجاز تأكيد منك؛ موضع القراءة لا يثبت الإتمام.",
+                item { Text(stringResource(R.string.ui_reading_journey_screen_295f9c66),
                     style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary) }
                 if (state.loading) item { IhsanLoadingState() }
                 state.error?.let { error -> item { IhsanErrorState(title = "تعذر إكمال العملية", message = error,
@@ -125,8 +127,8 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                                 modifier = Modifier.fillMaxWidth(), color = IhsanTheme.colors.progressActive, trackColor = IhsanTheme.colors.progressTrack)
                             Text("من ${plan.firstPage} إلى ${plan.lastPage} • الموعد ${LocalDate.ofEpochDay(plan.dueEpochDay)}")
                             Text(if (suggested.isEmpty()) "أتممت نطاق الخطة بتأكيدك" else "اقتراح اليوم: ${suggested.take(12).joinToString("، ")}" + if (suggested.size > 12) "… (${suggested.size} صفحة)" else "", color = IhsanTheme.colors.textSecondary)
-                            Text("حدد الصفحة التي أتممتها. يمكنك إلغاء التأكيد لاحقًا.", style = MaterialTheme.typography.bodySmall)
-                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.clearMessage(); extending = true }) { Text("تمديد الموعد مع حفظ الإنجاز") }
+                            Text(stringResource(R.string.ui_reading_journey_screen_9c666da6), style = MaterialTheme.typography.bodySmall)
+                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.clearMessage(); extending = true }) { Text(stringResource(R.string.ui_reading_journey_screen_ef9ef143)) }
                         } }
                         items((plan.firstPage..plan.lastPage).toList(), key = { "page_$it" }) { page ->
                             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -135,10 +137,10 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                                     onCheckedChange = { checked -> if (checked) viewModel.confirm(plan.id, setOf(page)) else viewModel.clear(plan.id, page) })
                                 Text("الصفحة $page", Modifier.weight(1f))
                                 TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { anchors.getOrNull(page - 1)?.let { onRead(it.first, it.second) } },
-                                    enabled = anchors.size == 604) { Text("قراءة") }
+                                    enabled = anchors.size == 604) { Text(stringResource(R.string.ui_reading_journey_screen_c2393282)) }
                             }
                         }
-                        if (anchors.isEmpty()) item { Text("تعذر تجهيز انتقال الصفحات؛ أعد فتح الشاشة. تأكيد القراءة ما زال متاحًا.", color = IhsanTheme.colors.textSecondary) }
+                        if (anchors.isEmpty()) item { Text(stringResource(R.string.ui_reading_journey_screen_757b5eb5), color = IhsanTheme.colors.textSecondary) }
                     }
                     items(state.plans.filterNot { it.active }, key = { it.id }) { previous ->
                         IhsanContentCard { Text("خطة سابقة • ${state.completed[previous.id].orEmpty().size}/${previous.pageCount} صفحة مؤكدة")
@@ -146,7 +148,7 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                     }
                 } else if (!state.loading && state.dataReady && tab == 1) {
                     item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        IhsanButton(onClick = { viewModel.clearMessage(); noteId = null; surah = ""; ayah = ""; noteText = ""; noteEditor = true }, enabled = !state.busy) { Text("إضافة ملاحظة خاصة") }
+                        IhsanButton(onClick = { viewModel.clearMessage(); noteId = null; surah = ""; ayah = ""; noteText = ""; noteEditor = true }, enabled = !state.busy) { Text(stringResource(R.string.ui_reading_journey_screen_f905c96e)) }
                         IhsanSecondaryButton(onClick = { exportPreview = true }, enabled = selectedIds.isNotEmpty() && !state.busy) { Text("معاينة تصدير المحدد (${selectedIds.size})") }
                         IhsanSearchBar(query = noteQuery, onQueryChange = { noteQuery = it }, placeholder = "البحث في ملاحظاتي الخاصة")
                     } }
@@ -164,9 +166,9 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                             }
                             Text(note.text)
                             // Flow layout is unnecessary: stacked full-width actions remain readable at 200%.
-                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { onRead(note.surahId, note.ayahNumber) }) { Text("فتح الآية") }
-                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.clearMessage(); noteId = note.id; surah = "${note.surahId}"; ayah = "${note.ayahNumber}"; noteText = note.text; noteEditor = true }) { Text("تعديل الملاحظة") }
-                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deleteId = note.id }, enabled = !state.busy) { Text("حذف الملاحظة") }
+                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { onRead(note.surahId, note.ayahNumber) }) { Text(stringResource(R.string.ui_reading_journey_screen_18cbac3d)) }
+                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.clearMessage(); noteId = note.id; surah = "${note.surahId}"; ayah = "${note.ayahNumber}"; noteText = note.text; noteEditor = true }) { Text(stringResource(R.string.ui_reading_journey_screen_72cac682)) }
+                            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deleteId = note.id }, enabled = !state.busy) { Text(stringResource(R.string.ui_reading_journey_screen_d3204c4f)) }
                         }
                     }
                 }
@@ -177,25 +179,25 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     if (planEditor) PlanEditor(state.busy, state.error, state.activePlan != null, onDismiss = { planEditor = false }, onSave = viewModel::create)
     if (extending) ExtendPlanDialog(state.busy, state.error, onDismiss = { extending = false }, onExtend = { days -> state.activePlan?.let { viewModel.extend(it.id, days) } })
     if (noteEditor) AlertDialog(onDismissRequest = { if (!state.busy) noteEditor = false },
-        title = { Text("ملاحظة خاصة — ليست تفسيرًا") },
+        title = { Text(stringResource(R.string.ui_reading_journey_screen_1bce23a3)) },
         text = { Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NumberField("رقم السورة", surah, { surah = it }, enabled = noteId == null && !state.busy)
             NumberField("رقم الآية", ayah, { ayah = it }, enabled = noteId == null && !state.busy)
-            OutlinedTextField(value = noteText, onValueChange = { if (it.length <= 4000) noteText = it }, label = { Text("ملاحظتك الشخصية") }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy, minLines = 3)
+            OutlinedTextField(value = noteText, onValueChange = { if (it.length <= 4000) noteText = it }, label = { Text(stringResource(R.string.ui_reading_journey_screen_afb7dc50)) }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy, minLines = 3)
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         } },
-        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.saveNote(noteId, surah.toIntOrNull() ?: 0, ayah.toIntOrNull() ?: 0, noteText) }, enabled = state.dataReady && !state.busy && noteText.isNotBlank()) { Text("حفظ محليًا") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { noteEditor = false }, enabled = !state.busy) { Text("إلغاء") } })
-    deleteId?.let { id -> AlertDialog(onDismissRequest = { if (!state.busy) deleteId = null }, title = { Text("حذف هذه الملاحظة؟") }, text = { Column {
-        Text("سيُحذف نص الملاحظة من جهازك. تبقى الآية والمفضلة وموضع القراءة محفوظة.")
+        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.saveNote(noteId, surah.toIntOrNull() ?: 0, ayah.toIntOrNull() ?: 0, noteText) }, enabled = state.dataReady && !state.busy && noteText.isNotBlank()) { Text(stringResource(R.string.ui_reading_journey_screen_0f5d5628)) } },
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { noteEditor = false }, enabled = !state.busy) { Text(stringResource(R.string.common_cancel)) } })
+    deleteId?.let { id -> AlertDialog(onDismissRequest = { if (!state.busy) deleteId = null }, title = { Text(stringResource(R.string.ui_reading_journey_screen_631e8a77)) }, text = { Column {
+        Text(stringResource(R.string.ui_reading_journey_screen_704ca613))
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     } },
-        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.deleteNote(id) }, enabled = state.dataReady && !state.busy) { Text("حذف") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deleteId = null }, enabled = !state.busy) { Text("إلغاء") } }) }
-    if (exportPreview) AlertDialog(onDismissRequest = { exportPreview = false }, title = { Text("تصدير ملاحظاتك الخاصة") },
+        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.deleteNote(id) }, enabled = state.dataReady && !state.busy) { Text(stringResource(R.string.common_delete)) } },
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deleteId = null }, enabled = !state.busy) { Text(stringResource(R.string.common_cancel)) } }) }
+    if (exportPreview) AlertDialog(onDismissRequest = { exportPreview = false }, title = { Text(stringResource(R.string.ui_reading_journey_screen_0964485f)) },
         text = { Text("سيحتوي الملف على ${selectedIds.size} ملاحظة محددة ونصوصها ومراجع آياتها فقط. يصبح الملف متاحًا خارج التطبيق في المكان الذي تختاره. لن تُرسل بيانات إلى خادم.") },
-        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { exportPreview = false; if (viewModel.prepareExport(selectedIds.toSet())) export.launch("ihsan-private-notes.json") }) { Text("اختيار ملف التصدير") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { exportPreview = false }) { Text("إلغاء") } })
+        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { exportPreview = false; if (viewModel.prepareExport(selectedIds.toSet())) export.launch("ihsan-private-notes.json") }) { Text(stringResource(R.string.ui_reading_journey_screen_fafe1603)) } },
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { exportPreview = false }) { Text(stringResource(R.string.common_cancel)) } })
 }
 
 @Composable
@@ -217,24 +219,24 @@ private fun PlanEditor(busy: Boolean, error: String?, replaces: Boolean, onDismi
     var last by rememberSaveable { mutableStateOf("604") }
     var days by rememberSaveable { mutableStateOf("30") }
     val valid = (first.toIntOrNull() ?: 0) in 1..604 && (last.toIntOrNull() ?: 0) in (first.toIntOrNull() ?: 605)..604 && (days.toIntOrNull() ?: 0) in 1..3650
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text("خطة قراءة جديدة") },
+    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(R.string.ui_reading_journey_screen_54edde7e)) },
         text = { Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("تبدأ اليوم وتشمل يوم البداية والنهاية. إتمام الصفحات تأكيد يدوي منك.")
-            if (replaces) Text("ستُؤرشف الخطة الحالية مع إبقاء جميع تأكيداتها.")
+            Text(stringResource(R.string.ui_reading_journey_screen_58304a0e))
+            if (replaces) Text(stringResource(R.string.ui_reading_journey_screen_5f3c4f51))
             NumberField("الصفحة الأولى (1–604)", first, { first = it }, !busy)
             NumberField("الصفحة الأخيرة", last, { last = it }, !busy)
             NumberField("المدة بالأيام (1–3650)", days, { days = it }, !busy)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        } }, confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { onSave(first.toInt(), last.toInt(), days.toInt()) }, enabled = valid && !busy) { Text("إنشاء وحفظ") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !busy) { Text("إلغاء") } })
+        } }, confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { onSave(first.toInt(), last.toInt(), days.toInt()) }, enabled = valid && !busy) { Text(stringResource(R.string.ui_reading_journey_screen_e6d7d273)) } },
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.common_cancel)) } })
 }
 
 @Composable
 private fun ExtendPlanDialog(busy: Boolean, error: String?, onDismiss: () -> Unit, onExtend: (Int) -> Unit) {
     var days by rememberSaveable { mutableStateOf("30") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("تمديد الموعد") }, text = { Column {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.ui_reading_journey_screen_8dd71133)) }, text = { Column {
         NumberField("عدد الأيام ابتداءً من اليوم", days, { days = it }, !busy)
-        Text("لن تتغير الصفحات المؤكدة. يجب أن يكون الموعد الجديد مساويًا للحالي أو لاحقًا له.")
+        Text(stringResource(R.string.ui_reading_journey_screen_714b6820))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    } }, confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { days.toIntOrNull()?.let(onExtend) }, enabled = !busy && (days.toIntOrNull() ?: 0) in 1..3650) { Text("تمديد") } }, dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !busy) { Text("إلغاء") } })
+    } }, confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { days.toIntOrNull()?.let(onExtend) }, enabled = !busy && (days.toIntOrNull() ?: 0) in 1..3650) { Text(stringResource(R.string.ui_reading_journey_screen_77fa7c87)) } }, dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.common_cancel)) } })
 }

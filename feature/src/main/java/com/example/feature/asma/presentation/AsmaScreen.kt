@@ -299,7 +299,7 @@ private fun FeaturedAsmaCard(
         colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceWarm),
         border = BorderStroke(.5.dp, IhsanTheme.colors.borderSubtle)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("اللَّهُ", fontFamily = font, fontSize = 30.sp, lineHeight = 46.sp, color = if (IhsanTheme.isDark) IhsanTheme.colors.goldAccent else IhsanTheme.colors.textPrimary)
+            Text(stringResource(com.example.feature.R.string.ui_asma_screen_0ef5958a), fontFamily = font, fontSize = 30.sp, lineHeight = 46.sp, color = if (IhsanTheme.isDark) IhsanTheme.colors.goldAccent else IhsanTheme.colors.textPrimary)
             Row(Modifier.fillMaxWidth().heightIn(min = 172.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onNextClick, Modifier.size(48.dp)) {
                     Icon(Icons.AutoMirrored.Filled.NavigateNext, "الاسم التالي", tint = IhsanTheme.colors.accentContent)
@@ -320,7 +320,7 @@ private fun FeaturedAsmaCard(
                 color = IhsanTheme.colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = 14.dp))
             Button(onReflectClick, shape = RoundedCornerShape(18.dp), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 6.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = IhsanTheme.colors.selectedContainer, contentColor = IhsanTheme.colors.selectedContent)) {
-                Text("تأمل في الاسم", fontSize = 14.sp)
+                Text(stringResource(com.example.feature.R.string.asma_reflect_cta), fontSize = 14.sp)
             }
         }
     }

@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusTrustSummary
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusTrustSummaryCard(
@@ -25,7 +27,7 @@ fun IhsanPlusTrustSummaryCard(
             modifier = Modifier.padding(IhsanTheme.spacing.medium)
         ) {
             Text(
-                text = "ملخص الثقة",
+                text = stringResource(R.string.ui_ihsan_plus_trust_summary_card_5e3558fa),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent

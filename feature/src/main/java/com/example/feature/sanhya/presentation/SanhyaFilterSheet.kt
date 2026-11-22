@@ -50,6 +50,8 @@ import com.example.feature.sanhya.data.datasource.SanhyaFixtureData
 import com.example.feature.sanhya.domain.model.StoryFilterState
 import com.example.feature.sanhya.domain.model.StorySortOption
 import com.example.feature.sanhya.presentation.components.StoryTagChip
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -95,7 +97,7 @@ fun SanhyaFilterSheet(
                 }
 
                 Text(
-                    text = "تصفية القصص",
+                    text = stringResource(R.string.ui_sanhya_filter_sheet_d431953b),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = IhsanTheme.colors.accentContent
@@ -108,7 +110,7 @@ fun SanhyaFilterSheet(
 
             // Categories (التصنيفات)
             Text(
-                text = "التصنيفات",
+                text = stringResource(R.string.ui_sanhya_filter_sheet_8ee42220),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent
@@ -132,7 +134,7 @@ fun SanhyaFilterSheet(
 
             // Episode Count Filter (عدد الحلقات)
             Text(
-                text = "عدد الحلقات",
+                text = stringResource(R.string.ui_sanhya_filter_sheet_24e924d6),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent
@@ -155,7 +157,7 @@ fun SanhyaFilterSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Sort Order (ترتيب العرض)
-            Text("مدة الحلقة — تظهر القصة إذا طابقت إحدى حلقاتها", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.ui_sanhya_filter_sheet_983f380d), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.example.feature.learning.data.LearningDuration.filters.forEach { duration ->
                     StoryTagChip(duration, selectedDurationFilter == duration, { selectedDurationFilter = duration })
@@ -163,7 +165,7 @@ fun SanhyaFilterSheet(
             }
             Spacer(modifier = Modifier.height(20.dp))
             Text(
-                text = "ترتيب العرض",
+                text = stringResource(R.string.ui_sanhya_filter_sheet_fa4bbba3),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent
@@ -215,7 +217,7 @@ fun SanhyaFilterSheet(
                     )
                 , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
                     Text(
-                        text = "إعادة التعيين",
+                        text = stringResource(R.string.ui_ehsan_advanced_filters_93b11346),
                         color = IhsanTheme.colors.accentContent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
@@ -243,7 +245,7 @@ fun SanhyaFilterSheet(
                     )
                 ) {
                     Text(
-                        text = "تطبيق",
+                        text = stringResource(R.string.quran_repeat_apply),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )

@@ -32,6 +32,8 @@ import com.example.feature.core.util.openExternalActivity
 import com.example.feature.prayer.presentation.CitySelectionBottomSheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Optional, contextual setup. A denied permission never blocks entry. */
 @Composable
@@ -76,27 +78,27 @@ fun LocationPermissionScreen(onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().background(IhsanTheme.colors.surfaceBase).windowInsetsPadding(WindowInsets.safeDrawing)
         .verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         IhsanTextWithKaabaIcon("إحسان", IhsanTheme.colors.accentContent, logoHeight = 44.dp)
-        Text("يومك، على اختيارك", style = MaterialTheme.typography.headlineLarge)
-        Text("جهّز ما يناسبك الآن، أو تابع واضبطه لاحقًا من الإعدادات.", style = MaterialTheme.typography.bodyLarge,
+        Text(stringResource(R.string.ui_location_permission_screen_9ce82919), style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.ui_location_permission_screen_f5d30393), style = MaterialTheme.typography.bodyLarge,
             color = IhsanTheme.colors.textSecondary)
         IhsanContentCard {
             IhsanIconContainer(Icons.Outlined.LocationOn)
-            Text("مواقيت تناسب موقعك", style = MaterialTheme.typography.titleLarge)
-            Text("نستخدم الموقع أثناء الاستخدام للصلاة والقبلة. يمكنك اختيار مدينة يدويًا دون منح الإذن.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.ui_location_permission_screen_db15fbf4), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ui_location_permission_screen_88afca45), style = MaterialTheme.typography.bodyMedium)
             if (city != null) Text("المدينة المختارة: $city", color = IhsanTheme.colors.accentContent)
-            if (locationDenied) Text("لم يُمنح الإذن. اختر مدينة، أو فعّل الموقع من إعدادات النظام.", style = MaterialTheme.typography.bodySmall)
+            if (locationDenied) Text(stringResource(R.string.ui_location_permission_screen_a26c2d3d), style = MaterialTheme.typography.bodySmall)
             IhsanPrimaryButton(onClick = {
                 if (locationDenied) openSettings() else locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             }, enabled = !location && !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(if (location) "إذن الموقع مفعّل" else if (locationDenied) "إعدادات الموقع" else "تفعيل الموقع")
             }
-            IhsanSecondaryButton({ citySheet = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("اختيار المدينة يدويًا") }
+            IhsanSecondaryButton({ citySheet = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_location_permission_screen_21b38df6)) }
         }
         IhsanContentCard {
             IhsanIconContainer(Icons.Outlined.Notifications)
-            Text("تذكير في وقته", style = MaterialTheme.typography.titleLarge)
-            Text("اسمح بإشعارات الصلاة والتذكيرات التي تختارها. منح الإذن لا يسجّل أداء أي عبادة.", style = MaterialTheme.typography.bodyMedium)
-            if (notificationDenied) Text("يمكنك المتابعة دون إشعارات وإعادة تفعيلها من إعدادات النظام.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.ui_location_permission_screen_f8d82822), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ui_location_permission_screen_401ebc9a), style = MaterialTheme.typography.bodyMedium)
+            if (notificationDenied) Text(stringResource(R.string.ui_location_permission_screen_8122056f), style = MaterialTheme.typography.bodySmall)
             IhsanSecondaryButton({
                 if (notificationDenied || Build.VERSION.SDK_INT < 33) openSettings()
                 else notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -105,8 +107,8 @@ fun LocationPermissionScreen(onContinue: () -> Unit) {
             }
         }
         failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        IhsanPrimaryButton(onContinue, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("الدخول إلى إحسان") }
-        Text("يمكن تغيير هذه الخيارات في أي وقت", style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+        IhsanPrimaryButton(onContinue, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_location_permission_screen_7369b804)) }
+        Text(stringResource(R.string.ui_location_permission_screen_89c88bab), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
     }
     if (citySheet) CitySelectionBottomSheet(onDismiss = { citySheet = false }, onCitySelected = { selected ->
         if (!busy) scope.launch {

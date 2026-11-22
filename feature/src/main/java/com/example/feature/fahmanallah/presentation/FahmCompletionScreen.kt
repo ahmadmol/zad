@@ -30,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.IhsanLoadingState
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmCompletionCard
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmCompletionScreen(
@@ -89,7 +91,7 @@ fun FahmCompletionScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = "إتمام الدرس",
+                text = stringResource(R.string.ui_fahm_completion_screen_fedf8ea4),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary

@@ -15,6 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.feature.quran.domain.model.Surah
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -53,7 +55,7 @@ fun QuranGoToSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "انتقال سريع",
+                stringResource(R.string.ui_quran_go_to_sheet_4fc66c28),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
@@ -131,7 +133,7 @@ fun QuranGoToSheet(
                 onValueChange = { if (it.all { char -> char.isDigit() }) ayahNumber = it },
                 label = { Text(when (jumpMode) { 0 -> "رقم الآية (اختياري)"; 1 -> "رقم الصفحة (1–604)"; else -> "رقم الجزء (1–30)" }) },
                 isError = ayahNumber.isNotBlank() && !valid,
-                supportingText = { if (ayahNumber.isNotBlank() && !valid) Text("أدخل رقمًا ضمن النطاق الصحيح") },
+                supportingText = { if (ayahNumber.isNotBlank() && !valid) Text(stringResource(R.string.ui_quran_go_to_sheet_5b8aee6c)) },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -150,7 +152,7 @@ fun QuranGoToSheet(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("انتقال", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ui_quran_go_to_sheet_ca9c7ff5), fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -13,6 +13,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.usecase.GetIhsanPlusPrayerAssistDashboardUseCase
 import com.example.feature.ihsanplus.prayerassist.presentation.components.*
 import com.example.feature.ihsanplus.prayerassist.presentation.state.IhsanPlusPrayerAssistUiState
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerAssistScreen(
@@ -70,7 +72,7 @@ fun IhsanPlusPrayerAssistScreen(
                         item {
                             Spacer(modifier = Modifier.height(IhsanTheme.spacing.large))
                             Text(
-                                text = "هذه واجهة تأسيسية معزولة لتحسين الأذان والقبلة، ولم يتم ربطها بالمنبّه أو الحساسات أو الملاحة الحالية بعد.",
+                                text = stringResource(R.string.ui_ihsan_plus_prayer_assist_screen_c0824417),
                                 style = MaterialTheme.typography.labelSmall,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier

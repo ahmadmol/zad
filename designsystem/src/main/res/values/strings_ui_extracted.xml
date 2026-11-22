@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extracted from Compose sources by script_2_ui_enhancement.ps1. Arabic is the default locale. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="ui_ehsan_form_contact_754549c3">سيتم استخدام هذه المعلومات للتواصل معك</string>
+    <string name="ui_ihsan_offline_state_12e1f7e2">تجربة مرة أخرى</string>
+    <string name="ui_ihsan_offline_state_2e7317c4">تشغيل الفيديو يحتاج إلى اتصال بالإنترنت.</string>
+    <string name="ui_ihsan_offline_state_ef4fb64d">أنت غير متصل</string>
+    <string name="ui_ihsan_premium_components_0e83a8ac">التالية</string>
+    <string name="ui_ihsan_premium_preview_e822237b">ابدأ الآن</string>
+    <string name="ui_last_read_card_b1f6bc26">متابعة</string>
+    <string name="ui_last_read_card_723cdb37">آخر قراءة</string>
+</resources>

@@ -52,6 +52,7 @@ import com.example.feature.hadith.presentation.HadithViewModel
 import com.example.feature.quran.presentation.QuranAction
 import com.example.feature.quran.presentation.QuranViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
 internal val DeepTeal: Color
     @Composable get() = IhsanTheme.colors.accentContent
@@ -178,7 +179,7 @@ fun GlobalSearchScreen(
                             FilterChip(
                                 selected = isAllSelected,
                                 onClick = { selectedCategoryFilter = null },
-                                label = { Text("الكل") },
+                                label = { Text(stringResource(R.string.category_all)) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = if (isDark) IhsanTheme.colors.selectedContainer else DeepTeal,
                                     selectedLabelColor = Color.White
@@ -235,7 +236,7 @@ fun GlobalSearchScreen(
                         (if (showHadith) hadithResults.size else 0) + (if (showAsma) asmaResults.size else 0) +
                         (if (showEhsan) communityResults.size else 0) + (if (showLearning) learningResults.size else 0)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("نتائج البحث", Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        Text(stringResource(R.string.ui_global_search_screen_912ef062), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold,
                             color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal)
                         Text("($resultCount)", fontSize = 12.sp, color = IhsanTheme.colors.textSecondary)
                     }
@@ -249,14 +250,14 @@ fun GlobalSearchScreen(
                         ehsanState.error?.takeIf { filter == null || filter == SearchCategory.EHSAN }?.let { "المجتمع: $it" to { ehsanViewModel.retry() } })
                     errors.forEach { (message, retry) ->
                         Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
-                        TextButton(onClick = retry) { Text("إعادة المحاولة") }
+                        TextButton(onClick = retry) { Text(stringResource(R.string.prayer_retry_location)) }
                     }
                     if ((filter == null || filter == SearchCategory.VIDEOS) && learningState.failedSources.isNotEmpty()) {
                         com.example.feature.learning.presentation.components.LearningActionError(
                             "تعذر قراءة: ${learningState.failedSources.joinToString("، ")}. نتائج المصادر الأخرى متاحة.", learningViewModel::retry)
                     }
                     if ((filter == null || filter == SearchCategory.VIDEOS) && learningState.isLoading) {
-                        Text("جارٍ البحث في مصادر التعلم…", color = IhsanTheme.colors.textSecondary)
+                        Text(stringResource(R.string.ui_global_search_screen_6089a581), color = IhsanTheme.colors.textSecondary)
                     }
                     if (!hasAnyResult) {
                         Column(
@@ -281,7 +282,7 @@ fun GlobalSearchScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "جرب البحث بكلمات أخرى أو اختر إحدى الفئات أعلاه.",
+                                text = stringResource(R.string.ui_global_search_screen_7c38dd0c),
                                 fontSize = 13.sp,
                                 color = if (isDark) IhsanTheme.colors.textSecondary else Color.Gray,
                                 textAlign = TextAlign.Center

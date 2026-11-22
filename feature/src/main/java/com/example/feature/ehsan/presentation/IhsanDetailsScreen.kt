@@ -27,6 +27,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanDetailsScreen(id: Long, onBack: () -> Unit, viewModel: IhsanDetailsViewModel = koinViewModel()) {
@@ -96,9 +98,9 @@ fun IhsanDetailsScreen(id: Long, onBack: () -> Unit, viewModel: IhsanDetailsView
                     }, enabled = contactDestination != null, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                         Text(if (offer) "تواصل لتنسيق التبرع" else "تواصل لتقديم المساعدة")
                     }
-                    OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = { share() }, modifier = Modifier.fillMaxWidth()) { Text("مشاركة") }
+                    OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = { share() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_share)) }
                     if (item.phoneNumber.isBlank()) Text(if (item.origin == "DEMO") "مثال DEMO خيالي؛ التواصل غير متاح ولا توجد جهة حقيقية" else "لا يتوفر رقم تواصل لهذا السجل", color = colors.textSecondary, fontSize = 12.sp)
-                    else if (contactDestination == null) Text("رقم التواصل غير صالح لهذه الطريقة؛ واتساب يتطلب رقمًا دوليًا يبدأ بـ +", color = colors.textSecondary, fontSize = 12.sp)
+                    else if (contactDestination == null) Text(stringResource(R.string.ui_ihsan_details_screen_35836c31), color = colors.textSecondary, fontSize = 12.sp)
                 }
             }
         }

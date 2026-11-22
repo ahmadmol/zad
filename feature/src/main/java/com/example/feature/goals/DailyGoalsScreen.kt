@@ -23,6 +23,8 @@ import com.example.designsystem.theme.IhsanTheme
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun GoalsHomeSummary(onOpen: () -> Unit, viewModel: DailyGoalsViewModel = org.koin.androidx.compose.koinViewModel()) {
@@ -61,8 +63,8 @@ fun DailyGoalsScreen(onBack: () -> Unit, viewModel: DailyGoalsViewModel = org.ko
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item(key = "goals_summary") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
-                    Text("خطوتك، على مهل", style = MaterialTheme.typography.headlineSmall)
-                    Text("أهداف شخصية بتسجيلك الصريح، مستقلة عن سجل الصلاة والصيام.", color = IhsanTheme.colors.textSecondary)
+                    Text(stringResource(R.string.ui_daily_goals_screen_9cbb0c55), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.ui_daily_goals_screen_c406e8d2), color = IhsanTheme.colors.textSecondary)
                     Text(state.date.toString(), style = MaterialTheme.typography.labelMedium)
                     if (state.ledger != null) {
                         val completed = state.todayGoals.count { state.ledger!!.count(it.id, state.date) >= it.target }
@@ -88,7 +90,7 @@ fun DailyGoalsScreen(onBack: () -> Unit, viewModel: DailyGoalsViewModel = org.ko
                                     modifier = Modifier.heightIn(min = 48.dp))
                             }
                         }
-                        IhsanPrimaryButton({ create() }, Modifier.fillMaxWidth(), enabled = !state.busy && active.size < 50) { Text("إضافة هدف شخصي") }
+                        IhsanPrimaryButton({ create() }, Modifier.fillMaxWidth(), enabled = !state.busy && active.size < 50) { Text(stringResource(R.string.ui_daily_goals_screen_936d5001)) }
                     }
                 }
                 if (active.isEmpty()) item(key = "goals_empty") {
@@ -108,7 +110,7 @@ fun DailyGoalsScreen(onBack: () -> Unit, viewModel: DailyGoalsViewModel = org.ko
                         Text(if (goal.weekdays.size == 7) "يوميًا" else goal.weekdays.sorted().joinToString("، ") {
                             DayOfWeek.of(it).getDisplayName(TextStyle.FULL, Locale("ar"))
                         }, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
-                        if (!scheduled) Text("غير مجدول اليوم", style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+                        if (!scheduled) Text(stringResource(R.string.ui_daily_goals_screen_aff670b9), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Checkbox(count >= goal.target, { viewModel.complete(goal.id, state.date, it) }, enabled = scheduled && !state.busy,
                                 modifier = Modifier.semantics { contentDescription = "تسجيل إكمال ${goal.title}" })
@@ -121,7 +123,7 @@ fun DailyGoalsScreen(onBack: () -> Unit, viewModel: DailyGoalsViewModel = org.ko
                                 modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Remove, "إنقاص تسجيل ${goal.title}") }
                             OutlinedIconButton({ viewModel.increment(goal.id, state.date, 1) }, enabled = scheduled && !state.busy && count < goal.target,
                                 modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Add, "زيادة تسجيل ${goal.title}") }
-                            Text("يمكنك تعديل التسجيل أو التراجع عنه", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                            Text(stringResource(R.string.ui_daily_goals_screen_5d39d60d), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                                 color = IhsanTheme.colors.textSecondary)
                         }
                     }
@@ -132,12 +134,12 @@ fun DailyGoalsScreen(onBack: () -> Unit, viewModel: DailyGoalsViewModel = org.ko
     if (editor) GoalEditor(state.ledger?.goals?.firstOrNull { it.id == editorId }, template, state.busy, state.actionError,
         onDismiss = { if (!state.busy) editor = false }, onSave = { title, target, days -> viewModel.save(editorId, title, target, days) })
     deleteId?.let { id -> AlertDialog(onDismissRequest = { if (!state.busy) deleteId = null },
-        title = { Text("حذف الهدف من قائمتك؟") }, text = { Column {
-            Text("سيختفي الهدف، وتبقى تسجيلاتك السابقة في الإحصائيات المحلية.")
+        title = { Text(stringResource(R.string.ui_daily_goals_screen_8f8ef80d)) }, text = { Column {
+            Text(stringResource(R.string.ui_daily_goals_screen_63249829))
             state.actionError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         } },
-        confirmButton = { TextButton({ viewModel.archive(id) }, enabled = !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text("حذف الهدف") } },
-        dismissButton = { TextButton({ deleteId = null }, enabled = !state.busy) { Text("إلغاء") } }) }
+        confirmButton = { TextButton({ viewModel.archive(id) }, enabled = !state.busy, colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text(stringResource(R.string.ui_daily_goals_screen_9c4ee065)) } },
+        dismissButton = { TextButton({ deleteId = null }, enabled = !state.busy) { Text(stringResource(R.string.common_cancel)) } }) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -153,17 +155,17 @@ private fun GoalEditor(goal: DailyGoal?, template: String, busy: Boolean, error:
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(if (goal == null) "خطوة جديدة" else "تعديل الهدف", style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(title, { title = it.take(100) }, Modifier.fillMaxWidth(), enabled = !busy,
-                label = { Text("اسم الهدف") }, shape = MaterialTheme.shapes.medium)
+                label = { Text(stringResource(R.string.ui_daily_goals_screen_8db1391b)) }, shape = MaterialTheme.shapes.medium)
             OutlinedTextField(target, { target = it.take(5) }, Modifier.fillMaxWidth(), enabled = !busy,
-                label = { Text("العدد المستهدف • 1 إلى 10000") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                label = { Text(stringResource(R.string.ui_daily_goals_screen_f651cee8)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 isError = number == null || number !in 1..10_000, singleLine = true, shape = MaterialTheme.shapes.medium)
-            Text("أيام التكرار", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.ui_daily_goals_screen_62b87a6e), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (1..7).forEach { day -> FilterChip(day in days, {
                     days = if (day in days) days - day else days + day
                 }, enabled = !busy, label = { Text(DayOfWeek.of(day).getDisplayName(TextStyle.FULL, Locale("ar"))) }, modifier = Modifier.heightIn(min = 48.dp)) }
             }
-            if (days.isEmpty()) Text("اختر يومًا واحدًا على الأقل", color = MaterialTheme.colorScheme.error)
+            if (days.isEmpty()) Text(stringResource(R.string.ui_daily_goals_screen_83b06cc2), color = MaterialTheme.colorScheme.error)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             IhsanPrimaryButton({ onSave(title, number!!, days.toSet()) }, Modifier.fillMaxWidth(),
                 enabled = !busy && title.isNotBlank() && number != null && number in 1..10_000 && days.isNotEmpty()) { Text(if (busy) "جارٍ الحفظ" else "حفظ الهدف") }

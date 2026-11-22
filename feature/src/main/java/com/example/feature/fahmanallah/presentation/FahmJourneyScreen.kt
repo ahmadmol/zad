@@ -12,6 +12,8 @@ import com.example.designsystem.component.*
 import com.example.designsystem.theme.ihsanTextButtonColors
 import com.example.feature.fahmanallah.presentation.components.FahmJourneyItem
 import com.example.feature.fahmanallah.presentation.components.FahmProgressRing
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmJourneyScreen(viewModel: FahmViewModel,onNavigateToDetail: (String) -> Unit,onBackClick: () -> Unit) {
@@ -19,8 +21,8 @@ fun FahmJourneyScreen(viewModel: FahmViewModel,onNavigateToDetail: (String) -> U
     val detail by viewModel.detailState.collectAsStateWithLifecycle()
     Scaffold(topBar={IhsanTopBar("رحلتي في الفهم عن الله",onNavigateBack=onBackClick)}) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            item {Text("تقدمك بتسجيلك اليدوي. رتّب الدروس كما يناسب رحلتك؛ يبقى محتواها ومحفوظاتك كما هما.")}
-            if(!detail.isOnline) item {Text("أنت دون اتصال؛ التقدم والمحفوظات محليان، ويحتاج تشغيل الفيديو إلى اتصال.")}
+            item {Text(stringResource(R.string.ui_fahm_journey_screen_bdd971fd))}
+            if(!detail.isOnline) item {Text(stringResource(R.string.ui_fahm_journey_screen_3a8cc2da))}
             if(state.isLoading) item {IhsanLoadingState()}
             state.error?.let {message->item {IhsanErrorState("تعذر قراءة الرحلة",message=message,onRetry=viewModel::reload)}}
             state.actionError?.let {message->item {Text(message,color=MaterialTheme.colorScheme.error)}}
@@ -29,15 +31,15 @@ fun FahmJourneyScreen(viewModel: FahmViewModel,onNavigateToDetail: (String) -> U
                 state.continueEpisode?.let {ep->item {
                     IhsanButton(onClick={onNavigateToDetail(ep.id)}) {Text("متابعة: ${ep.title}")}
                 }}
-                if(state.episodes.isEmpty()) item {Text("لا توجد دروس متاحة في المحتوى الحالي.")}
+                if(state.episodes.isEmpty()) item {Text(stringResource(R.string.ui_fahm_journey_screen_e50ea939))}
                 itemsIndexed(state.episodes,key={_,ep->ep.id}) {index,episode->
                     IhsanContentCard {
                         FahmJourneyItem(episode=episode,onEpisodeClick=onNavigateToDetail)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                             TextButton(colors=ihsanTextButtonColors(),enabled=index>0 && !state.busy,
-                                onClick={viewModel.moveEpisode(episode.id,-1)}) {Text("تقديم الدرس")}
+                                onClick={viewModel.moveEpisode(episode.id,-1)}) {Text(stringResource(R.string.ui_fahm_journey_screen_28719601))}
                             TextButton(colors=ihsanTextButtonColors(),enabled=index<state.episodes.lastIndex && !state.busy,
-                                onClick={viewModel.moveEpisode(episode.id,1)}) {Text("تأخير الدرس")}
+                                onClick={viewModel.moveEpisode(episode.id,1)}) {Text(stringResource(R.string.ui_fahm_journey_screen_358bb48b))}
                         }
                     }
                 }

@@ -36,6 +36,8 @@ import com.example.designsystem.component.IhsanTopBar
 import com.example.designsystem.component.IhsanTopBarStyle
 import com.example.designsystem.component.LastReadCard
 import com.example.designsystem.component.shimmerEffect
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,19 +108,19 @@ fun QuranListScreen(
                     unselectedContentColor = if (IhsanTheme.isDark) IhsanTheme.colors.textSecondary else LocalContentColor.current.copy(alpha = .7f),
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        text = { Text("السور") }
+                        text = { Text(stringResource(R.string.ui_quran_list_screen_b290cdd2)) }
                     )
                     Tab(
                     selectedContentColor = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else LocalContentColor.current,
                     unselectedContentColor = if (IhsanTheme.isDark) IhsanTheme.colors.textSecondary else LocalContentColor.current.copy(alpha = .7f),
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("المحفوظات") }
+                        text = { Text(stringResource(R.string.ui_fahm_saved_screen_9310b24a)) }
                     )
                     Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 },
                         selectedContentColor = IhsanTheme.colors.textPrimary,
                         unselectedContentColor = IhsanTheme.colors.textSecondary,
-                        text = { Text("الأجزاء") })
+                        text = { Text(stringResource(R.string.ui_quran_list_screen_9be50e1c)) })
                 }
             }
 
@@ -171,8 +173,8 @@ fun QuranListScreen(
                                 com.example.designsystem.component.IhsanGlassCard(Modifier.fillMaxWidth()) {
                                     com.example.designsystem.component.IhsanIllustration(com.example.designsystem.component.IhsanScene.QURAN,
                                         Modifier.fillMaxWidth().height(120.dp))
-                                    Text("رحلتك مع القرآن", style = MaterialTheme.typography.headlineSmall)
-                                    Text("موضعك محفوظ، وخطوتك القادمة باختيارك", style = MaterialTheme.typography.bodyMedium,
+                                    Text(stringResource(R.string.ui_quran_list_screen_b9e7af03), style = MaterialTheme.typography.headlineSmall)
+                                    Text(stringResource(R.string.ui_quran_list_screen_4c37c588), style = MaterialTheme.typography.bodyMedium,
                                         color = IhsanTheme.colors.textSecondary)
                                 }
                             }
@@ -317,7 +319,7 @@ fun KhatmaProgressCard(progress: Float) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "موضع القراءة في المصحف",
+                    stringResource(R.string.ui_quran_list_screen_bd0d95d9),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -340,7 +342,7 @@ fun KhatmaProgressCard(progress: Float) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "يمثل آخر موضع فتحته، وليس مقدار ما أتممت قراءته",
+                stringResource(R.string.ui_quran_list_screen_52101903),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

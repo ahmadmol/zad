@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmRuleCard(
@@ -102,7 +104,7 @@ fun FahmUnderstandSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "ماذا أفهم عن الله؟",
+            text = stringResource(R.string.ui_fahm_editorial_section_72d8491d),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = IhsanTheme.colors.accentContent
@@ -129,7 +131,7 @@ fun FahmTakeawaysSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "ماذا أتعلم؟",
+            text = stringResource(R.string.ui_fahm_editorial_section_f5aa5575),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = IhsanTheme.colors.accentContent

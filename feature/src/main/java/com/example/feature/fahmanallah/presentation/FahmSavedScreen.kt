@@ -38,6 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.IhsanEmptyState
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmEpisodeCard
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmSavedScreen(
@@ -76,7 +78,7 @@ fun FahmSavedScreen(
             Spacer(modifier = Modifier.width(4.dp))
 
             Text(
-                text = "المحفوظات",
+                text = stringResource(R.string.ui_fahm_saved_screen_9310b24a),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.accentContent else primary

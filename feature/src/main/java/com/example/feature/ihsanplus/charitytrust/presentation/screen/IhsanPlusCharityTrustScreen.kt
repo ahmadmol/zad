@@ -20,6 +20,8 @@ import com.example.feature.ihsanplus.charitytrust.presentation.components.*
 import com.example.feature.ihsanplus.charitytrust.presentation.state.IhsanPlusCharityTrustAction
 import com.example.feature.ihsanplus.charitytrust.presentation.state.IhsanPlusCharityTrustUiState
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,7 +134,7 @@ private fun IhsanPlusCharityTrustContent(
 
         item {
             Text(
-                text = "هذه واجهة تأسيسية معزولة لتحسين الثقة والشفافية في إحسان، ولم يتم ربطها بميزة إحسان الحالية أو قاعدة البيانات بعد.",
+                text = stringResource(R.string.ui_ihsan_plus_charity_trust_screen_bed615ce),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

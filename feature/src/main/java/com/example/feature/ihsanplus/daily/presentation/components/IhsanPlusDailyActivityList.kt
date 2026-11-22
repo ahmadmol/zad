@@ -9,6 +9,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusDailyActivityItem
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusDailyActivityList(
@@ -22,7 +24,7 @@ fun IhsanPlusDailyActivityList(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "نشاطك اليومي",
+            text = stringResource(R.string.ui_ihsan_plus_daily_activity_list_20a88177),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = IhsanTheme.spacing.small)

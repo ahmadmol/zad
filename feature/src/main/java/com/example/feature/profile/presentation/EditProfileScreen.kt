@@ -42,6 +42,7 @@ import com.example.feature.core.notification.UserMessageNotifier
 import com.example.feature.ehsan.data.image.EhsanImageStore
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import androidx.compose.ui.res.stringResource
 
 val SyrianCities = listOf("حلب", "دمشق", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب")
 
@@ -101,10 +102,10 @@ fun EditProfileScreen(
                     .padding(horizontal = 20.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("ملف محلي على هذا الجهاز؛ لا يثبت مصادقة أو ملكية رقم الهاتف. الخروج يبقي سجلاتك محفوظة.", color = colors.textSecondary)
+                Text(stringResource(R.string.ui_edit_profile_screen_b7a5bcf6), color = colors.textSecondary)
                 uiState.errorMessage?.let { error ->
                     Text(error, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = viewModel::retry, enabled = !uiState.isLoading) { Text("إعادة تحميل الملف") }
+                    TextButton(onClick = viewModel::retry, enabled = !uiState.isLoading) { Text(stringResource(R.string.ui_edit_profile_screen_b675f5d0)) }
                 }
                 // Profile Avatar Section with Camera Icon Overlay
                 Box(
@@ -180,15 +181,15 @@ fun EditProfileScreen(
                 ) {
                     if (!uiState.avatarUrl.isNullOrBlank()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextButton({ showAvatarPreview = true }, enabled = !uiState.isLoading) { Text("معاينة الصورة") }
-                        TextButton({ confirmRemoveAvatar = true }, enabled = !uiState.isLoading && uiState.dataReady) { Text("حذف الصورة") }
+                        TextButton({ showAvatarPreview = true }, enabled = !uiState.isLoading) { Text(stringResource(R.string.ui_edit_profile_screen_48c3d90f)) }
+                        TextButton({ confirmRemoveAvatar = true }, enabled = !uiState.isLoading && uiState.dataReady) { Text(stringResource(R.string.ui_edit_profile_screen_42186a14)) }
                     }
                 }
                 // Field 1: الاسم الكامل
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = viewModel::onNameChange,
-                        label = { Text("الاسم الكامل", fontSize = 13.sp) },
+                        label = { Text(stringResource(R.string.ui_edit_profile_screen_e19b16bd), fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Person, contentDescription = null, tint = darkTealColor)
                         },
@@ -209,7 +210,7 @@ fun EditProfileScreen(
                         value = uiState.phone,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("رقم الملف المحلي (غير موثّق)", fontSize = 13.sp) },
+                        label = { Text(stringResource(R.string.ui_edit_profile_screen_ca03eb50), fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Phone, contentDescription = null, tint = darkTealColor)
                         },
@@ -231,7 +232,7 @@ fun EditProfileScreen(
                             value = uiState.city,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("المدينة", fontSize = 13.sp) },
+                            label = { Text(stringResource(R.string.ui_donation_history_screen_75124a00), fontSize = 13.sp) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = darkTealColor)
                             },
@@ -276,7 +277,7 @@ fun EditProfileScreen(
                         OutlinedTextField(
                             value = uiState.bio,
                             onValueChange = viewModel::onBioChange,
-                            label = { Text("نبذة مختصرة عنك", fontSize = 13.sp) },
+                            label = { Text(stringResource(R.string.ui_edit_profile_screen_e9c2fba6), fontSize = 13.sp) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Description, contentDescription = null, tint = darkTealColor)
                             },
@@ -336,7 +337,7 @@ fun EditProfileScreen(
                             )
                         } else {
                             Text(
-                                text = "حفظ التغييرات",
+                                text = stringResource(R.string.ui_edit_profile_screen_33081e44),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
                                 color = Color.White
@@ -354,7 +355,7 @@ fun EditProfileScreen(
                         border = BorderStroke(1.dp, darkTealColor)
                     , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
                         Text(
-                            text = "إلغاء",
+                            text = stringResource(R.string.common_cancel),
                             color = darkTealColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
@@ -367,12 +368,12 @@ fun EditProfileScreen(
         }
     }
     if (showAvatarPreview) AlertDialog(onDismissRequest = { showAvatarPreview = false },
-        title = { Text("صورة ملفك المحلي") }, text = {
+        title = { Text(stringResource(R.string.ui_edit_profile_screen_60d324cd)) }, text = {
             AsyncImage(resolvedAvatarModel, "معاينة الصورة", Modifier.fillMaxWidth().aspectRatio(1f), contentScale = ContentScale.Fit)
-        }, confirmButton = { TextButton({ showAvatarPreview = false }) { Text("إغلاق") } })
+        }, confirmButton = { TextButton({ showAvatarPreview = false }) { Text(stringResource(R.string.common_close)) } })
     if (confirmRemoveAvatar) AlertDialog(onDismissRequest = { confirmRemoveAvatar = false },
-        title = { Text("حذف صورة الملف؟") }, text = { Text("تُزال الصورة من ملفك عند حفظ التغييرات. لا تتأثر بقية بياناتك.") },
-        confirmButton = { TextButton({ viewModel.removeAvatar(); confirmRemoveAvatar = false }) { Text("حذف الصورة") } },
-        dismissButton = { TextButton({ confirmRemoveAvatar = false }) { Text("إلغاء") } })
+        title = { Text(stringResource(R.string.ui_edit_profile_screen_7ab6d291)) }, text = { Text(stringResource(R.string.ui_edit_profile_screen_c0066cfd)) },
+        confirmButton = { TextButton({ viewModel.removeAvatar(); confirmRemoveAvatar = false }) { Text(stringResource(R.string.ui_edit_profile_screen_42186a14)) } },
+        dismissButton = { TextButton({ confirmRemoveAvatar = false }) { Text(stringResource(R.string.common_cancel)) } })
 
 }

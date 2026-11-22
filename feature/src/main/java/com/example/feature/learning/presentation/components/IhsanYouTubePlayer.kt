@@ -62,6 +62,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.example.feature.R
+import androidx.compose.ui.res.stringResource
 
 internal const val LEARNING_YOUTUBE_AUTOPLAY = 1
 internal const val LEARNING_YOUTUBE_PLAYS_INLINE = 1
@@ -216,7 +217,7 @@ private fun PlayerMessage(
                         Text(actionLabel, fontSize = 12.sp, textAlign = TextAlign.Center)
                     }
                     Button(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                        Text("إعادة المحاولة", fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.prayer_retry_location), fontSize = 12.sp, textAlign = TextAlign.Center)
                     }
                 }
             } else {

@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.designsystem.R
 
 @Composable
 fun LastReadCard(
@@ -69,7 +71,7 @@ fun LastReadCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "آخر قراءة",
+                        text = stringResource(R.string.ui_last_read_card_723cdb37),
                         fontSize = 12.sp,
                         color = IhsanTheme.colors.textSecondary
                     )
@@ -98,7 +100,7 @@ fun LastReadCard(
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text(text = "متابعة", fontSize = 12.sp)
+                Text(text = stringResource(R.string.ui_last_read_card_b1f6bc26), fontSize = 12.sp)
             }
         }
     }

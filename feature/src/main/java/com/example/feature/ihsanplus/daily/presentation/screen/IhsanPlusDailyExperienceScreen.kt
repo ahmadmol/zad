@@ -16,6 +16,8 @@ import com.example.feature.ihsanplus.daily.presentation.IhsanPlusDailyViewModel
 import com.example.feature.ihsanplus.daily.presentation.components.*
 import com.example.feature.ihsanplus.daily.presentation.state.IhsanPlusDailyAction
 import com.example.feature.ihsanplus.daily.presentation.state.IhsanPlusDailyUiState
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusDailyExperienceScreen(
@@ -92,7 +94,7 @@ fun IhsanPlusDailyExperienceScreen(
                         item {
                             Spacer(modifier = Modifier.height(IhsanTheme.spacing.large))
                             Text(
-                                text = "تم تحسين هذه الواجهة بنمط ViewModel و MVI Actions، كجزء من تطوير IhsanPlus.",
+                                text = stringResource(R.string.ui_ihsan_plus_daily_experience_screen_3a754340),
                                 style = MaterialTheme.typography.labelSmall,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
@@ -109,7 +111,7 @@ fun IhsanPlusDailyExperienceScreen(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(text = state.message, color = MaterialTheme.colorScheme.error)
                             Button(onClick = { viewModel.onAction(IhsanPlusDailyAction.Refresh) }) {
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.prayer_retry_location))
                             }
                         }
                     }

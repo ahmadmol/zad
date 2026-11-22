@@ -121,7 +121,7 @@ internal fun EducationalJourneyCard(onNavigateToCourse: (String) -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "رحلتي التعليمية",
+                        text = stringResource(R.string.ui_daily_activities_learning_3ed53d77),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary
@@ -143,7 +143,7 @@ internal fun EducationalJourneyCard(onNavigateToCourse: (String) -> Unit) {
             }
 
             Text(
-                text = "معرفة أعمق .. وإيمان أرسخ",
+                text = stringResource(R.string.ui_daily_activities_learning_c91ccaf6),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary
             )
@@ -200,7 +200,7 @@ internal fun EducationalJourneyCard(onNavigateToCourse: (String) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "متابعة التعلم",
+                        text = stringResource(R.string.ui_daily_activities_learning_c219f047),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -316,7 +316,7 @@ internal fun HadithQuoteCard() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "” وَمَا تَقَرَّبَ إِلَيَّ عَبْدِي بِشَيْءٍ أَحَبَّ إِلَيَّ مِمَّا افْتَرَضْتُ عَلَيْهِ “",
+                    text = stringResource(R.string.ui_daily_activities_learning_4d784968),
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
                     fontWeight = FontWeight.Bold,
                     color = if (isDark) colors.textPrimary else com.example.designsystem.theme.IhsanTheme.colors.accentContent,
@@ -327,7 +327,7 @@ internal fun HadithQuoteCard() {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "رواه البخاري",
+                    text = stringResource(R.string.ui_daily_activities_learning_cb2e118d),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = if (isDark) colors.selectedContent else Color(0xFF007A6E),
                     textAlign = TextAlign.Center

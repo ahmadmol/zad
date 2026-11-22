@@ -17,6 +17,8 @@ import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusCharitySuggesti
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusDailyDua
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusDailyHadith
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusDhikrProgress
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusDailyDuaCard(
@@ -83,7 +85,7 @@ fun IhsanPlusDailyHadithCard(
             modifier = Modifier.padding(IhsanTheme.spacing.medium)
         ) {
             Text(
-                text = "حديث اليوم",
+                text = stringResource(R.string.ui_hadith_screen_e5b85666),
                 style = MaterialTheme.typography.labelLarge,
                 color = IhsanTheme.colors.accentContent,
                 fontWeight = FontWeight.Bold
