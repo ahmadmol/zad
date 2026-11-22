@@ -202,6 +202,28 @@ class UserPreferences internal constructor(private val store: androidx.datastore
         }
     }
 
+    /**
+     * Clears today's count for [id]. If nothing remains completed for today,
+     * removes only today's completion mark — never older stored days.
+     */
+    suspend fun clearDailyActivityCount(id: String) {
+        store.edit { prefs ->
+            val today = todayDate()
+            ensureTodayLocked(prefs, today)
+            prefs[keyForActivity(id)] = 0
+            val anyComplete = DailyActivityIds.ALL.any { activityId ->
+                val max = DailyActivityIds.targetFor(activityId)
+                (prefs[keyForActivity(activityId)] ?: 0) >= max
+            }
+            if (!anyComplete) {
+                val current = prefs[KEY_DAILY_COMPLETED_DATES] ?: emptySet()
+                if (today in current) {
+                    prefs[KEY_DAILY_COMPLETED_DATES] = current - today
+                }
+            }
+        }
+    }
+
     suspend fun resetDailyActivityCounts(date: String) {
         store.edit { prefs ->
             prefs[KEY_DAILY_ACTIVITY_DATE] = date

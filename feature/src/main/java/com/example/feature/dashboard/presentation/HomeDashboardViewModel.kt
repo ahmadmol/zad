@@ -190,7 +190,7 @@ class HomeDashboardViewModel(
                 updatePrayerSettings.updateNotificationSound(action.type)
             }
             is HomeDashboardAction.OnToggleActivityComplete -> change {
-                dailyActivityRepository?.markComplete(action.activityId)
+                dailyActivityRepository?.toggleComplete(action.activityId)
             }
         }
     }

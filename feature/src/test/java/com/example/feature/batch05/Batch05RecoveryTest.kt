@@ -35,7 +35,7 @@ class Batch05RecoveryTest {
  @Test fun `dua stream errors are not empty success and refresh really resubscribes`()=runTest {
   val repo=mockk<DuaRepository>();var failed=true;coEvery { repo.loadDuasIfNeeded() } just Runs
   every { repo.getAllDuas() } answers { if(failed) flow { throw IOException() } else flowOf(emptyList()) }
-  val vm=DuaViewModel(repo,mockk<UserPreferences>(),SavedStateHandle(mapOf("query" to "دعاء")))
+  val vm=DuaViewModel(repo,SavedStateHandle(mapOf("query" to "دعاء")))
   val job=backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
   runCurrent();assertNotNull(vm.uiState.value.errorMessage)
   failed=false;vm.onAction(DuaAction.Refresh);runCurrent();assertNull(vm.uiState.value.errorMessage);assertEquals("دعاء",vm.uiState.value.searchQuery);job.cancel()
@@ -43,7 +43,7 @@ class Batch05RecoveryTest {
  @Test fun `asma source load failure remains visible and retries both load and observer`()=runTest {
   val repo=mockk<AsmaRepository>();coEvery { repo.loadAsma() } throws IOException()
   every { repo.getAllAsma() } returns flowOf(emptyList())
-  val vm=AsmaViewModel(repo,mockk<UserPreferences>());runCurrent();assertNotNull(vm.uiState.value.error)
+  val vm=AsmaViewModel(repo);runCurrent();assertNotNull(vm.uiState.value.error)
   coEvery { repo.loadAsma() } just Runs;vm.onAction(AsmaAction.OnRetry);runCurrent();assertNull(vm.uiState.value.error);assertFalse(vm.uiState.value.isLoading)
  }
  @Test fun `tasbih write error actually reaches public state and retry clears it`()=runTest {

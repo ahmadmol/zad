@@ -9,6 +9,7 @@ import com.example.feature.dashboard.domain.repository.DailyActivityRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 
 class DailyActivityRepositoryImpl(
@@ -59,6 +60,20 @@ class DailyActivityRepositoryImpl(
     override suspend fun markComplete(activityId: String): Result<Unit> = runCatching {
         require(DailyActivityMapper.isValidId(activityId)) { "invalid_activity_id" }
         userPreferences.markDailyActivityComplete(activityId)
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+
+    override suspend fun toggleComplete(activityId: String): Result<Unit> = runCatching {
+        require(DailyActivityMapper.isValidId(activityId)) { "invalid_activity_id" }
+        val snapshot = userPreferences.dailyActivitySnapshot.first()
+        val today = todayKey()
+        val counts = if (snapshot.first == today) snapshot.second else emptyMap()
+        val current = counts[activityId] ?: 0
+        val target = DailyActivityIds.targetFor(activityId)
+        if (current >= target) {
+            userPreferences.clearDailyActivityCount(activityId)
+        } else {
+            userPreferences.markDailyActivityComplete(activityId)
+        }
     }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 
     override suspend fun resetIfRequired(): Result<Unit> = runCatching {

@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.feature.asma.domain.model.AllahName
 import com.example.feature.asma.domain.repository.AsmaRepository
 import com.example.feature.asma.domain.util.AsmaTodayResolver
-import com.example.feature.core.preferences.DailyActivityIds
-import com.example.feature.core.preferences.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +14,6 @@ import kotlinx.coroutines.launch
 
 class AsmaViewModel @JvmOverloads constructor(
     private val repository: AsmaRepository,
-    private val userPreferences: UserPreferences,
     private val handle: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle()
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AsmaUiState(searchQuery = handle["query"] ?: "", showFavoritesOnly = handle["favorites"] ?: false))
