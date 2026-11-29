@@ -38,7 +38,7 @@ designsystem/   → shared theme, design tokens and Compose components
 ## Testing and CI
 
 - About 200 unit-test files, including architecture checks and database-migration tests.
-- [GitHub Actions](.github/workflows/android-quality.yml) builds the debug app, builds an R8-minified release, and runs the unit tests on pushes to `main` and on pull requests.
+- A [GitHub Actions workflow](.github/workflows/android-quality.yml) is set up to build the debug app, build an R8-minified release, and run the unit tests on pushes to `main` and on pull requests.
 
 ## Getting started
 
