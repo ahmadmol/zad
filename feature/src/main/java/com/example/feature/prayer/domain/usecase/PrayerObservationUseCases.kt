@@ -29,7 +29,7 @@ class ObservePrayerDayUseCase(
                     date = date,
                     location = locationState.location,
                     settings = settings,
-                    timeZoneId = clock.zoneId().id,
+                    timeZoneId = clock.zoneFor(locationState).id,
                     nowEpochMillis = clock.nowEpochMillis()
                 )
                 else -> null
@@ -50,11 +50,12 @@ class ObserveNextPrayerUseCase(
         ) { locationState, settings ->
             when (locationState) {
                 is PrayerLocationState.Available -> {
-                    val zone = clock.zoneId().id
+                    val prayerZone = clock.zoneFor(locationState)
+                    val zone = prayerZone.id
                     val now = clock.nowEpochMillis()
-                    val today = calculator.calculate(clock.today(), locationState.location, settings, zone, now)
+                    val today = calculator.calculate(clock.today(prayerZone), locationState.location, settings, zone, now)
                     val tomorrow = calculator.calculate(
-                        clock.today().plusDays(1),
+                        clock.today(prayerZone).plusDays(1),
                         locationState.location,
                         settings,
                         zone,

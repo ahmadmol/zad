@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.nabiihsan.domain.model.NabiIhsanFilterState
 import com.example.feature.nabiihsan.domain.model.NabiSortOption
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -94,7 +96,7 @@ fun NabiFilterSheet(
                 }
 
                 Text(
-                    text = "البحث والتصفية",
+                    text = stringResource(R.string.ui_ehsan_advanced_filters_6a02249f),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -108,7 +110,7 @@ fun NabiFilterSheet(
                     }
                 , colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
                     Text(
-                        text = "إعادة التعيين",
+                        text = stringResource(R.string.ui_ehsan_advanced_filters_93b11346),
                         fontSize = 12.sp,
                         color = IhsanTheme.colors.textSecondary
                     )
@@ -204,7 +206,7 @@ fun NabiFilterSheet(
                 )
             ) {
                 Text(
-                    text = "تطبيق",
+                    text = stringResource(R.string.quran_repeat_apply),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )

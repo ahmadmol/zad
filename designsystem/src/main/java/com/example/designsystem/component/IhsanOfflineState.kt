@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.designsystem.R
 
 /** Screen state; retry must reconnect to the caller's real operation. */
 @Composable
@@ -19,10 +21,10 @@ fun IhsanOfflineState(modifier: Modifier = Modifier, onRetry: (() -> Unit)? = nu
                 verticalArrangement = Arrangement.Center) {
                 Icon(Icons.Default.SignalWifiOff, null, Modifier.size(28.dp), tint = IhsanTheme.colors.accentContent)
                 Spacer(Modifier.height(8.dp))
-                Text("أنت غير متصل", style = MaterialTheme.typography.titleSmall, color = IhsanTheme.colors.textPrimary)
-                Text("تشغيل الفيديو يحتاج إلى اتصال بالإنترنت.", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.ui_ihsan_offline_state_ef4fb64d), style = MaterialTheme.typography.titleSmall, color = IhsanTheme.colors.textPrimary)
+                Text(stringResource(R.string.ui_ihsan_offline_state_2e7317c4), style = MaterialTheme.typography.bodySmall,
                     color = IhsanTheme.colors.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                if (onRetry != null) TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onRetry) { Text("تجربة مرة أخرى") }
+                if (onRetry != null) TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onRetry) { Text(stringResource(R.string.ui_ihsan_offline_state_12e1f7e2)) }
             }
         }
         return

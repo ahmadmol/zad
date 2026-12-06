@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,11 +57,29 @@ fun CitySelectionBottomSheet(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
+                var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+                val visibleCities = androidx.compose.runtime.remember(query) {
+                    CityProvider.cities.filter {
+                        com.example.feature.core.search.ArabicSearch.matches(it.name + " " + it.country, query)
+                    }
+                }
+                com.example.designsystem.component.IhsanSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "ابحث عن مدينة أو دولة",
+                    onClear = { query = "" },
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                if (visibleCities.isEmpty()) {
+                    Text("لا توجد مدينة مطابقة؛ يمكنك استخدام الموقع التلقائي",
+                        style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary,
+                        modifier = Modifier.padding(vertical = 16.dp))
+                }
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(CityProvider.cities) { city ->
+                    items(visibleCities, key = { "${it.name}_${it.country}" }) { city ->
                         CityItem(city = city, onClick = { 
                             onCitySelected(city)
                             onDismiss()

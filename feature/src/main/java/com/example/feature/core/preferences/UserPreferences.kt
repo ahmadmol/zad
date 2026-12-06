@@ -16,6 +16,21 @@ private val Context.dataStore by preferencesDataStore(name = "user_preferences")
 class UserPreferences internal constructor(private val store: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>, private val clock: java.time.Clock?) {
     internal constructor(store: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>) : this(store, null)
     constructor(context: Context) : this(context.dataStore, null)
+
+    // Additive versioned key in the existing store. All historical keys and Room 11 stay intact.
+    private val goalLedgerKey = stringPreferencesKey("personal_daily_goals_v1")
+    private val goalJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    val dailyGoalLedger: Flow<com.example.feature.goals.DailyGoalLedger> = store.data.map {
+        it[goalLedgerKey]?.let { raw -> goalJson.decodeFromString<com.example.feature.goals.DailyGoalLedger>(raw) }
+            ?.validated() ?: com.example.feature.goals.DailyGoalLedger()
+    }
+    internal suspend fun updateDailyGoalLedger(transform: (com.example.feature.goals.DailyGoalLedger) -> com.example.feature.goals.DailyGoalLedger) {
+        store.edit { prefs ->
+            val before = prefs[goalLedgerKey]?.let { goalJson.decodeFromString<com.example.feature.goals.DailyGoalLedger>(it) }
+                ?.validated() ?: com.example.feature.goals.DailyGoalLedger()
+            prefs[goalLedgerKey] = goalJson.encodeToString(com.example.feature.goals.DailyGoalLedger.serializer(), transform(before).validated())
+        }
+    }
     val ramadanHighlightEnabled: Flow<Boolean> = store.data.map { it[booleanPreferencesKey("ramadan_highlight_enabled")] ?: false }
     suspend fun setRamadanHighlightEnabled(enabled: Boolean) {
         store.edit { it[booleanPreferencesKey("ramadan_highlight_enabled")] = enabled }
@@ -124,6 +139,15 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             }
         }
 
+    val dailyCompletedDates: Flow<Set<String>> = store.data
+        .map { it[KEY_DAILY_COMPLETED_DATES] ?: emptySet() }
+
+    suspend fun recordDailyCompletedDate(date: String) {
+        store.edit { prefs ->
+            recordActivityDateLocked(prefs, date)
+        }
+    }
+
     suspend fun ensureDailyActivitiesForDate(date: String) {
         store.edit { prefs ->
             if (date == todayDate()) ensureTodayLocked(prefs, date)
@@ -135,7 +159,13 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             val today = todayDate()
             ensureTodayLocked(prefs, today)
             val max = DailyActivityIds.targetFor(id)
-            prefs[keyForActivity(id)] = count.coerceIn(0, max)
+            val coerced = count.coerceIn(0, max)
+            prefs[keyForActivity(id)] = coerced
+            // A stored day means at least one activity reached its target.
+            // Partial progress must not become a completion mark after midnight.
+            if (coerced >= max) {
+                recordActivityDateLocked(prefs, today)
+            }
         }
     }
 
@@ -150,7 +180,11 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             ensureTodayLocked(prefs, today)
             val current = prefs[keyForActivity(id)] ?: 0
             if (current >= max) return@edit
-            prefs[keyForActivity(id)] = (current + delta).coerceIn(0, max)
+            val newCount = (current + delta).coerceIn(0, max)
+            prefs[keyForActivity(id)] = newCount
+            if (newCount >= max) {
+                recordActivityDateLocked(prefs, today)
+            }
         }
     }
 
@@ -163,6 +197,29 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             val current = prefs[keyForActivity(id)] ?: 0
             if (current < max) {
                 prefs[keyForActivity(id)] = max
+                recordActivityDateLocked(prefs, today)
+            }
+        }
+    }
+
+    /**
+     * Clears today's count for [id]. If nothing remains completed for today,
+     * removes only today's completion mark — never older stored days.
+     */
+    suspend fun clearDailyActivityCount(id: String) {
+        store.edit { prefs ->
+            val today = todayDate()
+            ensureTodayLocked(prefs, today)
+            prefs[keyForActivity(id)] = 0
+            val anyComplete = DailyActivityIds.ALL.any { activityId ->
+                val max = DailyActivityIds.targetFor(activityId)
+                (prefs[keyForActivity(activityId)] ?: 0) >= max
+            }
+            if (!anyComplete) {
+                val current = prefs[KEY_DAILY_COMPLETED_DATES] ?: emptySet()
+                if (today in current) {
+                    prefs[KEY_DAILY_COMPLETED_DATES] = current - today
+                }
             }
         }
     }
@@ -247,6 +304,16 @@ class UserPreferences internal constructor(private val store: androidx.datastore
         }
     }
 
+    private fun recordActivityDateLocked(
+        prefs: androidx.datastore.preferences.core.MutablePreferences,
+        today: String
+    ) {
+        val currentSet = prefs[KEY_DAILY_COMPLETED_DATES] ?: emptySet()
+        if (today !in currentSet) {
+            prefs[KEY_DAILY_COMPLETED_DATES] = currentSet + today
+        }
+    }
+
     private companion object {
         val KEY_USER_NAME = stringPreferencesKey("user_name")
         val KEY_USER_BIO = stringPreferencesKey("user_bio")
@@ -259,6 +326,7 @@ class UserPreferences internal constructor(private val store: androidx.datastore
         val KEY_ADHAN_SOUND_URI = stringPreferencesKey("adhan_sound_uri")
         val KEY_FAVORITE_ASMA_IDS = stringSetPreferencesKey("favorite_asma_ids")
         val KEY_DAILY_ACTIVITY_DATE = stringPreferencesKey("daily_activity_date")
+        val KEY_DAILY_COMPLETED_DATES = stringSetPreferencesKey("daily_completed_dates")
 
         fun keyForActivity(id: String) = intPreferencesKey("daily_activity_count_$id")
 

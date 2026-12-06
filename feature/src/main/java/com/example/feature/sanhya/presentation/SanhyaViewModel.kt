@@ -79,8 +79,14 @@ class SanhyaViewModel(
             finally { _busy.value = false }
         }
     }
-    fun toggleFavorite(id: String) = mutate { sanhyaRepository.toggleFavorite(id); if (activeStory == id) loadStoryDetails(id) }
-    fun toggleWatchLater(id: String) = mutate { sanhyaRepository.toggleWatchLater(id); if (activeStory == id) loadStoryDetails(id) }
+    fun toggleFavorite(id: String) = mutate { sanhyaRepository.toggleFavorite(id); refreshActiveStory(id) }
+    fun toggleWatchLater(id: String) = mutate { sanhyaRepository.toggleWatchLater(id); refreshActiveStory(id) }
+    /** Updates flags in place: a full reload flips isLoading and tears down the playing video. */
+    private suspend fun refreshActiveStory(id: String) {
+        if (activeStory != id) return
+        val updated = sanhyaRepository.getStoryById(id) ?: return
+        _detailState.update { state -> if (state.story?.id == id) state.copy(story = updated) else state }
+    }
     fun saveProgress(id: String, seconds: Int, completed: Boolean) = mutate {
         check(_progressReady.value) { "Progress is not loaded" }
         val story = requireNotNull(_detailState.value.story)

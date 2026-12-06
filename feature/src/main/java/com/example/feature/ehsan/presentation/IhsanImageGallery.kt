@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ehsan.data.image.EhsanImageStore
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanImageGallery(reference: String?, title: String, imageStore: EhsanImageStore) {
@@ -31,10 +33,10 @@ fun IhsanImageGallery(reference: String?, title: String, imageStore: EhsanImageS
                 modifier = Modifier.size(48.dp))
         }
         if (references.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { index = (selected - 1).coerceAtLeast(0) }, enabled = selected > 0) { Text("السابق") }
+            TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { index = (selected - 1).coerceAtLeast(0) }, enabled = selected > 0) { Text(stringResource(R.string.ui_islamic_calendar_screen_f533ebab)) }
             Text("${selected + 1}/${references.size}", Modifier.align(Alignment.CenterVertically))
             TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { index = (selected + 1).coerceAtMost(references.lastIndex) },
-                enabled = selected < references.lastIndex) { Text("التالي") }
+                enabled = selected < references.lastIndex) { Text(stringResource(R.string.ui_islamic_calendar_screen_2fa61978)) }
         }
     }
 }

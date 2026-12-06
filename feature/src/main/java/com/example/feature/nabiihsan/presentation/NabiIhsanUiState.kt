@@ -8,6 +8,7 @@ import com.example.feature.nabiihsan.domain.model.PropheticRecipe
 /**
  * UI State for Nabi Ihsan Main Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiIhsanMainUiState(
     val episodes: List<NabiIhsanEpisode> = emptyList(),
     val filteredEpisodes: List<NabiIhsanEpisode> = emptyList(),
@@ -22,6 +23,7 @@ data class NabiIhsanMainUiState(
 /**
  * UI State for Nabi Ihsan Episode Details Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiEpisodeDetailUiState(
     val episode: NabiIhsanEpisode? = null,
     val linkedRecipes: List<PropheticRecipe> = emptyList(),
@@ -34,6 +36,7 @@ data class NabiEpisodeDetailUiState(
 /**
  * UI State for Nabi Ihsan Recipe Details Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiRecipeDetailUiState(
     val recipe: PropheticRecipe? = null,
     val relatedEpisodes: List<NabiIhsanEpisode> = emptyList(),
@@ -44,6 +47,7 @@ data class NabiRecipeDetailUiState(
 /**
  * UI State for Nabi Ihsan Favorites Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiFavoritesUiState(
     val selectedTab: Int = 0, // 0 = Episodes, 1 = Recipes
     val favoriteEpisodes: List<NabiIhsanEpisode> = emptyList(),
@@ -55,6 +59,7 @@ data class NabiFavoritesUiState(
 /**
  * UI State for Nabi Ihsan Watch Later Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiWatchLaterUiState(
     val watchLaterEpisodes: List<NabiIhsanEpisode> = emptyList(),
     val isLoading: Boolean = false,
@@ -64,6 +69,7 @@ data class NabiWatchLaterUiState(
 /**
  * UI State for Nabi Ihsan Search Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiSearchUiState(
     val query: String = "",
     val searchResult: NabiSearchResult = NabiSearchResult(),
@@ -76,6 +82,7 @@ data class NabiSearchUiState(
 /**
  * UI State for Nabi Ihsan Settings Screen.
  */
+@androidx.compose.runtime.Immutable
 data class NabiSettingsUiState(
     val downloadWifiOnly: Boolean = true,
     val newEpisodesNotification: Boolean = true,

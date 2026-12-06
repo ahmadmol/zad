@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -76,31 +78,110 @@ import com.example.feature.R
 //    and a smooth curved bottom transition into the body surface.
 // =================================================================================================
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ProfileHeroHeader(
     location: String,
     hijriDate: String?,
     onSearchClick: () -> Unit,
     onNotificationClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showNavigationIcon: Boolean = false,
+    onBackClick: (() -> Unit)? = null
 ) {
-    val foreground = IhsanTheme.colors.onBrand
-    Box(modifier.fillMaxWidth()) {
-        Image(painterResource(R.drawable.ihsan_home_hero_background), null,
-            contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
-        IhsanHeroScrim(Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp).padding(top = 2.dp, bottom = 70.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            IhsanHeroTopRow(location, hijriDate.orEmpty(), onSearchClick, onNotificationClick)
-        }
-        val surfaceColor = IhsanTheme.colors.surfaceBase
-        Canvas(Modifier.fillMaxWidth().height(32.dp).align(Alignment.BottomCenter)) {
-            val path = Path().apply {
-                moveTo(0f, size.height)
-                quadraticTo(size.width / 2, -size.height * 0.35f, size.width, size.height)
-                lineTo(size.width, size.height); lineTo(0f, size.height); close()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(IhsanTheme.colors.surfaceBase)
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        // Top Row: Brand wordmark or Back button on Start, standardized 48dp action buttons on End
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (showNavigationIcon && onBackClick != null) {
+                    com.example.designsystem.component.IhsanHeaderAction(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "رجوع",
+                        onClick = onBackClick,
+                        tint = IhsanTheme.colors.textPrimary
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.polish_profile_title),
+                    color = IhsanTheme.colors.textPrimary,
+                    style = MaterialTheme.typography.titleLarge
+                )
             }
-            drawPath(path, surfaceColor)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                com.example.designsystem.component.IhsanHeaderAction(
+                    icon = Icons.Default.Search,
+                    contentDescription = "بحث",
+                    onClick = onSearchClick,
+                    tint = IhsanTheme.colors.textPrimary
+                )
+                com.example.designsystem.component.IhsanHeaderAction(
+                    icon = Icons.Default.Notifications,
+                    contentDescription = "التذكيرات",
+                    onClick = onNotificationClick,
+                    tint = IhsanTheme.colors.textPrimary
+                )
+            }
+        }
+
+        // Location & Hijri Date Metadata Row (Compact FlowRow for font scaling)
+        if (location.isNotBlank() || !hijriDate.isNullOrBlank()) {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (location.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = IhsanTheme.colors.accentContent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = location,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = IhsanTheme.colors.textSecondary
+                        )
+                    }
+                }
+                if (location.isNotBlank() && !hijriDate.isNullOrBlank()) {
+                    Text(
+                        text = "•",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IhsanTheme.colors.textSecondary
+                    )
+                }
+                if (!hijriDate.isNullOrBlank()) {
+                    Text(
+                        text = hijriDate,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IhsanTheme.colors.textSecondary
+                    )
+                }
+            }
         }
     }
 }
@@ -424,7 +505,7 @@ fun ProfileTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.example.designsystem.R.string.back_desc),
                         tint = IhsanTheme.colors.textPrimary
                     )
                 }

@@ -48,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmEpisodeCard
 import com.example.feature.fahmanallah.presentation.components.FahmStationCard
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmEpisodesScreen(
@@ -86,14 +88,14 @@ fun FahmEpisodesScreen(
                 Spacer(modifier = Modifier.width(4.dp))
                 Column {
                     Text(
-                        text = "الفهم عن الله",
+                        text = stringResource(R.string.polish_service_fahm),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = IhsanTheme.colors.textPrimary
                     )
                     Text(
-                        text = "الجزء الأول • رمضان 2023",
-                        fontSize = 11.5.sp,
+                        text = stringResource(R.string.ui_fahm_about_screen_8323597d),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -159,7 +161,7 @@ fun FahmEpisodesScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     Text(
-                        text = "ابحث في الدروس...",
+                        text = stringResource(R.string.ui_fahm_episodes_screen_c0a56744),
                         fontSize = 13.sp,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -205,8 +207,8 @@ fun FahmEpisodesScreen(
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .fillMaxSize(),
+                contentPadding = com.example.designsystem.component.ihsanListContentPadding(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (displayedEpisodes.isEmpty()) item {

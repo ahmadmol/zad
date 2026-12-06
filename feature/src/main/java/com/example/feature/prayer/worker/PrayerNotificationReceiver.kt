@@ -16,6 +16,19 @@ class PrayerNotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val title = intent.getStringExtra("title") ?: "تنبيه الصلاة"
         val message = intent.getStringExtra("message") ?: ""
+        val triggerEpoch = intent.getLongExtra("trigger_epoch", 0L)
+        val alarmId = intent.getIntExtra("alarm_id", 0)
+        when (val decision = com.example.feature.prayer.domain.scheduler.PrayerAlarmDeliveryPolicy.decide(
+            triggerEpoch, System.currentTimeMillis()
+        )) {
+            is com.example.feature.prayer.domain.scheduler.PrayerAlarmDeliveryPolicy.DeliveryDecision.Rearm -> {
+                com.example.feature.prayer.data.scheduler.AndroidPrayerAlarmGateway(context)
+                    .rearmFutureAlarm(alarmId, decision.triggerEpochMillis, title, message)
+                return
+            }
+            com.example.feature.prayer.domain.scheduler.PrayerAlarmDeliveryPolicy.DeliveryDecision.Drop -> return
+            com.example.feature.prayer.domain.scheduler.PrayerAlarmDeliveryPolicy.DeliveryDecision.Deliver -> Unit
+        }
         val pendingResult = goAsync()
 
         val settingsManager = SettingsManager(context)
@@ -23,10 +36,13 @@ class PrayerNotificationReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val enabled = org.koin.core.context.GlobalContext.get()
-                    .get<com.example.feature.prayer.domain.repository.PrayerSettingsRepository>()
-                    .observeSettings().first().notificationsEnabled
-                // A broadcast queued before cancellation must respect the latest setting.
+                // Prefer the live setting. If DI is unavailable, keep delivery because
+                // this alarm was only scheduled while notifications were enabled.
+                val enabled = runCatching {
+                    org.koin.core.context.GlobalContext.get()
+                        .get<com.example.feature.prayer.domain.repository.PrayerSettingsRepository>()
+                        .observeSettings().first().notificationsEnabled
+                }.getOrDefault(true)
                 if (!enabled) return@launch
                 val soundType = settingsManager.notificationSoundTypeFlow.first()
                 val customAdhanUri = userPreferences.adhanSoundUri.first()

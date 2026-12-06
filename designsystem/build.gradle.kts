@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.designsystem"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 25
@@ -36,6 +36,11 @@ android {
     }
 }
 
+composeCompiler {
+    // Immutable domain models and read-only collections are stable: fewer recompositions.
+    stabilityConfigurationFile.set(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -46,6 +51,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.adhan)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

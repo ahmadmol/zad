@@ -10,16 +10,18 @@ val physicalQa = providers.gradleProperty("ihsanPhysicalQa").orNull == "true"
 
 android {
     namespace = "com.example.mol"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
+        // Store identity (Google Play). The Kotlin/R namespace intentionally stays "com.example.mol":
+        // changing it would move R/BuildConfig and every class package with no user-visible benefit.
         applicationId = if (physicalQa) {
-            "com.example.mol.referenceqa"
+            "com.ihsan.app.referenceqa"
         } else {
-            "com.example.mol"
+            "com.ihsan.app"
         }
         minSdk = 25
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -65,6 +67,15 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Release-speed build for testing on a phone: R8-optimized and non-debuggable like release,
+        // but signed with the debug key so it installs over a debug build and keeps the user's data.
+        // Debug builds run Compose 2–3x slower, so performance must be judged on this variant.
+        create("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -86,7 +97,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         check(physicalQa || android.signingConfigs.getByName("release").storeFile != null) {
             "Production Release requires locally provisioned IHSAN signing credentials. " +
-                "For internal QA use -PihsanPhysicalQa=true (com.example.mol.referenceqa)."
+                "For internal QA use -PihsanPhysicalQa=true (com.ihsan.app.referenceqa)."
         }
     }
 }

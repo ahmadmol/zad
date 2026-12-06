@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusDonationImpactItem
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusDonationImpactList(
@@ -20,7 +22,7 @@ fun IhsanPlusDonationImpactList(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "أثر تبرعاتكم",
+            text = stringResource(R.string.ui_ihsan_plus_donation_impact_list_f5f3b964),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )

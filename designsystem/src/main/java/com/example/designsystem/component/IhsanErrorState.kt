@@ -22,7 +22,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.designsystem.R
 import com.example.designsystem.theme.IhsanTheme
 
 @Composable
@@ -65,10 +67,10 @@ fun IhsanErrorState(
                 textAlign = TextAlign.Center
             )
         }
-        if (onRetry != null && !retryLabel.isNullOrBlank()) {
+        if (onRetry != null) {
             Spacer(modifier = Modifier.height(IhsanTheme.spacing.large))
             IhsanButton(onClick = onRetry) {
-                Text(retryLabel)
+                Text(retryLabel?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ds_retry))
             }
         }
     }

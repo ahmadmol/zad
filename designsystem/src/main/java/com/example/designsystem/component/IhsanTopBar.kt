@@ -1,57 +1,35 @@
 package com.example.designsystem.component
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import com.example.designsystem.R
 import com.example.designsystem.theme.IhsanTheme
 
-enum class IhsanTopBarStyle {
-    Hero,
-    Surface,
-    CompactSkyline,
-    Minimal
-}
-
 /**
- * Standardized canonical TopBar across all Ihsan project screens.
- * Supports [Hero] style with atmospheric background and [Surface] style for clean tool/detail screens.
+ * Two canonical header geometry modes:
+ * - [Compact]: Single-row bar with title/subtitle inline between navigation and actions.
+ * - [Expanded]: Two-row hero bar with brand/navigation/actions on top and prominent title/subtitle/metadata below.
  */
+enum class IhsanHeaderMode { Compact, Expanded }
+
+/** Compatibility styles map deterministically to the two canonical header modes: Compact and Expanded. */
+enum class IhsanTopBarStyle { Hero, Surface, CompactSkyline, Minimal }
+
+fun IhsanTopBarStyle.toHeaderMode(): IhsanHeaderMode =
+    if (this == IhsanTopBarStyle.Hero) IhsanHeaderMode.Expanded else IhsanHeaderMode.Compact
+
 @Composable
 fun IhsanTopBar(
     title: String,
@@ -63,96 +41,94 @@ fun IhsanTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable (() -> Unit)? = null,
     containerColor: Color? = null,
-    backgroundImageRes: Int? = null
+    @Suppress("UNUSED_PARAMETER") backgroundImageRes: Int? = null,
+    leadingContent: @Composable (() -> Unit)? = null
 ) {
-    when (style) {
-        IhsanTopBarStyle.Hero, IhsanTopBarStyle.CompactSkyline -> {
-            Column(modifier) {
-                IhsanSkylineHeader(title = title, subtitle = subtitle, onBack = onNavigateBack,
-                    backgroundImageRes = R.drawable.ihsan_reference_skyline,
-                    compact = style == IhsanTopBarStyle.CompactSkyline,
-                    actions = actions)
-                bottomContent?.invoke()
-            }
-        }
-
-        IhsanTopBarStyle.Surface, IhsanTopBarStyle.Minimal -> {
-            val bg = containerColor ?: IhsanTheme.colors.surfaceElevated
-            val textPrimary = IhsanTheme.colors.textPrimary
-            val textSecondary = IhsanTheme.colors.textSecondary
-
-            Surface(
-                color = bg,
-                shadowElevation = 0.5.dp,
-                modifier = modifier.fillMaxWidth()
+    val mode = style.toHeaderMode()
+    val expanded = mode == IhsanHeaderMode.Expanded
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = containerColor ?: IhsanTheme.colors.surfaceBase
+    ) {
+        Column(
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            if (onNavigateBack != null) {
-                                IconButton(
-                                    onClick = onNavigateBack,
-                                    modifier = Modifier.size(IhsanTheme.dimens.minTouchTarget)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = navigationIconContentDescription,
-                                        tint = textPrimary,
-                                        modifier = Modifier.size(IhsanTheme.dimens.iconMedium)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-
-                            Column(Modifier.weight(1f).semantics { heading() }) {
-                                IhsanTextWithKaabaIcon(
-                                    text = title,
-                                    color = textPrimary,
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (!subtitle.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    IhsanTextWithKaabaIcon(
-                                        text = subtitle,
-                                        color = textSecondary,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
+                onNavigateBack?.let { back ->
+                    IhsanHeaderAction(
+                        icon = ImageVector.vectorResource(R.drawable.ihsan_icon_back),
+                        contentDescription = navigationIconContentDescription,
+                        onClick = back
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
+                if (expanded) {
+                    if (leadingContent != null) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            leadingContent()
                         }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End,
-                            content = actions
-                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
                     }
-
-                    bottomContent?.let {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        it()
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { heading() },
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = IhsanTheme.colors.textPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        subtitle?.takeIf { it.isNotBlank() }?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = IhsanTheme.colors.textSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    content = actions
+                )
+            }
+            if (expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = IhsanTheme.colors.textPrimary
+                    )
+                    subtitle?.takeIf { it.isNotBlank() }?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = IhsanTheme.colors.textSecondary
+                        )
                     }
                 }
             }
+            bottomContent?.let { it() }
         }
     }
 }
-

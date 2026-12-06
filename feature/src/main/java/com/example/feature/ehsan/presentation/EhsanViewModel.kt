@@ -9,6 +9,7 @@ import com.example.feature.prayer.domain.repository.PrayerLocationRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class EhsanUiState(
     val donations: List<Donation> = emptyList(),
     val filteredDonations: List<Donation> = emptyList(),

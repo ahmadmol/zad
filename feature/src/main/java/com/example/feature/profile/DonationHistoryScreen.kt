@@ -19,6 +19,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ehsan.domain.model.Donation
 import com.example.feature.profile.presentation.ProfileViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 enum class HistoryFilterTab(val label: String) { ALL("الكل"), OFFERS("عروض التبرع"), REQUESTS("طلبات المساعدة") }
 
@@ -45,28 +47,43 @@ private fun OwnedListingsContent(title: String, type: String?, manage: Boolean, 
     Scaffold(containerColor = IhsanTheme.colors.surfaceBase, contentWindowInsets = WindowInsets(0,0,0,0),
         topBar = { IhsanTopBar(title, style = IhsanTopBarStyle.CompactSkyline, onNavigateBack = onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            Text("حالات محلية على هذا الجهاز، لا تثبت تنفيذ تبرع أو دفع. السجلات القديمة بلا معرّف مالك لا تنسب إلى ملفك.",
+            Text(stringResource(R.string.ui_donation_history_screen_5aeb8a51),
                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
             if (type == null) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HistoryFilterTab.entries.forEachIndexed { index, item -> FilterChip(selected = tab == index, onClick = { tab = index }, label = { Text(item.label) }) }
+                HistoryFilterTab.entries.forEachIndexed { index, item -> com.example.designsystem.component.IhsanFilterChip(item.label, selected = tab == index, onClick = { tab = index }) }
             }
-            state.managementError?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = vm::retry, enabled = !state.isManaging) { Text("إعادة تحميل السجلات") } }
+            state.managementError?.takeIf { rows.isNotEmpty() }?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = vm::retry, enabled = !state.isManaging) { Text(stringResource(R.string.ui_donation_history_screen_d3846f15)) } }
             when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { com.example.designsystem.component.IhsanLoadingState() }
+                rows.isEmpty() && state.managementError != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    com.example.designsystem.component.IhsanErrorState(title = "تعذر تحميل السجلات", message = state.managementError,
+                        onRetry = vm::retry)
+                }
                 rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    IhsanEmptyState(title = if (state.managementError != null) "تعذر تحميل السجلات" else if (state.isUserLoggedIn) "لا توجد سجلات لك بعد" else "افتح ملفك المحلي أولًا",
+                    IhsanEmptyState(title = if (state.isUserLoggedIn) "لا توجد سجلات لك بعد" else "افتح ملفك المحلي أولًا",
                         message = "ستظهر هنا العروض والطلبات التي تحفظها من هذا الملف الشخصي. أمثلة DEMO ليست مساهماتك.", primaryActionLabel = "رجوع", onPrimaryAction = onBack)
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 0.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!manage) item(key = "contributions_summary") {
+                        IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 28.dp) {
+                            Text("مساهماتي المسجّلة", style = MaterialTheme.typography.titleMedium, color = IhsanTheme.colors.goldOnBrand)
+                            Text(state.myDonations.size.toString(), style = MaterialTheme.typography.displayMedium)
+                            Text(
+                                "عروض التبرع " + state.myDonations.count { it.type == "OFFER" } +
+                                    " · طلبات المساعدة " + state.myDonations.count { it.type == "REQUEST" },
+                                style = MaterialTheme.typography.bodyMedium, color = IhsanTheme.colors.onBrandMuted
+                            )
+                        }
+                    }
                     items(rows, key = { it.id }) { row ->
                         Card(colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceElevated)) {
                             IhsanActionCard(title = row.title, subtitle = "${row.location} • ${statusLabel(row.status)} • ${if (row.type == "OFFER") "عرض" else "طلب"}",
                                 icon = Icons.Default.Favorite, onClick = { onItemClick(row.id) }, modifier = Modifier.fillMaxWidth())
                             if (manage) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { editingId = row.id }, enabled = !state.isManaging) { Text("تعديل") }
+                                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { editingId = row.id }, enabled = !state.isManaging) { Text(stringResource(R.string.common_edit)) }
                                 TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { vm.updateStatus(row.id, row.status != "COMPLETED") }, enabled = !state.isManaging) { Text(if (row.status == "COMPLETED") "إعادة إتاحة" else "إنهاء محلي") }
-                                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deletingId = row.id }, enabled = !state.isManaging) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deletingId = row.id }, enabled = !state.isManaging) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
                             }
                         }
                     }
@@ -75,10 +92,10 @@ private fun OwnedListingsContent(title: String, type: String?, manage: Boolean, 
         }
     }
     editing?.let { row -> EditListingDialog(row, state.isManaging, state.managementError, { editingId = null }) { edited, images -> vm.editListing(edited, images) { editingId = null } } }
-    deleting?.let { row -> AlertDialog(onDismissRequest = { if (!state.isManaging) deletingId = null }, title = { Text("حذف السجل المحلي؟") },
+    deleting?.let { row -> AlertDialog(onDismissRequest = { if (!state.isManaging) deletingId = null }, title = { Text(stringResource(R.string.ui_donation_history_screen_c4c14199)) },
         text = { Text("سيحذف «${row.title}» وصوره الخاصة غير المشتركة من هذا الجهاز. لا يمكن التراجع.") },
-        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { vm.deleteDonation(row) { deletingId = null } }, enabled = !state.isManaging) { Text("حذف") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deletingId = null }) { Text("إلغاء") } }) }
+        confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { vm.deleteDonation(row) { deletingId = null } }, enabled = !state.isManaging) { Text(stringResource(R.string.common_delete)) } },
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deletingId = null }) { Text(stringResource(R.string.common_cancel)) } }) }
 }
 
 private fun statusLabel(status: String) = when (status) { "COMPLETED" -> "منتهٍ محليًا"; "PENDING" -> "بانتظار محلي"; else -> "متاح محليًا" }
@@ -101,12 +118,12 @@ private fun EditListingDialog(row: Donation, saving: Boolean, error: String?, on
         if (accepted.isNotEmpty()) selectedImages = ArrayList(accepted.map { it.toString() })
         if (accepted.size != uris.size) com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر الاحتفاظ بإذن بعض الصور أو تجاوزت الحد؛ راجع الاختيار")
     } }
-    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text("تعديل السجل المحلي") }, text = {
+    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(stringResource(R.string.ui_donation_history_screen_83687867)) }, text = {
         Column(Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(colors = listingFieldColors(), value = title, onValueChange = { title = it.take(120) }, label = { Text("العنوان") }, singleLine = true)
-            OutlinedTextField(colors = listingFieldColors(), value = description, onValueChange = { description = it.take(3000) }, label = { Text("الوصف") }, minLines = 3)
-            OutlinedTextField(colors = listingFieldColors(), value = category, onValueChange = { category = it.take(60) }, label = { Text("الفئة") }, singleLine = true)
-            OutlinedTextField(colors = listingFieldColors(), value = location, onValueChange = { location = it.take(80) }, label = { Text("المدينة") }, singleLine = true)
+            OutlinedTextField(colors = listingFieldColors(), value = title, onValueChange = { title = it.take(120) }, label = { Text(stringResource(R.string.ui_donation_history_screen_baffa49c)) }, singleLine = true)
+            OutlinedTextField(colors = listingFieldColors(), value = description, onValueChange = { description = it.take(3000) }, label = { Text(stringResource(R.string.ui_donation_history_screen_a9965b94)) }, minLines = 3)
+            OutlinedTextField(colors = listingFieldColors(), value = category, onValueChange = { category = it.take(60) }, label = { Text(stringResource(R.string.ui_donation_history_screen_59de6a8f)) }, singleLine = true)
+            OutlinedTextField(colors = listingFieldColors(), value = location, onValueChange = { location = it.take(80) }, label = { Text(stringResource(R.string.ui_donation_history_screen_75124a00)) }, singleLine = true)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val references = selectedImages ?: imageStore.imageReferences(row.imageUrl)
                 references.take(3).forEach { reference ->
@@ -115,9 +132,9 @@ private fun EditListingDialog(row: Donation, saving: Boolean, error: String?, on
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { picker.launch(arrayOf("image/*")) }, enabled = !saving) { Text("تغيير الصور") }
+                TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { picker.launch(arrayOf("image/*")) }, enabled = !saving) { Text(stringResource(R.string.ui_donation_history_screen_402591c8)) }
                 TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { selectedImages = arrayListOf() }, enabled = !saving &&
-                    (selectedImages ?: imageStore.imageReferences(row.imageUrl)).isNotEmpty()) { Text("حذف الصور") }
+                    (selectedImages ?: imageStore.imageReferences(row.imageUrl)).isNotEmpty()) { Text(stringResource(R.string.ui_donation_history_screen_54003cff)) }
             }
             Box { OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = { expanded = true }) { Text(statusLabel(status)) }
                 DropdownMenu(expanded, { expanded = false }) { listOf("AVAILABLE", "PENDING", "COMPLETED").forEach { value -> DropdownMenuItem(text = { Text(statusLabel(value)) }, onClick = { status = value; expanded = false }) } } }
@@ -125,7 +142,7 @@ private fun EditListingDialog(row: Donation, saving: Boolean, error: String?, on
         }
     }, confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { onSave(row.copy(title = title, description = description, category = category, location = location, status = status), selectedImages) },
         enabled = !saving && listOf(title, description, category, location).all { it.isNotBlank() }) { Text(if (saving) "جارٍ الحفظ…" else "حفظ") } },
-        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !saving) { Text("إلغاء") } })
+        dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.common_cancel)) } })
 }
 
 @Composable

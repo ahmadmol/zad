@@ -63,6 +63,8 @@ import com.example.feature.nabiihsan.presentation.components.NabiSectionHeader
 import com.example.feature.nabiihsan.presentation.components.NabiSourceCard
 import com.example.feature.nabiihsan.util.cleanEpisodeTitle
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanEpisodeDetailScreen(
@@ -187,7 +189,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         com.example.feature.learning.presentation.components.FavoriteButton(episode.isFavorite, { viewModel.toggleEpisodeFavorite(episode.id) })
-                        Text("حفظ", fontSize = 12.sp)
+                        Text(stringResource(R.string.polish_save), fontSize = 12.sp)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         IconButton(onClick = {
@@ -196,11 +198,11 @@ fun NabiIhsanEpisodeDetailScreen(
                             }
                             runCatching { context.startActivity(Intent.createChooser(intent, "مشاركة")) } .onFailure { com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح تطبيق العرض أو المشاركة؛ أعد المحاولة") }
                         }) { Icon(Icons.Default.Share, "مشاركة", tint = IhsanTheme.colors.accentContent) }
-                        Text("مشاركة", fontSize = 12.sp)
+                        Text(stringResource(R.string.common_share), fontSize = 12.sp)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         com.example.feature.learning.presentation.components.WatchLaterButton(episode.isWatchLater, { viewModel.toggleEpisodeWatchLater(episode.id) })
-                        Text("لاحقًا", fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_fahm_episode_detail_screen_eb821f4b), fontSize = 12.sp)
                     }
                 }
 
@@ -213,7 +215,7 @@ fun NabiIhsanEpisodeDetailScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = "عن الحلقة",
+                                text = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_167d44ef),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -319,7 +321,7 @@ fun NabiIhsanEpisodeDetailScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("الحلقة السابقة", fontSize = 12.sp)
+                            Text(stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_feb66368), fontSize = 12.sp)
                         }
                     } else {
                         Spacer(modifier = Modifier.width(1.dp))
@@ -334,7 +336,7 @@ fun NabiIhsanEpisodeDetailScreen(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("الحلقة التالية", fontSize = 12.sp)
+                            Text(stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_938cb270), fontSize = 12.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -374,7 +376,7 @@ private fun ActionButtonItem(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = if (isHighlight) IhsanTheme.colors.accentContent else IhsanTheme.colors.textSecondary,
             fontWeight = if (isHighlight) FontWeight.Bold else FontWeight.Medium
         )

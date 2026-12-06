@@ -9,8 +9,10 @@ import com.example.feature.fahmanallah.domain.repository.FahmRepository
 import kotlinx.coroutines.flow.*
 
 enum class SearchResultKind { HADITH, ASMA, ZIKR, COMMUNITY, SANHYA, NABI, FAHM, TASBIH }
+@androidx.compose.runtime.Immutable
 data class LearningSearchHit(val kind: SearchResultKind, val id: String, val title: String, val source: String, val query: String = "")
 
+@androidx.compose.runtime.Immutable
 data class LearningSearchState(val hits: List<LearningSearchHit> = emptyList(),
     val failedSources: List<String> = emptyList(), val isLoading: Boolean = true, val query: String = "")
 private data class SearchSource<T>(val rows: List<T> = emptyList(), val error: String? = null, val loading: Boolean = false)

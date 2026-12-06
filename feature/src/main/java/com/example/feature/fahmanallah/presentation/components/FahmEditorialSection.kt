@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmRuleCard(
@@ -37,17 +39,17 @@ fun FahmRuleCard(
     modifier: Modifier = Modifier,
     ruleTitle: String = "قاعدة اليوم"
 ) {
-    val amberBg = Color(0xFFFFF8E1)
-    val amberBorder = Color(0xFFFFE082)
-    val amberIconColor = if (IhsanTheme.isDark) IhsanTheme.colors.goldAccent else Color(0xFFF57F17)
+    val amberBg = IhsanTheme.colors.surfaceWarm
+    val amberBorder = IhsanTheme.colors.borderSubtle
+    val amberIconColor = IhsanTheme.colors.goldContent
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (IhsanTheme.isDark) IhsanTheme.colors.surfaceWarm else amberBg
+            containerColor = amberBg
         ),
-        border = BorderStroke(1.dp, if (IhsanTheme.isDark) IhsanTheme.colors.borderSubtle else amberBorder)
+        border = BorderStroke(1.dp, amberBorder)
     ) {
         Column(
             modifier = Modifier
@@ -102,7 +104,7 @@ fun FahmUnderstandSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "ماذا أفهم عن الله؟",
+            text = stringResource(R.string.ui_fahm_editorial_section_72d8491d),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = IhsanTheme.colors.accentContent
@@ -129,7 +131,7 @@ fun FahmTakeawaysSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "ماذا أتعلم؟",
+            text = stringResource(R.string.ui_fahm_editorial_section_f5aa5575),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = IhsanTheme.colors.accentContent

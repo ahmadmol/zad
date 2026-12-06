@@ -14,6 +14,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.feature.core.util.HijriDateProvider
 import java.time.temporal.ChronoField
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Preserve at least 48dp per interactive day; large fonts can scroll the week without clipping. */
 @Composable
@@ -25,7 +27,7 @@ fun HijriMonthGrid(days: List<com.example.feature.core.util.HijriCalendarDay>, t
         val availableWidth=maxWidth
         val gridWidth=maxOf(availableWidth,336.dp*fontScale)
         Column {
-            if(gridWidth>availableWidth) Text("اسحب الأسبوع أفقيًا لعرض بقية الأيام",style=MaterialTheme.typography.labelSmall)
+            if(gridWidth>availableWidth) Text(stringResource(R.string.ui_hijri_month_grid_4696ee25),style=MaterialTheme.typography.labelSmall)
             Column(Modifier.horizontalScroll(rememberScrollState())) {
                 Column(Modifier.width(gridWidth)) {
                     Row(Modifier.fillMaxWidth()) {
@@ -49,7 +51,7 @@ fun HijriMonthGrid(days: List<com.example.feature.core.util.HijriCalendarDay>, t
                                             Text("${day.hijri.get(ChronoField.DAY_OF_MONTH)}",style=MaterialTheme.typography.bodyMedium)
                                             Text("${day.civil.dayOfMonth}/${day.civil.monthValue}",style=MaterialTheme.typography.labelSmall)
                                             annotations[day.civil.toEpochDay()]?.let { Text(it,style=MaterialTheme.typography.labelSmall) }
-                                            if(day.civil==today) Text("اليوم",style=MaterialTheme.typography.labelSmall)
+                                            if(day.civil==today) Text(stringResource(R.string.ui_hijri_month_grid_b76444a3),style=MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                 }

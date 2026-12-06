@@ -25,6 +25,16 @@ class QuranAssetLoader(
     suspend fun loadIfNeeded() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         editionLock.withLock {
             if (editionLoaded && dao.countSurahs() == 114 && dao.countAyahs() == 6236) return@withLock
+            // The bundled edition only changes with an app install or update. If it was already applied for
+            // this install and the tables are complete, skip re-parsing ~2 MB and rewriting 6,236 rows: that
+            // transaction ran on every cold start and blocked the first screen's database reads.
+            val stamp = installStamp()
+            if (stamp != null && editionPrefs()?.getString(KEY_APPLIED_STAMP, null) == stamp &&
+                dao.countSurahs() == 114 && dao.countAyahs() == 6236
+            ) {
+                editionLoaded = true
+                return@withLock
+            }
             // Parse/validate both assets before touching any existing rows. Failures propagate to retry UI.
             val metadata = json.decodeFromString<MetadataDto>(
                 context.assets.open(FILE_METADATA).bufferedReader().use { it.readText() })
@@ -44,8 +54,17 @@ class QuranAssetLoader(
             dao.applyCanonicalContent(metadata.surahs.map { it.toEntity() }, allAyahs)
             check(dao.countSurahs() == 114 && dao.countAyahs() == 6236) { "Quran database validation failed" }
             editionLoaded = true
+            stamp?.let { s -> runCatching { editionPrefs()?.edit()?.putString(KEY_APPLIED_STAMP, s)?.apply() } }
         }
     }
+
+    private fun installStamp(): String? = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+    }.getOrNull()
+
+    private fun editionPrefs(): android.content.SharedPreferences? = runCatching {
+        context.getSharedPreferences("ihsan_content_editions", Context.MODE_PRIVATE)
+    }.getOrNull()
 
     @Serializable
     private data class MetadataDto(
@@ -94,5 +113,6 @@ class QuranAssetLoader(
     private companion object {
         const val FILE_METADATA = "quran.json"
         const val FILE_FULL_QURAN = "quran_full.json"
+        const val KEY_APPLIED_STAMP = "quran_edition_applied_for_install"
     }
 }

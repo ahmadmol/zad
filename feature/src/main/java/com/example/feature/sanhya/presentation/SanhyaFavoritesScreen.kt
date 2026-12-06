@@ -65,7 +65,7 @@ fun SanhyaFavoritesScreen(
             )
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {

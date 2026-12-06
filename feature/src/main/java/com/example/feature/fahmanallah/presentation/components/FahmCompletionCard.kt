@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.domain.model.FahmEpisode
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmCompletionCard(
@@ -69,7 +71,7 @@ fun FahmCompletionCard(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "أحسنت!",
+            text = stringResource(R.string.ui_fahm_completion_card_f1a3a0c4),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -148,7 +150,7 @@ fun FahmCompletionCard(
             )
         ) {
             Text(
-                text = "الانتقال إلى الدرس التالي",
+                text = stringResource(R.string.ui_fahm_completion_card_7475e5fa),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -166,7 +168,7 @@ fun FahmCompletionCard(
             border = BorderStroke(1.dp, primary)
         , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
             Text(
-                text = "العودة إلى رحلتي",
+                text = stringResource(R.string.ui_fahm_completion_card_041ce97a),
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary

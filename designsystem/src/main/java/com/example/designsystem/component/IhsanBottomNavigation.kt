@@ -2,8 +2,9 @@ package com.example.designsystem.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
@@ -12,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -20,30 +20,65 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.designsystem.theme.IhsanMotion
 import com.example.designsystem.theme.IhsanTheme
-
-internal val BottomNavBarHeight = 60.dp
+import com.example.designsystem.theme.rememberIhsanMotionEnabled
 
 @Immutable
 data class IhsanBottomNavDestination(val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
-/** Compact navigation: selection colors the icon and a small underline. */
 @Composable
 fun IhsanBottomNavigation(
     destinations: List<IhsanBottomNavDestination>, selectedIndex: Int,
     onDestinationSelected: (Int) -> Unit, modifier: Modifier = Modifier
 ) {
     require(selectedIndex in destinations.indices)
-    Surface(modifier.semantics { testTag = "ihsan_bottom_navigation" },
-        shape = RoundedCornerShape(24.dp), color = IhsanTheme.colors.navigationSurface) {
-        Row(Modifier.fillMaxWidth().selectableGroup().height(BottomNavBarHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)),
-            verticalAlignment = Alignment.CenterVertically) {
+    val minHeight = IhsanTheme.dimens.bottomNavigationMinHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Surface(modifier.semantics { testTag = "ihsan_bottom_navigation" }, color = IhsanTheme.colors.navigationSurface) {
+        Column {
+            HorizontalDivider(color = IhsanTheme.colors.navigationOutline)
+            Row(
+                Modifier.fillMaxWidth().selectableGroup().heightIn(min = minHeight).height(IntrinsicSize.Min),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                destinations.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    val fraction by animateFloatAsState(
+                        if (selected) 1f else 0f,
+                        animationSpec = tween(if (rememberIhsanMotionEnabled()) IhsanMotion.Standard else 0),
+                        label = "navigationSelection"
+                    )
+                    IhsanBottomNavigationItem(fraction, selected, { onDestinationSelected(index) },
+                        item.icon, item.selectedIcon, item.label, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun IhsanNavigationRail(
+    destinations: List<IhsanBottomNavDestination>,
+    selectedIndex: Int,
+    onDestinationSelected: (Int) -> Unit
+) {
+    val colors = IhsanTheme.colors
+    Surface(color = colors.navigationSurface, border = BorderStroke(1.dp, colors.navigationOutline)) {
+        Column(
+            Modifier.fillMaxHeight().widthIn(min = 80.dp, max = 120.dp)
+                .statusBarsPadding().navigationBarsPadding().width(IntrinsicSize.Max)
+                .padding(vertical = 12.dp).selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             destinations.forEachIndexed { index, item ->
-                val fraction by animateFloatAsState(if (index == selectedIndex) 1f else 0f,
-                    animationSpec = tween(180), label = "navigationSelection")
-                IhsanBottomNavigationItem(fraction, index == selectedIndex, { onDestinationSelected(index) },
-                    item.icon, item.selectedIcon, item.label, Modifier.weight(1f).fillMaxHeight())
+                val selected = index == selectedIndex
+                val fraction by animateFloatAsState(
+                    if (selected) 1f else 0f,
+                    animationSpec = tween(if (rememberIhsanMotionEnabled()) IhsanMotion.Standard else 0),
+                    label = "railSelection"
+                )
+                IhsanBottomNavigationItem(fraction, selected, { onDestinationSelected(index) },
+                    item.icon, item.selectedIcon, item.label, Modifier.fillMaxWidth())
             }
         }
     }
@@ -52,23 +87,30 @@ fun IhsanBottomNavigation(
 @Composable
 fun IhsanBottomNavigationItem(selectionFraction: Float, selected: Boolean, onClick: () -> Unit,
     icon: ImageVector, selectedIcon: ImageVector, label: String, modifier: Modifier = Modifier) {
-    val color = lerp(IhsanTheme.colors.unselectedContent, IhsanTheme.colors.navigationIndicator, selectionFraction)
-    Column(modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick)
-        .padding(horizontal = 2.dp, vertical = 4.dp),
+    val tokens = IhsanTheme.colors
+    val color = lerp(tokens.unselectedContent, tokens.navigationIndicator, selectionFraction)
+    Column(modifier.heightIn(min = IhsanTheme.dimens.minTouchTarget)
+        .selectable(selected = selected, role = Role.Tab, interactionSource = remember { MutableInteractionSource() },
+            indication = null, onClick = onClick)
+        .semantics { contentDescription = label }
+        .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(if (selected) selectedIcon else icon, null, tint = color, modifier = Modifier.size(23.dp))
-        Spacer(Modifier.height(2.dp))
-        BottomNavigationLabel(label, selectionFraction)
-        Spacer(Modifier.height(3.dp))
-        Box(Modifier.width(32.dp).height(2.dp).graphicsLayer { alpha = selectionFraction }
-            .background(IhsanTheme.colors.navigationIndicator, RoundedCornerShape(1.dp))
-            .semantics { testTag = "ihsan_bottom_nav_indicator" })
+        Box(
+            Modifier.widthIn(max = 60.dp).fillMaxWidth().height(32.dp)
+                .background(tokens.navigationIconHalo.copy(alpha = selectionFraction), RoundedCornerShape(50))
+                .semantics { if (selected) testTag = "ihsan_bottom_nav_indicator" },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(if (selected) selectedIcon else icon, null, tint = color, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.height(4.dp))
+        BottomNavigationLabel(label, selectionFraction, Modifier.clearAndSetSemantics {})
     }
 }
 
 @Composable
 internal fun BottomNavigationLabel(text: String, selectionFraction: Float, modifier: Modifier = Modifier) {
-    Text(text, modifier, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, textAlign = TextAlign.Center,
-        fontWeight = if (selectionFraction > .5f) FontWeight.SemiBold else FontWeight.Normal,
-        color = lerp(IhsanTheme.colors.unselectedContent, if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else IhsanTheme.colors.navigationIndicator, selectionFraction))
+    Text(text, modifier, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+        fontWeight = if (selectionFraction > .5f) FontWeight.Bold else FontWeight.Medium,
+        color = lerp(IhsanTheme.colors.unselectedContent, IhsanTheme.colors.navigationIndicator, selectionFraction))
 }

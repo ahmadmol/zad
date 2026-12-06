@@ -53,8 +53,39 @@ class PrayerScheduleModeTest {
     }
 
     @Test
+    fun `rebuilding the same schedule keeps the same ids`() {
+        val policy = PrayerSchedulePolicy(includeSunrise = true, prePrayerMinutes = 10, iqamahMinutes = 10)
+        val first = build(policy).alarms.map { it.stableId }
+        val second = build(policy).alarms.map { it.stableId }
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun `built alarms have unique ids and none are already in the past`() {
+        val schedule = build(PrayerSchedulePolicy(includeSunrise = true, prePrayerMinutes = 10, iqamahMinutes = 10))
+        val ids = schedule.alarms.map { it.stableId }
+        assertEquals(ids.size, ids.toSet().size)
+        assertTrue(schedule.alarms.all { it.triggerEpochMillis > now })
+    }
+
+    @Test
     fun `fingerprint changes when scheduling settings change`() {
         assertNotEquals(fingerprint(pre = 10, iqamah = 5), fingerprint(pre = 5, iqamah = 20))
+    }
+
+    @Test
+    fun `look-ahead day keeps Fajr armed when the daily refresh is delayed`() {
+        val policy = PrayerSchedulePolicy(includeSunrise = true)
+        val twoDays = build(policy)
+        val threeDays = PrayerScheduleBuilder.build(
+            today = day(0), tomorrow = day(1), laterDays = listOf(day(2)),
+            location = location, policy = policy, nowEpochMillis = now, settingsFingerprint = "fp"
+        )
+        val dayAfterFajr = day(2).instants.first { it.name == PrayerName.FAJR }.epochMillis
+        assertFalse(twoDays.alarms.any { it.triggerEpochMillis == dayAfterFajr })
+        assertTrue(threeDays.alarms.any { it.prayerName == PrayerName.FAJR && it.triggerEpochMillis == dayAfterFajr })
+        val ids = threeDays.alarms.map { it.stableId }
+        assertEquals(ids.size, ids.toSet().size)
     }
 
     private fun fingerprint(pre: Int, iqamah: Int) = PrayerScheduleBuilder.settingsFingerprint(

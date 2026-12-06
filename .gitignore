@@ -108,3 +108,6 @@ __pycache__/
 # Keep templates and required build inputs eligible for review
 !.env.example
 !.env.sample
+
+# Ihsan improvement scripts: local backups and logs
+.ihsan_improvement/

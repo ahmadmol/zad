@@ -64,6 +64,8 @@ import com.example.feature.fahmanallah.presentation.components.FahmTakeawaysSect
 import com.example.feature.fahmanallah.presentation.components.FahmUnderstandSection
 import com.example.feature.fahmanallah.presentation.components.FahmVideoPlayer
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmEpisodeDetailScreen(
@@ -212,7 +214,7 @@ fun FahmEpisodeDetailScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (ep.isFavorite) "محفوظ" else "حفظ",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -239,8 +241,8 @@ fun FahmEpisodeDetailScreen(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "لاحقًا",
-                        fontSize = 11.5.sp,
+                        text = stringResource(R.string.ui_fahm_episode_detail_screen_eb821f4b),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -273,8 +275,8 @@ fun FahmEpisodeDetailScreen(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "مشاركة",
-                        fontSize = 11.5.sp,
+                        text = stringResource(R.string.common_share),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -319,7 +321,7 @@ fun FahmEpisodeDetailScreen(
                         .padding(14.dp)
                 ) {
                     Text(
-                        text = "المصدر",
+                        text = stringResource(R.string.ui_fahm_episode_detail_screen_7a466b92),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = IhsanTheme.colors.textSecondaryMuted
@@ -328,14 +330,14 @@ fun FahmEpisodeDetailScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "الفهم عن الله — الجزء الأول (رمضان 2023)",
+                        text = stringResource(R.string.ui_fahm_episode_detail_screen_ecd2128f),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = IhsanTheme.colors.textPrimary
                     )
 
                     Text(
-                        text = "د. عمرو خالد • قناة YouTube الرسمية",
+                        text = stringResource(R.string.ui_fahm_episode_detail_screen_3fcea7c0),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
@@ -359,7 +361,7 @@ fun FahmEpisodeDetailScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "زيارة القناة على YouTube",
+                            text = stringResource(R.string.ui_fahm_about_screen_48b390cc),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary
@@ -371,20 +373,20 @@ fun FahmEpisodeDetailScreen(
             com.example.designsystem.component.IhsanContentCard {
                 var resumeText by androidx.compose.runtime.saveable.rememberSaveable(ep.id) { androidx.compose.runtime.mutableStateOf(ep.lastPlayedSeconds.toString()) }
                 var invalidResume by androidx.compose.runtime.saveable.rememberSaveable(ep.id) { androidx.compose.runtime.mutableStateOf(false) }
-                Text("المتابعة يدوية؛ فتح الدرس أو تشغيله لا يعني إكماله.")
+                Text(stringResource(R.string.ui_fahm_episode_detail_screen_faf3a74f))
                 androidx.compose.material3.OutlinedTextField(resumeText,{resumeText=it;invalidResume=false},
-                    label={Text("موضع الاستكمال بالثواني — اختياري")},isError=invalidResume,enabled=!state.busy,
+                    label={Text(stringResource(R.string.ui_fahm_episode_detail_screen_15a1f2bc))},isError=invalidResume,enabled=!state.busy,
                     keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number),
                     modifier=Modifier.fillMaxWidth(),singleLine=true)
-                if(invalidResume) Text("أدخل عددًا من 0 إلى 86400 ثانية",color=MaterialTheme.colorScheme.error)
+                if(invalidResume) Text(stringResource(R.string.ui_fahm_episode_detail_screen_56929d5e),color=MaterialTheme.colorScheme.error)
                 com.example.designsystem.component.IhsanSecondaryButton(onClick={
                     val seconds=resumeText.toIntOrNull()
                     if(seconds==null || seconds !in 0..86400) invalidResume=true
                     else viewModel.updateEpisodeProgress(ep.id,if(ep.progressState==FahmEpisodeProgressState.COMPLETED) FahmEpisodeProgressState.COMPLETED else FahmEpisodeProgressState.IN_PROGRESS,seconds)
-                },enabled=!state.busy) {Text("حفظ موضع الاستكمال والمتابعة")}
+                },enabled=!state.busy) {Text(stringResource(R.string.ui_fahm_episode_detail_screen_76c71249))}
                 com.example.designsystem.component.IhsanSecondaryButton(onClick={
                     viewModel.updateEpisodeProgress(ep.id,FahmEpisodeProgressState.NOT_STARTED,ep.lastPlayedSeconds)
-                },enabled=!state.busy) {Text("إلغاء تسجيل الإكمال")}
+                },enabled=!state.busy) {Text(stringResource(R.string.ui_fahm_episode_detail_screen_b33706cd))}
                 state.actionError?.let {Text(it,color=MaterialTheme.colorScheme.error)}
                 if(state.busy) IhsanLoadingState()
             }
@@ -435,7 +437,7 @@ fun FahmEpisodeDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "الدرس السابق", fontSize = 12.sp)
+                        Text(text = stringResource(R.string.ui_fahm_episode_detail_screen_a70fc8de), fontSize = 12.sp)
                     }
                 } else {
                     Spacer(modifier = Modifier.width(1.dp))
@@ -446,7 +448,7 @@ fun FahmEpisodeDetailScreen(
                         onClick = { onNavigateToDetail(state.nextEpisodeId!!) },
                         shape = RoundedCornerShape(20.dp)
                     , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
-                        Text(text = "الدرس التالي", fontSize = 12.sp)
+                        Text(text = stringResource(R.string.ui_fahm_episode_detail_screen_e7e4a14e), fontSize = 12.sp)
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.Default.ChevronLeft,

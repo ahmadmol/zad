@@ -78,7 +78,7 @@ class DarkFinalRouteMatrixTest {
         val physical = args.getString("physicalDeviceSerial") == "ac190123"
         if (physical) {
             check(android.os.Build.MODEL == "23129RAA4G")
-            check(inst.targetContext.packageName == "com.example.mol.referenceqa")
+            check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
         }
         val output = File(inst.targetContext.getExternalFilesDir(null),
             if (physical) "physical-routes-${System.currentTimeMillis()}" else "video-audit-matrix-20261015/$width-$font").apply { mkdirs() }

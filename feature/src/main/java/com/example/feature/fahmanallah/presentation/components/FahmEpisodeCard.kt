@@ -45,6 +45,7 @@ import com.example.feature.R
 import com.example.feature.fahmanallah.domain.model.FahmEpisode
 import com.example.feature.fahmanallah.domain.model.FahmEpisodeProgressState
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun FahmEpisodeCard(
@@ -133,7 +134,7 @@ fun FahmEpisodeCard(
                         Text(
                             text = episode.durationText,
                             color = Color.White,
-                            fontSize = 9.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -155,7 +156,7 @@ fun FahmEpisodeCard(
                 ) {
                     Text(
                         text = "الدرس $formattedNumber",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = IhsanTheme.colors.accentContent
                     )
@@ -170,8 +171,8 @@ fun FahmEpisodeCard(
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
-                                text = "مكتمل",
-                                fontSize = 10.5.sp,
+                                text = stringResource(R.string.ui_fahm_episode_card_bf5148ef),
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = IhsanTheme.colors.accentContent
                             )
@@ -194,7 +195,7 @@ fun FahmEpisodeCard(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = episode.subtitle,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted,
                         maxLines = 1,

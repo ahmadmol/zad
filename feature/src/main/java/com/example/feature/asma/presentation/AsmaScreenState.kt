@@ -2,6 +2,7 @@ package com.example.feature.asma.presentation
 
 import com.example.feature.asma.domain.model.AllahName
 
+@androidx.compose.runtime.Immutable
 data class AsmaUiState(
     val isLoading: Boolean = true,
     val asmaList: List<AllahName> = emptyList(),

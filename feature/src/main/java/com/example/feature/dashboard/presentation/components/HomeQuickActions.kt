@@ -141,7 +141,7 @@ private fun HomeQuickActionItem(
         Spacer(modifier = Modifier.height(5.dp))
         Text(
             text = title,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = IhsanTheme.colors.accentContent,
             textAlign = TextAlign.Center,
@@ -190,7 +190,7 @@ private fun HomeServiceGridItem(
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = title,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = IhsanTheme.colors.accentContent,
             textAlign = TextAlign.Center,

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NightsStay
@@ -58,6 +59,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,7 +95,7 @@ import com.example.feature.dashboard.domain.model.HomeDailyActivityItem
 import com.example.feature.dashboard.domain.model.HomeDailyActivitySummary
 import com.example.feature.dashboard.domain.model.HomeSectionState
 
-private const val PROGRESS_ANIMATION_MILLIS = 200
+internal const val PROGRESS_ANIMATION_MILLIS = 200
 
 @Composable
 fun DailyActivitiesScreen(
@@ -99,7 +103,8 @@ fun DailyActivitiesScreen(
     onActivityOpenRoute: (String) -> Unit,
     onBack: () -> Unit = {},
     onRetry: () -> Unit = {},
-    onNavigateToCourse: (String) -> Unit = onActivityOpenRoute
+    onNavigateToCourse: (String) -> Unit = onActivityOpenRoute,
+    onToggleComplete: (String) -> Unit = {}
 ) {
     val colors = IhsanTheme.colors
 
@@ -140,13 +145,16 @@ fun DailyActivitiesScreen(
 
                     is HomeSectionState.Content -> {
                         val activities = activityState.value.items
+                        val completedDates = activityState.value.completedDates
                         if (activities.isEmpty()) {
                             DailyActivitiesEmpty()
                         } else {
                             DailyActivitiesContent(
                                 activities = activities,
+                                completedDates = completedDates,
                                 onActivityOpenRoute = onActivityOpenRoute,
-                                onNavigateToCourse = onNavigateToCourse
+                                onNavigateToCourse = onNavigateToCourse,
+                                onToggleComplete = onToggleComplete
                             )
                         }
                     }
@@ -170,18 +178,20 @@ private fun DailyActivitiesHero(onBack: () -> Unit, onSearchClick: () -> Unit = 
 @Composable
 private fun DailyActivitiesContent(
     activities: List<HomeDailyActivityItem>,
+    completedDates: Set<String> = emptySet(),
     onActivityOpenRoute: (String) -> Unit,
-    onNavigateToCourse: (String) -> Unit
+    onNavigateToCourse: (String) -> Unit,
+    onToggleComplete: (String) -> Unit = {}
 ) {
     val summary = DailyProgressSummary(
         totalCount = activities.size,
         doneCount = activities.count { it.isCompleted }
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        val density = LocalDensity.current
-        val isNarrow = true
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val isNarrow = configuration.screenWidthDp < 600
 
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
@@ -218,11 +228,16 @@ private fun DailyActivitiesContent(
                         text = "عرض الكل  ›",
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
                         fontWeight = FontWeight.SemiBold,
-                        color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else Color(0xFF007A6E),
+                        color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else IhsanTheme.colors.accentContent,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .clickable { }
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                            .clickable { onActivityOpenRoute("services") }
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            .clearAndSetSemantics {
+                                role = Role.Button
+                                contentDescription = "عرض كافة الخدمات والأعمال"
+                                onClick { onActivityOpenRoute("services"); true }
+                            }
                     )
                 }
             }
@@ -236,7 +251,8 @@ private fun DailyActivitiesContent(
                     val activity = activities[index]
                     DailyActivityGridCard(
                         activity = activity,
-                        onClick = { onActivityOpenRoute(activity.route) }
+                        onClick = { onActivityOpenRoute(activity.route) },
+                        onToggleComplete = onToggleComplete
                     )
                 }
             } else {
@@ -254,7 +270,8 @@ private fun DailyActivitiesContent(
                             Box(modifier = Modifier.weight(1f)) {
                                 DailyActivityGridCard(
                                     activity = activity,
-                                    onClick = { onActivityOpenRoute(activity.route) }
+                                    onClick = { onActivityOpenRoute(activity.route) },
+                                    onToggleComplete = onToggleComplete
                                 )
                             }
                         }
@@ -267,7 +284,10 @@ private fun DailyActivitiesContent(
 
             // 4. Weekly Activity Card ("نشاطي هذا الأسبوع")
             item {
-                WeeklyActivityCard()
+                WeeklyActivityCard(
+                    todayDoneCount = summary.doneCount,
+                    completedDates = completedDates
+                )
             }
 
             // 5. Educational Journey Card ("رحلتي التعليمية")
@@ -281,472 +301,4 @@ private fun DailyActivitiesContent(
             }
         }
     }
-}
-
-@Composable
-private fun DailySummaryAndStreakCard(summary: DailyProgressSummary) {
-    val colors = IhsanTheme.colors
-    val progress by animateFloatAsState(summary.overallProgress, tween(PROGRESS_ANIMATION_MILLIS), label = "daily-summary-progress")
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceMint)) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.daily_activities_summary_title), style = MaterialTheme.typography.titleMedium,
-                    color = colors.textPrimary, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.correction_journey_subtitle), style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
-            }
-            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(),
-                    color = IhsanTheme.colors.accentContent, trackColor = colors.borderSubtle,
-                    strokeWidth = 4.dp, strokeCap = StrokeCap.Round)
-                Text("${summary.doneCount}/${summary.totalCount}", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailyActivityGridCard(
-    activity: HomeDailyActivityItem,
-    onClick: () -> Unit
-) {
-    val colors = IhsanTheme.colors
-    val progress by animateFloatAsState(activityProgress(activity), tween(PROGRESS_ANIMATION_MILLIS), label = "${activity.id}-progress")
-    val status = when {
-        activity.isCompleted -> stringResource(R.string.daily_activities_completed)
-        activity.currentCount > 0 -> "${activity.currentCount} / ${activity.targetCount}"
-        else -> stringResource(R.string.daily_activities_not_completed)
-    }
-    val semanticLabel = stringResource(R.string.daily_activities_item_semantics, activity.title, status,
-        if (activity.isCompleted) stringResource(R.string.daily_activities_completed) else stringResource(R.string.daily_activities_not_completed))
-    Card(modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick)
-        .clearAndSetSemantics { contentDescription = semanticLabel; role = Role.Button; onClick { onClick(); true } },
-        shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, colors.borderSubtle),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceElevated)) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(activityIcon(activity.id), null, Modifier.size(24.dp), MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f)) {
-                Text(activity.title, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
-                Text(status, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-            }
-            if (activity.isCompleted) Icon(Icons.Default.Check, null, Modifier.size(24.dp), colors.success)
-            else CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(22.dp),
-                color = IhsanTheme.colors.accentContent, trackColor = colors.borderSubtle, strokeWidth = 2.dp)
-        }
-    }
-}
-
-@Composable
-private fun WeeklyActivityCard() {
-    val colors = IhsanTheme.colors
-    val days = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
-    // Active days matching reference design (Saturday, Sunday, Tuesday, Wednesday, Thursday, Friday active; Monday inactive)
-    val activeState = listOf(true, true, false, true, true, true, true)
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceElevated),
-        border = BorderStroke(1.dp, colors.borderSubtle),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Column {
-                Text(
-                    text = "نشاطي هذا الأسبوع",
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "مواصلة الخير تصنع الفرق",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                days.forEachIndexed { index, day ->
-                    val isActive = activeState.getOrElse(index) { false }
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(if (isActive) colors.success else Color.Transparent)
-                                .border(
-                                    width = if (isActive) 0.dp else 1.5.dp,
-                                    color = if (isActive) Color.Transparent else colors.borderSubtle,
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isActive) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = colors.onSuccess,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = day,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                            fontWeight = FontWeight.Medium,
-                            color = if (isActive) colors.textPrimary else colors.textSecondary
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EducationalJourneyCard(onNavigateToCourse: (String) -> Unit) {
-    val colors = IhsanTheme.colors
-    val isDark = IhsanTheme.isDark
-    val primaryTeal = if (isDark) colors.selectedContent else Color(0xFF007A6E)
-    val darkButtonTeal = if (isDark) colors.selectedContainer else Color(0xFF073E46)
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceElevated),
-        border = BorderStroke(1.dp, colors.borderSubtle),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "رحلتي التعليمية",
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
-                        fontWeight = FontWeight.Bold,
-                        color = colors.textPrimary
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "📖", fontSize = 16.sp)
-                }
-
-                Text(
-                    text = "عرض الكل  ›",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = primaryTeal,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable { onNavigateToCourse("sanhya_main") }
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                )
-            }
-
-            Text(
-                text = "معرفة أعمق .. وإيمان أرسخ",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Course 1: سنحيا بالقرآن
-                CourseCardItem(
-                    title = "سنحيا بالقرآن",
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
-                    progress = 7f / 29f,
-                    progressText = "7 / 29",
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigateToCourse("sanhya_main") }
-                )
-
-                // Course 2: نبي الإحسان
-                CourseCardItem(
-                    title = "نبي الإحسان",
-                    icon = Icons.Default.AutoAwesome,
-                    progress = 4f / 29f,
-                    progressText = "4 / 29",
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigateToCourse("nabi_ihsan_main") }
-                )
-
-                // Course 3: الفهم عن الله
-                CourseCardItem(
-                    title = "الفهم عن الله",
-                    icon = Icons.Default.SelfImprovement,
-                    progress = 11f / 29f,
-                    progressText = "11 / 29",
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigateToCourse("fahm_main") }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Button(
-                onClick = { onNavigateToCourse("sanhya_main") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = darkButtonTeal)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "متابعة التعلم",
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CourseCardItem(
-    title: String,
-    icon: ImageVector,
-    progress: Float,
-    progressText: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val colors = IhsanTheme.colors
-    val isDark = IhsanTheme.isDark
-    val primaryTeal = if (isDark) colors.selectedContent else Color(0xFF007A6E)
-
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (isDark) colors.surfaceMuted else Color(0xFFEBF5F1))
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(if (isDark) colors.surfaceElevated else Color.White),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = primaryTeal,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth(0.85f)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
-                color = primaryTeal,
-                trackColor = if (isDark) colors.surfaceMuted else Color(0xFFC8DCD5)
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = progressText,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                color = colors.textSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun HadithQuoteCard() {
-    val colors = IhsanTheme.colors
-    val isDark = IhsanTheme.isDark
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDark) colors.surfaceElevated else Color(0xFFF4F8F6)),
-        border = BorderStroke(1.dp, if (isDark) colors.borderSubtle else Color(0xFFE0ECE8)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Text(
-                text = "🍃",
-                fontSize = 28.sp,
-                modifier = Modifier.align(Alignment.BottomStart)
-            )
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "” وَمَا تَقَرَّبَ إِلَيَّ عَبْدِي بِشَيْءٍ أَحَبَّ إِلَيَّ مِمَّا افْتَرَضْتُ عَلَيْهِ “",
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = if (isDark) colors.textPrimary else Color(0xFF073E46),
-                    textAlign = TextAlign.Center,
-                    lineHeight = 22.sp
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "رواه البخاري",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = if (isDark) colors.selectedContent else Color(0xFF007A6E),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailyActivitiesEmpty() {
-    IhsanEmptyState(
-        title = stringResource(R.string.daily_activities_empty_title),
-        message = stringResource(R.string.daily_activities_empty_body),
-        icon = Icons.Default.Today,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-    )
-}
-
-private fun activityProgress(activity: HomeDailyActivityItem): Float =
-    if (activity.targetCount > 0) {
-        activity.currentCount.coerceAtMost(activity.targetCount).toFloat() /
-            activity.targetCount.toFloat()
-    } else {
-        0f
-    }
-
-@Composable
-private fun DailyActivitiesSkeletonLoading() {
-    val colors = IhsanTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(110.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(colors.surfaceElevated.copy(alpha = 0.6f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                CircularProgressIndicator(
-                    color = colors.selectedContent,
-                    modifier = Modifier.size(32.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.daily_activities_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary
-                )
-            }
-        }
-
-        repeat(3) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(100.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(colors.surfaceElevated.copy(alpha = 0.4f))
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(100.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(colors.surfaceElevated.copy(alpha = 0.4f))
-                )
-            }
-        }
-    }
-}
-
-private fun activityIcon(activityId: String): ImageVector = when (activityId) {
-    DailyActivityIds.QURAN_READING -> Icons.AutoMirrored.Filled.MenuBook
-    DailyActivityIds.MORNING_AZKAR -> Icons.Default.WbSunny
-    DailyActivityIds.EVENING_AZKAR -> Icons.Default.NightsStay
-    DailyActivityIds.TASBEEH -> Icons.Default.BrightnessLow
-    DailyActivityIds.DAILY_DUA -> Icons.Default.VolunteerActivism
-    DailyActivityIds.DAILY_NAME -> Icons.Default.Description
-    else -> Icons.Default.Today
 }

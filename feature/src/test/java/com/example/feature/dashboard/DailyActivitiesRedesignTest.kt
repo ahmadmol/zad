@@ -86,7 +86,9 @@ class DailyActivitiesRedesignTest {
         val screenFile = java.io.File("src/main/java/com/example/feature/dashboard/DailyActivitiesScreen.kt").takeIf { it.exists() }
             ?: java.io.File("feature/src/main/java/com/example/feature/dashboard/DailyActivitiesScreen.kt")
         assertTrue("DailyActivitiesScreen.kt must exist", screenFile.exists())
-        val source = screenFile.readText()
+        // The screen is split into DailyActivities*.kt component files; scan all of them.
+        val source = screenFile.parentFile.listFiles { f -> f.name.startsWith("DailyActivities") && f.name.endsWith(".kt") }
+            .orEmpty().sortedBy { it.name }.joinToString("\n") { it.readText() }
         assertFalse("WeeklyActivityCard must not contain unlinked 'عرض التفاصيل'", source.contains("عرض التفاصيل"))
     }
 }

@@ -35,6 +35,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.domain.model.FahmEpisode
 import com.example.feature.fahmanallah.domain.model.FahmEpisodeProgressState
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmJourneyItem(
@@ -120,7 +122,7 @@ fun FahmJourneyItem(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = episode.subtitle,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
                         color = IhsanTheme.colors.textSecondaryMuted,
                         maxLines = 1,
@@ -137,9 +139,9 @@ fun FahmJourneyItem(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "الحالي",
+                        text = stringResource(R.string.tasbih_stat_current),
                         color = Color.White,
-                        fontSize = 10.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }

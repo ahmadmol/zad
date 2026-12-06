@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlin.math.*
 
-class QiblaManager(context: Context) : SensorEventListener {
+class QiblaManager(private val context: Context) : SensorEventListener {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -75,7 +75,7 @@ class QiblaManager(context: Context) : SensorEventListener {
         
         if (SensorManager.getRotationMatrix(r, i, gravity, geomagnetic)) {
             val orientation = FloatArray(3)
-            SensorManager.getOrientation(r, orientation)
+            SensorManager.getOrientation(remapForDisplay(r), orientation)
             val azimuthInRadians = orientation[0]
             val azimuthInDegrees = Math.toDegrees(azimuthInRadians.toDouble()).toFloat()
             // Standard sensor azimuth in degrees [0, 360) clockwise from magnetic north
@@ -99,6 +99,26 @@ class QiblaManager(context: Context) : SensorEventListener {
             smoothedAzimuth = smoothed
             onRotationChanged?.invoke(smoothed)
         }
+    }
+
+    /**
+     * getOrientation() assumes the device's natural orientation. In landscape (or on tablets whose
+     * natural orientation is landscape) the heading would be off by 90° or 180°, so remap the axes
+     * for the current display rotation. Resolved lazily: the display can change while the screen is open.
+     */
+    private fun remapForDisplay(rotation: FloatArray): FloatArray {
+        val displayRotation = runCatching {
+            (context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)
+                ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation
+        }.getOrNull() ?: return rotation
+        val (axisX, axisY) = when (displayRotation) {
+            android.view.Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+            android.view.Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+            android.view.Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+            else -> return rotation
+        }
+        val remapped = FloatArray(9)
+        return if (SensorManager.remapCoordinateSystem(rotation, axisX, axisY, remapped)) remapped else rotation
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {

@@ -41,7 +41,7 @@ class PhysicalDeviceMediaAuditTest {
         override fun before() {
             check(Build.MODEL == "23129RAA4G" && Build.MANUFACTURER.equals("Xiaomi", true))
             check(!Build.HARDWARE.contains("ranchu") && !Build.HARDWARE.contains("goldfish"))
-            check(inst.targetContext.packageName == "com.example.mol.referenceqa")
+            check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
             check(InstrumentationRegistry.getArguments().getString("physicalDeviceSerial") == "ac190123") {
                 "Host must verify ac190123 using physical_device_preflight.ps1 before dispatch."
             }
@@ -90,7 +90,7 @@ class PhysicalDeviceMediaAuditTest {
         }
         // MIUI may deny ActivityScenario's background launch. Use the shell's explicit
         // foreground launch, without changing OEM permissions or touching app data.
-        inst.uiAutomation.executeShellCommand("am start -W -n com.example.mol.referenceqa/androidx.activity.ComponentActivity").use {
+        inst.uiAutomation.executeShellCommand("am start -W -n com.ihsan.app.referenceqa/androidx.activity.ComponentActivity").use {
             FileInputStream(it.fileDescriptor).use { output -> output.readBytes() }
         }
         var resumed: ComponentActivity? = null

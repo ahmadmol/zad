@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 
+@androidx.compose.runtime.Immutable
 internal data class PrayerSheetState(
     val method: String = "MUSLIM_WORLD_LEAGUE",
     val madhab: String = "SHAFI",
@@ -20,6 +21,7 @@ internal data class PrayerSheetState(
 )
 
 internal val prayerMethodChoices = listOf(
+    PrayerCalculationMethod.AUTO to "تلقائي حسب المنطقة (موصى به)",
     PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE to "رابطة العالم الإسلامي",
     PrayerCalculationMethod.UMM_AL_QURA to "أم القرى (مكة)",
     PrayerCalculationMethod.EGYPTIAN to "الهيئة المصرية العامة للمساحة",
@@ -27,7 +29,9 @@ internal val prayerMethodChoices = listOf(
     PrayerCalculationMethod.NORTH_AMERICA to "ISNA (أمريكا الشمالية)",
     PrayerCalculationMethod.DUBAI to "دبي",
     PrayerCalculationMethod.KUWAIT to "الكويت",
-    PrayerCalculationMethod.QATAR to "قطر"
+    PrayerCalculationMethod.QATAR to "قطر",
+    PrayerCalculationMethod.TURKEY to "رئاسة الشؤون الدينية (تركيا)",
+    PrayerCalculationMethod.SINGAPORE to "سنغافورة وماليزيا وإندونيسيا"
 )
 
 /** Defaults are never offered as loaded user settings after a failed read. */

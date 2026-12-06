@@ -12,6 +12,7 @@ import com.example.feature.ehsan.domain.usecase.ValidatePhoneNumberUseCase
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class RequestHelpUiState(
     val isSubmitting: Boolean = false,
     val phoneError: String? = null,

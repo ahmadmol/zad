@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.domain.model.FahmJourneyProgress
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmProgressRing(
@@ -99,7 +101,7 @@ fun FahmProgressRing(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "«كل خطوة في هذا الطريق تقربك من الله»",
+                text = stringResource(R.string.ui_fahm_progress_ring_c7144795),
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Medium,
                 color = IhsanTheme.colors.textSecondaryMuted,

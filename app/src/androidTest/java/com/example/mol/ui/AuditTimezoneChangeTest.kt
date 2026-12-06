@@ -19,7 +19,7 @@ class AuditTimezoneChangeTest {
         inst.uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
 
     @Test fun existingPrayerFacadeRecalculatesAfterRealAndroidTimezoneChange() = runBlocking {
-        check(inst.targetContext.packageName == "com.example.mol.referenceqa")
+        check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
         val original = shell("getprop persist.sys.timezone")
         require(original.isNotBlank())
         val auto = shell("settings get global auto_time_zone")

@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusPrayerNotificationPreferences
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerNotificationPreferencesCard(
@@ -24,7 +26,7 @@ fun IhsanPlusPrayerNotificationPreferencesCard(
             verticalArrangement = Arrangement.spacedBy(IhsanTheme.spacing.small)
         ) {
             Text(
-                text = "إعدادات التنبيهات",
+                text = stringResource(R.string.polish_notification_settings),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -40,7 +42,7 @@ fun IhsanPlusPrayerNotificationPreferencesCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "الوضع الصامت التلقائي", style = MaterialTheme.typography.bodyMedium)
+                Text(text = stringResource(R.string.ui_ihsan_plus_prayer_notification_preferences_card_9e831015), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     text = preferences.silentModeLabel,
                     style = MaterialTheme.typography.bodySmall,

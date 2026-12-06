@@ -101,8 +101,14 @@ class NabiIhsanViewModel(
             finally { _busy.value = false }
         }
     }
-    fun toggleEpisodeFavorite(id: String) = mutate { repository.toggleEpisodeFavorite(id); if (activeEpisode == id) loadEpisodeDetail(id) }
-    fun toggleEpisodeWatchLater(id: String) = mutate { repository.toggleEpisodeWatchLater(id); if (activeEpisode == id) loadEpisodeDetail(id) }
+    fun toggleEpisodeFavorite(id: String) = mutate { repository.toggleEpisodeFavorite(id); refreshActiveEpisode(id) }
+    fun toggleEpisodeWatchLater(id: String) = mutate { repository.toggleEpisodeWatchLater(id); refreshActiveEpisode(id) }
+    /** Updates flags in place: a full reload flips isLoading and tears down the playing video. */
+    private suspend fun refreshActiveEpisode(id: String) {
+        if (activeEpisode != id) return
+        val updated = repository.getEpisodeById(id) ?: return
+        _episodeDetailState.update { state -> if (state.episode?.id == id) state.copy(episode = updated) else state }
+    }
     fun toggleRecipeFavorite(id: String) = mutate { repository.toggleRecipeFavorite(id); if (activeRecipe == id) loadRecipeDetail(id) }
     fun saveProgress(id: String, seconds: Int, completed: Boolean) = mutate {
         check(_progressReady.value) { "Progress is not loaded" }

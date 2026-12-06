@@ -1,6 +1,5 @@
 package com.example.feature.duas.presentation
 
-import com.example.feature.core.preferences.UserPreferences
 import com.example.feature.duas.domain.model.Dua
 import com.example.feature.duas.domain.repository.DuaRepository
 import io.mockk.coEvery
@@ -30,7 +29,6 @@ import org.junit.Test
 class DuaViewModelTest {
 
     private val repository: DuaRepository = mockk(relaxed = true)
-    private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val duasFlow = MutableStateFlow<List<Dua>>(emptyList())
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var viewModel: DuaViewModel
@@ -46,7 +44,7 @@ class DuaViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { repository.getAllDuas() } returns duasFlow
         coEvery { repository.loadDuasIfNeeded() } returns Unit
-        viewModel = DuaViewModel(repository, userPreferences)
+        viewModel = DuaViewModel(repository)
         collectJob = CoroutineScope(testDispatcher).launch {
             viewModel.uiState.collect { }
         }

@@ -8,6 +8,7 @@ import com.example.feature.quran.domain.model.ReviewResult
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
+@androidx.compose.runtime.Immutable
 data class MemorizationState(val plans: List<MemorizationPlanEntity> = emptyList(),
     val reviews: List<MemorizationReviewEntity> = emptyList(), val surahs: List<SurahEntity> = emptyList(),
     val verses: List<AyahEntity> = emptyList(), val loading: Boolean = true,

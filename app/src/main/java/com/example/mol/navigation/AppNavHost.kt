@@ -94,9 +94,17 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun AppNavHost(
     navController: NavHostController = rememberNavController(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onStartupResolved: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Motion rules §4: forward host transitions are None (each PageSurface draws its own entrance);
+    // back and predictive back slide toward End with a fade and never scale the previous screen.
     NavHost(
+        enterTransition = { androidx.compose.animation.EnterTransition.None },
+        exitTransition = { androidx.compose.animation.ExitTransition.None },
+        popEnterTransition = { pagePopEnter() },
+        popExitTransition = { pagePopExit() },
         navController = navController,
         startDestination = Screen.Splash.route,
         modifier = modifier
@@ -109,6 +117,7 @@ fun AppNavHost(
             popExitTransition = { androidx.compose.animation.ExitTransition.None }
         ) {
             SplashScreen(
+                onStartupResolved = onStartupResolved,
                 onNavigateToOnboarding = {
                     navController.navigate(Screen.Onboarding.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
@@ -122,17 +131,17 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Onboarding.route) {
+        ihsanComposable(route = Screen.Onboarding.route) {
             OnboardingScreen(
                 onFinish = {
-                    navController.navigate(Screen.Home.route) {
+                    navController.navigate(Screen.LocationPermission.route) {
                         popUpTo(Screen.Onboarding.route) { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(route = Screen.LocationPermission.route) {
+        ihsanComposable(route = Screen.LocationPermission.route) {
             LocationPermissionScreen(
                 onContinue = {
                     navController.navigate(Screen.Home.route) {
@@ -142,17 +151,39 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Home.route) {
+        ihsanComposable(route = Screen.DailyGoals.route) {
+            com.example.feature.goals.DailyGoalsScreen(onBack = { navController.popBackStack() })
+        }
+        ihsanComposable(route = Screen.Support.route) {
+            com.example.feature.support.SupportScreen(onBack = { navController.popBackStack() })
+        }
+        ihsanComposable(route = Screen.HaramainVisit.route) {
+            com.example.feature.visit.HaramainVisitScreen(onBack = { navController.popBackStack() })
+        }
+        ihsanComposable(route = Screen.Services.route) {
+            com.example.feature.dashboard.presentation.components.AllServicesScreen(
+                onBack = { navController.popBackStack() },
+                onServiceClick = { key ->
+                    if (key == "mosques") com.example.feature.core.util.openNearbyMosques(context)
+                    else serviceDestinationRoute(key)?.let { destination ->
+                        navController.navigateRespectingTabs(destination)
+                    }
+                })
+        }
+        ihsanComposable(route = Screen.Home.route) {
             HomeDashboardScreen(
-                onNavigateToQuran = { navController.navigate(Screen.Quran.route) },
+                onNavigateToServices = { navController.navigate(Screen.Services.route) { launchSingleTop = true } },
+                onNavigateToGoals = { navController.navigate(Screen.DailyGoals.route) { launchSingleTop = true } },
+                onNavigateToVisit = { navController.navigate(Screen.HaramainVisit.route) { launchSingleTop = true } },
+                onNavigateToQuran = { navController.navigateRespectingTabs(Screen.Quran.route) },
                 onNavigateToAzkar = { navController.navigate(Screen.Azkar.route) },
                 onNavigateToHadith = { navController.navigate(Screen.Hadith.route) },
                 onNavigateToDua = { navController.navigate(Screen.Dua.route) },
-                onNavigateToDonations = { navController.navigate(Screen.Donations.route) },
+                onNavigateToDonations = { navController.navigateRespectingTabs(Screen.Donations.route) },
                 onNavigateToQibla = { navController.navigate(Screen.Qibla.route) },
                 onNavigateToSearch = { navController.navigate(Screen.GlobalSearch.route) },
                 onNavigateToReminders = { navController.navigate(Screen.Reminders.route) },
-                onNavigateToPrayer = { navController.navigate(Screen.Prayer.route) },
+                onNavigateToPrayer = { navController.navigateRespectingTabs(Screen.Prayer.route) },
                 onNavigateToAsma = { navController.navigate(Screen.Asma.route) },
                 onNavigateToDailyActivities = { navController.navigate(Screen.DailyActivities.route) },
                 onNavigateToTasbih = { navController.navigate(Screen.Tasbih.route) },
@@ -177,14 +208,14 @@ fun AppNavHost(
         }
 
         if (IhsanPlusFeatureFlags.dailyEnabled) {
-            composable(route = Screen.IhsanPlusDaily.route) {
+            ihsanComposable(route = Screen.IhsanPlusDaily.route) {
                 ControlledDailyExperienceScreen(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
         }
 
-        composable(route = Screen.HaramLive.route) {
+        ihsanComposable(route = Screen.HaramLive.route) {
             LiveStreamScreen(
                 title = Screen.HaramLive.title,
                 hlsUrl = LiveStreamSources.HARAM_HLS,
@@ -200,7 +231,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabawiLive.route) {
+        ihsanComposable(route = Screen.NabawiLive.route) {
             LiveStreamScreen(
                 title = Screen.NabawiLive.title,
                 hlsUrl = LiveStreamSources.NABAWI_HLS,
@@ -216,7 +247,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Tasbih.route) {
+        ihsanComposable(route = Screen.Tasbih.route) {
             TasbihScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateHome = {
@@ -232,7 +263,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.GlobalSearch.route) {
+        ihsanComposable(route = Screen.GlobalSearch.route) {
             GlobalSearchScreen(
                 onBack = { navController.popBackStack() },
                 onNavigateToQuran = { surahId, ayah -> 
@@ -245,9 +276,9 @@ fun AppNavHost(
                 onNavigateToAzkar = { navController.navigate(Screen.Azkar.route) },
                 onNavigateToHadith = { navController.navigate(Screen.Hadith.route) },
                 onNavigateToAsma = { navController.navigate(Screen.Asma.route) },
-                onNavigateToPrayer = { navController.navigate(Screen.Prayer.route) },
+                onNavigateToPrayer = { navController.navigateRespectingTabs(Screen.Prayer.route) },
                 onNavigateToQibla = { navController.navigate(Screen.Qibla.route) },
-                onNavigateToDonations = { navController.navigate(Screen.Donations.route) },
+                onNavigateToDonations = { navController.navigateRespectingTabs(Screen.Donations.route) },
                 onOpenResult = { kind, id ->
                     val target = when (kind) {
                         com.example.feature.dashboard.presentation.SearchResultKind.HADITH -> "${Screen.Hadith.route}?hadithId=$id"
@@ -259,14 +290,14 @@ fun AppNavHost(
                         com.example.feature.dashboard.presentation.SearchResultKind.FAHM -> Screen.FahmEpisodeDetail.createRoute(id)
                         com.example.feature.dashboard.presentation.SearchResultKind.TASBIH -> Screen.Tasbih.route
                     }
-                    navController.navigate(target)
+                    navController.navigateRespectingTabs(target)
                 },
                 onNavigateToLive = { navController.navigate(Screen.HaramLive.route) }
             )
         }
 
-        composable(route = Screen.DailyActivities.route) {
-            val dailyActivitiesEntry = checkNotNull(navController.currentBackStackEntry)
+        ihsanComposable(route = Screen.DailyActivities.route) { backStackEntry ->
+            val dailyActivitiesEntry = backStackEntry
             val sharedOwner = remember(dailyActivitiesEntry) {
                 runCatching { navController.getBackStackEntry(Screen.Home.route) }
                     .getOrDefault(dailyActivitiesEntry)
@@ -276,36 +307,30 @@ fun AppNavHost(
             DailyActivitiesScreen(
                 activityState = uiState.dailyActivities,
                 onActivityOpenRoute = { route ->
-                    when (route) {
-                        "quran", "quran_list", Screen.Quran.route -> navController.navigate(Screen.Quran.route)
-                        "azkar", "azkar_screen", Screen.Azkar.route -> navController.navigate(Screen.Azkar.route)
-                        "dua", "dua_screen", Screen.Dua.route -> navController.navigate(Screen.Dua.route)
-                        "asma", "asma_screen", Screen.Asma.route -> navController.navigate(Screen.Asma.route)
-                        "tasbih", "tasbih_screen", Screen.Tasbih.route -> navController.navigate(Screen.Tasbih.route)
-                        "statistics", "statistics_screen", Screen.Statistics.route -> navController.navigate(Screen.Statistics.route)
-                        Screen.Qibla.route -> navController.navigate(Screen.Qibla.route)
-                        Screen.HaramLive.route -> navController.navigate(Screen.HaramLive.route)
-                        Screen.NabawiLive.route -> navController.navigate(Screen.NabawiLive.route)
-                        else -> runCatching { navController.navigate(route) }
-                    }
+                    val destination = dailyActivityDestination(route)
+                    if (destination != null) navController.navigateRespectingTabs(destination)
+                    else runCatching { navController.navigate(route) }
                 },
                 onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onToggleComplete = { activityId ->
+                    viewModel.onAction(HomeDashboardAction.OnToggleActivityComplete(activityId))
+                }
             )
         }
 
-        composable(route = Screen.Qibla.route) {
+        ihsanComposable(route = Screen.Qibla.route) {
             QiblaScreen(onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(route = Screen.Asma.route + "?nameId={nameId}", arguments = listOf(navArgument("nameId") { type = NavType.IntType; defaultValue = -1 })) { entry ->
+        ihsanComposable(route = Screen.Asma.route + "?nameId={nameId}", arguments = listOf(navArgument("nameId") { type = NavType.IntType; defaultValue = -1 })) { entry ->
             AsmaScreen(
                 initialNameId = entry.arguments?.getInt("nameId")?.takeIf { it > 0 },
                 onNavigateBack = { navController.popBackStack() }
             )
         }
 
-        composable(route = Screen.Prayer.route) {
+        ihsanComposable(route = Screen.Prayer.route) {
             PrayerScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToQibla = { navController.navigate(Screen.Qibla.route) },
@@ -313,32 +338,32 @@ fun AppNavHost(
                 onOpenCalendar = { navController.navigate(Screen.IslamicCalendar.route) }
             )
         }
-        composable(Screen.FastingJournal.route) {
+        ihsanComposable(Screen.FastingJournal.route) {
             com.example.feature.fasting.presentation.FastingScreen(onBack = { navController.popBackStack() },
                 onCalendar = { navController.navigate(Screen.IslamicCalendar.route) })
         }
-        composable(Screen.RamadanHub.route) {
+        ihsanComposable(Screen.RamadanHub.route) {
             com.example.feature.ramadan.RamadanScreen(onBack = { navController.popBackStack() },
-                onPrayer = { navController.navigate(Screen.Prayer.route) },
-                onQuran = { navController.navigate(Screen.Quran.route) },
+                onPrayer = { navController.navigateRespectingTabs(Screen.Prayer.route) },
+                onQuran = { navController.navigateRespectingTabs(Screen.Quran.route) },
                 onReadingPlan = { navController.navigate(Screen.ReadingJourney.createRoute()) },
                 onAzkar = { navController.navigate(Screen.Azkar.route) },
                 onDuas = { navController.navigate(Screen.Dua.route) },
                 onFasting = { navController.navigate(Screen.FastingJournal.route) },
                 onCalendar = { navController.navigate(Screen.IslamicCalendar.route) })
         }
-        composable(Screen.IslamicCalendar.route) {
+        ihsanComposable(Screen.IslamicCalendar.route) {
             com.example.feature.calendar.IslamicCalendarScreen(onBack = { navController.popBackStack() })
         }
-        composable(Screen.Memorization.route) {
+        ihsanComposable(Screen.Memorization.route) {
             com.example.feature.quran.presentation.MemorizationScreen(onBack = { navController.popBackStack() },
                 onRead = { surah, ayah -> navController.navigate(Screen.QuranReader.createRoute(surah, ayah)) })
         }
-        composable(Screen.PrayerJournal.route) {
+        ihsanComposable(Screen.PrayerJournal.route) {
             com.example.feature.prayer.presentation.PrayerJournalScreen(onBack = { navController.popBackStack() })
         }
 
-        composable(route = Screen.Quran.route) {
+        ihsanComposable(route = Screen.Quran.route) {
             val viewModel: QuranViewModel = koinViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             QuranListScreen(
@@ -359,7 +384,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.QuranReader.route,
             arguments = listOf(
                 navArgument("surahId") { type = NavType.IntType },
@@ -369,23 +394,30 @@ fun AppNavHost(
                 }
             )
         ) { backStackEntry ->
-            val surahId = backStackEntry.arguments?.getInt("surahId") ?: 1
+            val surahIdArg = backStackEntry.arguments?.getInt("surahId") ?: -1
+            val surahId = if (surahIdArg <= 0) null else surahIdArg
             val ayahNumberArg = backStackEntry.arguments?.getInt("ayahNumber") ?: -1
-            val ayahNumber = if (ayahNumberArg == -1) null else ayahNumberArg
+            val ayahNumber = if (ayahNumberArg <= 0) null else ayahNumberArg
             
             val viewModel: QuranViewModel = koinViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             
             LaunchedEffect(surahId, ayahNumber) {
-                viewModel.onAction(QuranAction.SelectSurah(surahId, ayahNumber))
+                viewModel.onAction(QuranAction.InitializeReaderTarget(surahId, ayahNumber))
             }
             
             QuranReaderScreen(
                 state = uiState,
                 onBack = { navController.popBackStack() },
-                onRetry = { viewModel.onAction(QuranAction.SelectSurah(surahId, ayahNumber)) },
+                onRetry = { viewModel.onAction(QuranAction.InitializeReaderTarget(surahId, ayahNumber)) },
                 onSaveLastRead = { sId, aNum ->
                     viewModel.onAction(QuranAction.SaveLastRead(sId, aNum))
+                },
+                onUpdateActivePosition = { sId, aNum ->
+                    viewModel.onAction(QuranAction.UpdateActivePosition(sId, aNum))
+                },
+                onSetReadingMode = { mode ->
+                    viewModel.onAction(QuranAction.SetReadingMode(mode))
                 },
                 onToggleBookmark = { sId, vNum ->
                     viewModel.onAction(QuranAction.ToggleBookmark(sId, vNum))
@@ -398,12 +430,11 @@ fun AppNavHost(
                 onDownloadSurah = { viewModel.onAction(QuranAction.DownloadSurah) },
                 onSeekTo = { viewModel.onAction(QuranAction.SeekTo(it)) },
                 onUpdateFontSize = { viewModel.onAction(QuranAction.UpdateFontSize(it)) },
-                onSelectPageSurah = { id, verse -> viewModel.onAction(QuranAction.SelectSurah(id, verse)) },
                 onPrivateNote = { id, verse -> navController.navigate(Screen.ReadingJourney.createRoute(id, verse, 1)) }
             )
         }
 
-        composable(Screen.ReadingJourney.route, arguments = listOf(
+        ihsanComposable(Screen.ReadingJourney.route, arguments = listOf(
             navArgument("surah") { type = NavType.IntType; defaultValue = 0 },
             navArgument("ayah") { type = NavType.IntType; defaultValue = 0 },
             navArgument("tab") { type = NavType.IntType; defaultValue = 0 }
@@ -415,7 +446,7 @@ fun AppNavHost(
                 initialTab = entry.arguments?.getInt("tab") ?: 0)
         }
 
-        composable(route = Screen.Azkar.route + "?zikrId={zikrId}", arguments = listOf(navArgument("zikrId") { type = NavType.LongType; defaultValue = -1L })) { entry ->
+        ihsanComposable(route = Screen.Azkar.route + "?zikrId={zikrId}", arguments = listOf(navArgument("zikrId") { type = NavType.LongType; defaultValue = -1L })) { entry ->
             val viewModel: AzkarViewModel = koinViewModel()
             AzkarScreen(
                 initialZikrId = entry.arguments?.getLong("zikrId")?.takeIf { it > 0 },
@@ -425,7 +456,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Hadith.route + "?hadithId={hadithId}", arguments = listOf(navArgument("hadithId") { type = NavType.LongType; defaultValue = -1L })) { entry ->
+        ihsanComposable(route = Screen.Hadith.route + "?hadithId={hadithId}", arguments = listOf(navArgument("hadithId") { type = NavType.LongType; defaultValue = -1L })) { entry ->
             val viewModel: HadithViewModel = koinViewModel()
             HadithScreen(
                 initialHadithId = entry.arguments?.getLong("hadithId")?.takeIf { it > 0 },
@@ -434,7 +465,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Dua.route) {
+        ihsanComposable(route = Screen.Dua.route) {
             val viewModel: DuaViewModel = koinViewModel()
             DuaScreen(
                 viewModel = viewModel,
@@ -445,7 +476,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.DuaDetail.route,
             arguments = listOf(navArgument("duaId") { type = NavType.LongType })
         ) { backStackEntry ->
@@ -469,29 +500,34 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Settings.route) {
+        ihsanComposable(route = Screen.Settings.route) {
             val viewModel: SettingsViewModel = koinViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             SettingsScreen(
+                onSupport = { navController.navigate(Screen.Support.route) },
+                onPrayerSettings = { navController.navigateRespectingTabs(Screen.Prayer.route) },
                 uiState = uiState,
                 onAction = viewModel::onAction,
                 onBack = { navController.popBackStack() }
             )
         }
 
-        composable(route = Screen.Statistics.route) {
+        ihsanComposable(route = Screen.Statistics.route) {
             val viewModel: StatisticsViewModel = koinViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             StatisticsScreen(state = uiState, onBack = { navController.popBackStack() }, onRetry = viewModel::retry)
         }
 
-        composable(route = Screen.Reminders.route) {
+        ihsanComposable(route = Screen.Reminders.route) {
             RemindersScreen(onBack = { navController.popBackStack() })
         }
 
-        composable(route = Screen.Donations.route) {
+        ihsanComposable(route = Screen.Donations.route) {
+            val hasBackStack = navController.previousBackStackEntry != null &&
+                navController.previousBackStackEntry?.destination?.route != Screen.Home.route
             EhsanScreen(
                 onNavigateBack = { navController.popBackStack() },
+                showNavigationIcon = hasBackStack,
                 onAddEhsanClick = { type -> 
                     if (type == "REQUEST") {
                         navController.navigate(Screen.RequestHelp.route)
@@ -505,7 +541,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.AddDonation.route,
             arguments = listOf(navArgument("type") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -517,14 +553,14 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.RequestHelp.route) {
+        ihsanComposable(route = Screen.RequestHelp.route) {
             RequestHelpScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
 
         @Suppress("DEPRECATION")
-        composable(
+        ihsanComposable(
             route = Screen.LegacyDonationDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
@@ -538,7 +574,7 @@ fun AppNavHost(
             }
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.IhsanDetails.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
@@ -549,21 +585,25 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.Profile.route) {
+        ihsanComposable(route = Screen.Profile.route) {
+            val hasBackStack = navController.previousBackStackEntry != null &&
+                navController.previousBackStackEntry?.destination?.route != Screen.Home.route
             ProfileScreen(
+                showNavigationIcon = hasBackStack,
+                onNavigateToSupport = { navController.navigate(Screen.Support.route) },
                 onBackClick = { navController.popBackStack() },
                 onEditProfileClick = { navController.navigate(Screen.EditProfile.route) },
                 onNavigateToDonationHistory = { navController.navigate(Screen.DonationHistory.route) },
                 onManageListings = { navController.navigate(Screen.ManageListings.createRoute(it)) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                onNavigateToPrayer = { navController.navigate(Screen.Prayer.route) },
+                onNavigateToPrayer = { navController.navigateRespectingTabs(Screen.Prayer.route) },
                 onNavigateToReminders = { navController.navigate(Screen.Reminders.route) },
-                onNavigateToQuran = { navController.navigate(Screen.Quran.route) },
+                onNavigateToQuran = { navController.navigateRespectingTabs(Screen.Quran.route) },
                 onNavigateToSearch = { navController.navigate(Screen.GlobalSearch.route) }
             )
         }
 
-        composable(route = Screen.DonationHistory.route) {
+        ihsanComposable(route = Screen.DonationHistory.route) {
             DonationHistoryScreen(
                 onBack = { navController.popBackStack() },
                 onItemClick = { id ->
@@ -572,7 +612,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.ManageListings.route) { entry ->
+        ihsanComposable(route = Screen.ManageListings.route) { entry ->
             com.example.feature.profile.ManageListingsScreen(
                 type = entry.arguments?.getString("type") ?: "OFFER",
                 onBack = { navController.popBackStack() },
@@ -580,13 +620,13 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.EditProfile.route) {
+        ihsanComposable(route = Screen.EditProfile.route) {
             EditProfileScreen(
                 onBack = { navController.popBackStack() }
             )
         }
 
-        composable(route = Screen.SanhyaMain.route) {
+        ihsanComposable(route = Screen.SanhyaMain.route) {
             val viewModel: SanhyaViewModel = koinViewModel()
             SanhyaMainScreen(
                 viewModel = viewModel,
@@ -606,7 +646,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.SanhyaStoryDetail.route,
             arguments = listOf(navArgument("storyId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -625,7 +665,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.SanhyaEpisodes.route,
             arguments = listOf(navArgument("storyId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -638,7 +678,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.SanhyaQuranVerses.route,
             arguments = listOf(navArgument("storyId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -654,7 +694,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.SanhyaFavorites.route) {
+        ihsanComposable(route = Screen.SanhyaFavorites.route) {
             val viewModel: SanhyaViewModel = koinViewModel()
             SanhyaFavoritesScreen(
                 viewModel = viewModel,
@@ -665,7 +705,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.SanhyaWatchLater.route) {
+        ihsanComposable(route = Screen.SanhyaWatchLater.route) {
             val viewModel: SanhyaViewModel = koinViewModel()
             SanhyaWatchLaterScreen(
                 viewModel = viewModel,
@@ -676,7 +716,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.SanhyaSearch.route,
             arguments = listOf(navArgument("query") {
                 type = NavType.StringType
@@ -695,7 +735,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.SanhyaSettings.route) {
+        ihsanComposable(route = Screen.SanhyaSettings.route) {
             val viewModel: SanhyaViewModel = koinViewModel()
             SanhyaSettingsScreen(
                 viewModel = viewModel,
@@ -706,7 +746,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabiIhsanMain.route) {
+        ihsanComposable(route = Screen.NabiIhsanMain.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanMainScreen(
                 viewModel = viewModel,
@@ -735,7 +775,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.NabiIhsanEpisodeDetails.route,
             arguments = listOf(navArgument("episodeId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -750,13 +790,15 @@ fun AppNavHost(
                 },
                 onOpenEpisode = { newEpId ->
                     navController.navigate(Screen.NabiIhsanEpisodeDetails.createRoute(newEpId)) {
-                        popUpTo(Screen.NabiIhsanMain.route)
+                        popUpTo(Screen.NabiIhsanEpisodeDetails.route) {
+                            inclusive = true
+                        }
                     }
                 }
             )
         }
 
-        composable(route = Screen.NabiIhsanEpisodes.route) {
+        ihsanComposable(route = Screen.NabiIhsanEpisodes.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanEpisodesScreen(
                 viewModel = viewModel,
@@ -767,7 +809,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabiIhsanRecipes.route) {
+        ihsanComposable(route = Screen.NabiIhsanRecipes.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanRecipesScreen(
                 viewModel = viewModel,
@@ -778,7 +820,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.NabiIhsanRecipeDetails.route,
             arguments = listOf(navArgument("recipeId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -794,7 +836,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabiIhsanFavorites.route) {
+        ihsanComposable(route = Screen.NabiIhsanFavorites.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanFavoritesScreen(
                 viewModel = viewModel,
@@ -808,7 +850,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabiIhsanWatchLater.route) {
+        ihsanComposable(route = Screen.NabiIhsanWatchLater.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanWatchLaterScreen(
                 viewModel = viewModel,
@@ -819,7 +861,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.NabiIhsanSearch.route,
             arguments = listOf(navArgument("query") {
                 type = NavType.StringType
@@ -841,7 +883,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.NabiIhsanSettings.route) {
+        ihsanComposable(route = Screen.NabiIhsanSettings.route) {
             val viewModel: NabiIhsanViewModel = koinViewModel()
             NabiIhsanSettingsScreen(
                 viewModel = viewModel,
@@ -850,7 +892,7 @@ fun AppNavHost(
         }
 
         // الفهم عن الله - شاشات الميزة 1-10
-        composable(route = Screen.FahmMain.route) {
+        ihsanComposable(route = Screen.FahmMain.route) {
             val viewModel: FahmViewModel = koinViewModel()
             FahmMainScreen(
                 viewModel = viewModel,
@@ -866,7 +908,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.FahmEpisodes.route) {
+        ihsanComposable(route = Screen.FahmEpisodes.route) {
             val viewModel: FahmViewModel = koinViewModel()
             FahmEpisodesScreen(
                 viewModel = viewModel,
@@ -878,7 +920,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.FahmEpisodeDetail.route,
             arguments = listOf(navArgument("episodeId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -897,7 +939,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.FahmStations.route) {
+        ihsanComposable(route = Screen.FahmStations.route) {
             val viewModel: FahmViewModel = koinViewModel()
             FahmStationsScreen(
                 viewModel = viewModel,
@@ -905,7 +947,7 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.FahmJourney.route) {
+        ihsanComposable(route = Screen.FahmJourney.route) {
             val viewModel: FahmViewModel = koinViewModel()
             FahmJourneyScreen(
                 viewModel = viewModel,
@@ -914,7 +956,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.FahmSearch.route,
             arguments = listOf(navArgument("query") {
                 type = NavType.StringType
@@ -931,7 +973,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.FahmSaved.route,
             arguments = listOf(navArgument("tab") {
                 type = NavType.IntType
@@ -948,7 +990,7 @@ fun AppNavHost(
             )
         }
 
-        composable(
+        ihsanComposable(
             route = Screen.FahmCompletion.route,
             arguments = listOf(navArgument("episodeId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -963,13 +1005,13 @@ fun AppNavHost(
             )
         }
 
-        composable(route = Screen.FahmAbout.route) {
+        ihsanComposable(route = Screen.FahmAbout.route) {
             FahmAboutScreen(
                 onBackClick = { navController.popBackStack() }
             )
         }
 
-        composable(route = Screen.FahmSettings.route) {
+        ihsanComposable(route = Screen.FahmSettings.route) {
             val viewModel: FahmViewModel = koinViewModel()
             FahmSettingsScreen(
                 viewModel = viewModel,

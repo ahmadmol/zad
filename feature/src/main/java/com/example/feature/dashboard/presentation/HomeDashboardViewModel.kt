@@ -50,7 +50,8 @@ class HomeDashboardViewModel(
     observeHomeCharity: ObserveHomeCharitySummaryUseCase,
     private val refreshHome: RefreshHomeDashboardUseCase,
     private val updatePrayerSettings: UpdatePrayerSettingsUseCase,
-    private val prayerLocationRepository: PrayerLocationRepository
+    private val prayerLocationRepository: PrayerLocationRepository,
+    private val dailyActivityRepository: com.example.feature.dashboard.domain.repository.DailyActivityRepository? = null
 ) : ViewModel() {
 
     private val sourceReload = MutableStateFlow(0)
@@ -121,20 +122,16 @@ class HomeDashboardViewModel(
     private fun startClock() {
         clockJob?.cancel()
         clockJob = viewModelScope.launch {
-            var lastDateKey: String? = null
+            var lastDateKey: String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+            ephemeral.update { it.copy(hijriDate = currentHijriDate()) }
             while (true) {
+                delay(60.seconds)
                 val now = Date()
                 val dateKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)
-                ephemeral.update {
-                    it.copy(currentTime = ArabicClockFormatter.format(now, includeSeconds = true))
-                        .let { next ->
-                            if (DashboardDatePolicy.shouldRefreshHijriDate(lastDateKey, dateKey)) {
-                                lastDateKey = dateKey
-                                next.copy(hijriDate = currentHijriDate())
-                            } else next
-                        }
+                if (DashboardDatePolicy.shouldRefreshHijriDate(lastDateKey, dateKey)) {
+                    lastDateKey = dateKey
+                    ephemeral.update { it.copy(hijriDate = currentHijriDate()) }
                 }
-                delay(1.seconds)
             }
         }
     }
@@ -181,7 +178,7 @@ class HomeDashboardViewModel(
                 updatePrayerSettings.updateUseAutoLocation(action.isAuto)
             }
             is HomeDashboardAction.OnSelectCity -> change {
-                prayerLocationRepository.saveManualLocation(action.lat, action.lng, action.name)
+                prayerLocationRepository.saveManualLocation(action.lat, action.lng, action.name).getOrThrow()
             }
             is HomeDashboardAction.OnUpdatePrePrayerNotification -> change {
                 updatePrayerSettings.updatePrePrayer(action.minutes)
@@ -191,6 +188,9 @@ class HomeDashboardViewModel(
             }
             is HomeDashboardAction.OnUpdateNotificationSound -> change {
                 updatePrayerSettings.updateNotificationSound(action.type)
+            }
+            is HomeDashboardAction.OnToggleActivityComplete -> change {
+                dailyActivityRepository?.toggleComplete(action.activityId)?.getOrThrow()
             }
         }
     }
@@ -227,7 +227,7 @@ class HomeDashboardViewModel(
 
     private data class EphemeralUi(
         val currentTime: String = "",
-        val hijriDate: String = "",
+        val hijriDate: String = currentHijriDate(),
         val isRefreshing: Boolean = false,
         val refreshErrorMessage: String? = null,
         val selectedPrayerIndex: Int? = null,

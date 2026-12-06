@@ -52,12 +52,18 @@ import com.example.feature.hadith.presentation.HadithViewModel
 import com.example.feature.quran.presentation.QuranAction
 import com.example.feature.quran.presentation.QuranViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
-private val DeepTeal = Color(0xFF0F5247)
-private val SoftMint = Color(0xFFEFF7F5)
-private val SoftMintBorder = Color(0xFFE2EFEA)
+internal val DeepTeal: Color
+    @Composable get() = IhsanTheme.colors.accentContent
 
-private enum class SearchCategory(val title: String, val iconRes: Int) {
+internal val SoftMint: Color
+    @Composable get() = IhsanTheme.colors.surfaceMint
+
+internal val SoftMintBorder: Color
+    @Composable get() = IhsanTheme.colors.borderSubtle
+
+internal enum class SearchCategory(val title: String, val iconRes: Int) {
     HADITH("الأحاديث", R.drawable.ic_search_hadith),
     DUA("الأدعية", R.drawable.ic_search_dua),
     AZKAR("الأذكار", R.drawable.ic_search_azkar),
@@ -122,79 +128,18 @@ fun GlobalSearchScreen(
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
-            containerColor = if (isDark) IhsanTheme.colors.surfaceBase else Color(0xFFF9FBFB),
+            containerColor = IhsanTheme.colors.surfaceBase,
             topBar = {
-                // Header Area with background image and search input
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                        .background(if (isDark) IhsanTheme.colors.surfaceBase else SoftMint)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ihsan_search_header),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize()
-                    )
-
-                    if (isDark) {
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .background(Brush.verticalGradient(listOf(IhsanTheme.colors.surfaceBase.copy(alpha = .20f), IhsanTheme.colors.surfaceBase.copy(alpha = .82f))))
-                        )
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Header Navigation Row: Back button on left, "البحث" Title centered
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isDark) IhsanTheme.colors.surfaceMuted else Color.White.copy(alpha = 0.7f))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "رجوع",
-                                    tint = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-
-                            Text(
-                                text = "البحث",
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
+                com.example.designsystem.component.IhsanTopBar(
+                    title = "البحث", subtitle = "ابحث في مكتبتك وخدمات إحسان",
+                    style = com.example.designsystem.component.IhsanTopBarStyle.Hero,
+                    onNavigateBack = onBack,
+                    bottomContent = {
                         com.example.designsystem.component.IhsanSearchBar(
                             query = query, onQueryChange = { query = it }, placeholder = "ابحث في كل محتويات إحسان",
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }))
-
-                        Spacer(modifier = Modifier.height(4.dp))
-                    }
-                }
+                    })
             }
         ) { paddingValues ->
             Column(
@@ -204,175 +149,25 @@ fun GlobalSearchScreen(
             ) {
                 if (query.isBlank()) {
                     // Default Landing View (Categories Grid + Popular Searches + Tip)
-                    LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        // Categories Title
-                        item {
-                            Text(
-                                text = "تصفّح المحتوى",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 12.dp)
-                            )
-                        }
-
-                        // Keep complete category labels readable with larger accessibility fonts.
-                        item {
-                            val categories = SearchCategory.entries.toTypedArray()
-                            val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f &&
-                                androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 500) 3 else 4
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                for (rowIndex in 0 until (categories.size + columns - 1) / columns) {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        for (colIndex in 0 until columns) {
-                                            val catIndex = rowIndex * columns + colIndex
-                                            if (catIndex < categories.size) {
-                                                val category = categories[catIndex]
-                                                Surface(
-                                                    onClick = {
-                                                        when (category) {
-                                                            SearchCategory.QURAN -> onNavigateToQuran(1, null)
-                                                            SearchCategory.DUA -> onNavigateToDuaLibrary()
-                                                            SearchCategory.AZKAR -> onNavigateToAzkar()
-                                                            SearchCategory.HADITH -> onNavigateToHadith()
-                                                            SearchCategory.EHSAN -> onNavigateToDonations()
-                                                            SearchCategory.ASMA -> onNavigateToAsma()
-                                                            SearchCategory.TASBIH -> onOpenResult(SearchResultKind.TASBIH, "")
-                                                            SearchCategory.VIDEOS -> { selectedCategoryFilter = SearchCategory.VIDEOS; query = "حلقة" }
-                                                            SearchCategory.PRAYER -> onNavigateToPrayer()
-                                                        }
-                                                    },
-                                                    shape = RoundedCornerShape(16.dp),
-                                                    color = if (isDark) IhsanTheme.colors.surfaceElevated else SoftMint,
-                                                    border = androidx.compose.foundation.BorderStroke(
-                                                        width = 1.dp,
-                                                        color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE4EFEA)
-                                                    ),
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .heightIn(min = 36.dp)
-                                                ) {
-                                                    Column(
-                                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                                        verticalArrangement = Arrangement.Center,
-                                                        modifier = Modifier
-                                                            .fillMaxSize()
-                                                            .padding(horizontal = 4.dp, vertical = 8.dp)
-                                                    ) {
-
-                                                        Text(
-                                                            text = category.title,
-                                                            fontSize = 11.sp,
-                                                            fontWeight = FontWeight.Medium,
-                                                            color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
-                                                            maxLines = 2,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                    GlobalSearchLanding(
+                        isDark = isDark,
+                        onCategoryClick = { category ->
+                            when (category) {
+                                SearchCategory.QURAN -> onNavigateToQuran(1, null)
+                                SearchCategory.DUA -> onNavigateToDuaLibrary()
+                                SearchCategory.AZKAR -> onNavigateToAzkar()
+                                SearchCategory.HADITH -> onNavigateToHadith()
+                                SearchCategory.EHSAN -> onNavigateToDonations()
+                                SearchCategory.ASMA -> onNavigateToAsma()
+                                SearchCategory.TASBIH -> onOpenResult(SearchResultKind.TASBIH, "")
+                                SearchCategory.VIDEOS -> { selectedCategoryFilter = SearchCategory.VIDEOS; query = "حلقة" }
+                                SearchCategory.PRAYER -> onNavigateToPrayer()
                             }
+                        },
+                        onSuggestionClick = { suggestion ->
+                            if (suggestion == "المسجد الحرام بث مباشر") onNavigateToLive() else query = suggestion
                         }
-
-                        // Popular Searches List Items
-                        val popularSearches = listOf(
-                            "سورة الكهف",
-                            "دعاء السفر",
-                            "أذكار الصباح",
-                            "أسماء الله الحسنى",
-                            "المسجد الحرام بث مباشر"
-                        )
-
-                        item {
-                            Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
-                                border = BorderStroke(.5.dp, IhsanTheme.colors.borderSubtle), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text("عمليات البحث الشائعة", fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                                        color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal, modifier = Modifier.padding(bottom = 8.dp))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        popularSearches.forEach { suggestion ->
-                                            Surface(onClick = { if (suggestion == "المسجد الحرام بث مباشر") onNavigateToLive() else query = suggestion },
-                                                shape = RoundedCornerShape(14.dp), color = if (isDark) IhsanTheme.colors.surfaceBase else SoftMint) {
-                                                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                    Icon(Icons.Default.Search, null, tint = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal, modifier = Modifier.size(14.dp))
-                                                    Text(suggestion, Modifier.padding(start = 5.dp), fontSize = 11.sp,
-                                                        color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Tip Card
-                        item {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = if (isDark) IhsanTheme.colors.surfaceElevated else SoftMint,
-                                border = androidx.compose.foundation.BorderStroke(
-                                    width = 1.dp,
-                                    color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE0ECE8)
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(CircleShape)
-                                            .background(if (isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFFEF3C7)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Lightbulb,
-                                            contentDescription = "نصيحة",
-                                            tint = if (IhsanTheme.isDark) IhsanTheme.colors.warning else Color(0xFFF59E0B),
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.width(12.dp))
-
-                                    Column {
-                                        Text(
-                                            text = "نصيحة",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = "استخدم كلمات بسيطة للحصول على نتائج أفضل\nمثل: دعاء، سورة، حديث، صلاة ...",
-                                            fontSize = 12.sp,
-                                            color = if (isDark) IhsanTheme.colors.textBody else Color(0xFF37474F),
-                                            lineHeight = 18.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    )
                 } else {
                     // Category Filter Row
                     LazyRow(
@@ -384,10 +179,11 @@ fun GlobalSearchScreen(
                             FilterChip(
                                 selected = isAllSelected,
                                 onClick = { selectedCategoryFilter = null },
-                                label = { Text("الكل") },
+                                label = { Text(stringResource(R.string.category_all)) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = if (isDark) IhsanTheme.colors.selectedContainer else DeepTeal,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = IhsanTheme.colors.selectedContainer,
+                                    selectedLabelColor = IhsanTheme.colors.selectedContent,
+                                    selectedLeadingIconColor = IhsanTheme.colors.selectedContent
                                 )
                             )
                         }
@@ -403,8 +199,9 @@ fun GlobalSearchScreen(
                                 },
                                 label = { Text(category.title) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = if (isDark) IhsanTheme.colors.selectedContainer else DeepTeal,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = IhsanTheme.colors.selectedContainer,
+                                    selectedLabelColor = IhsanTheme.colors.selectedContent,
+                                    selectedLeadingIconColor = IhsanTheme.colors.selectedContent
                                 )
                             )
                         }
@@ -414,18 +211,23 @@ fun GlobalSearchScreen(
                     val filter = selectedCategoryFilter
                     // Each repository emits independently. Never count an unfiltered or stale
                     // library as a result while its new query is still being processed.
-                    val quranResults = quranState.searchResults.takeIf { quranState.searchQuery == query && !quranState.isSearching }.orEmpty()
-                    val duaResults = duaState.duas.takeIf { duaState.searchQuery == query }.orEmpty()
-                    val hadithResults = if (hadithState.searchQuery == query && hadithState.error == null) hadithState.hadiths else emptyList()
-                    val asmaResults = asmaState.searchResults.takeIf { asmaState.searchQuery == query }.orEmpty()
-                    val communityResults = ehsanState.filteredDonations.filter {
-                        com.example.feature.core.search.ArabicSearch.matches(it.title + " " + it.description, query)
+                    val quranResults = quranState.searchResults.takeIf { quranState.searchQuery == query && !quranState.isSearching }.orEmpty().distinctBy { it.surahId to it.verseNumber }
+                    val duaResults = duaState.duas.takeIf { duaState.searchQuery == query }.orEmpty().distinctBy { it.id }
+                    val hadithResults = if (hadithState.searchQuery == query && hadithState.error == null) hadithState.hadiths.distinctBy { it.id } else emptyList()
+                    val asmaResults = asmaState.searchResults.takeIf { asmaState.searchQuery == query }.orEmpty().distinctBy { it.id }
+                    // Arabic normalization over every row is not free; only redo it when its inputs change.
+                    val communityResults = remember(ehsanState.filteredDonations, query) {
+                        ehsanState.filteredDonations.filter {
+                            com.example.feature.core.search.ArabicSearch.matches(it.title + " " + it.description, query)
+                        }.distinctBy { it.id }
                     }
-                    val visibleAzkar = azkarState.azkarList.filter {
-                        (filter != SearchCategory.TASBIH || it.category == "تسبيح") &&
-                            com.example.feature.core.search.ArabicSearch.matches(it.category + " " + it.text, query)
+                    val visibleAzkar = remember(azkarState.azkarList, query, filter) {
+                        azkarState.azkarList.filter {
+                            (filter != SearchCategory.TASBIH || it.category == "تسبيح") &&
+                                com.example.feature.core.search.ArabicSearch.matches(it.category + " " + it.text, query)
+                        }.distinctBy { it.id }
                     }
-                    val learningResults = learningHits.filter { it.query == query.trim() }
+                    val learningResults = learningHits.filter { it.query == query.trim() }.distinctBy { it.kind to it.id }
                     val showLearning = (filter == null || filter == SearchCategory.VIDEOS) && learningResults.isNotEmpty()
                     val showQuran = (filter == null || filter == SearchCategory.QURAN) && quranResults.isNotEmpty()
                     val showDua = (filter == null || filter == SearchCategory.DUA) && duaResults.isNotEmpty()
@@ -441,7 +243,7 @@ fun GlobalSearchScreen(
                         (if (showHadith) hadithResults.size else 0) + (if (showAsma) asmaResults.size else 0) +
                         (if (showEhsan) communityResults.size else 0) + (if (showLearning) learningResults.size else 0)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("نتائج البحث", Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        Text(stringResource(R.string.ui_global_search_screen_912ef062), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold,
                             color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal)
                         Text("($resultCount)", fontSize = 12.sp, color = IhsanTheme.colors.textSecondary)
                     }
@@ -455,14 +257,14 @@ fun GlobalSearchScreen(
                         ehsanState.error?.takeIf { filter == null || filter == SearchCategory.EHSAN }?.let { "المجتمع: $it" to { ehsanViewModel.retry() } })
                     errors.forEach { (message, retry) ->
                         Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
-                        TextButton(onClick = retry) { Text("إعادة المحاولة") }
+                        TextButton(onClick = retry) { Text(stringResource(R.string.prayer_retry_location)) }
                     }
                     if ((filter == null || filter == SearchCategory.VIDEOS) && learningState.failedSources.isNotEmpty()) {
                         com.example.feature.learning.presentation.components.LearningActionError(
                             "تعذر قراءة: ${learningState.failedSources.joinToString("، ")}. نتائج المصادر الأخرى متاحة.", learningViewModel::retry)
                     }
                     if ((filter == null || filter == SearchCategory.VIDEOS) && learningState.isLoading) {
-                        Text("جارٍ البحث في مصادر التعلم…", color = IhsanTheme.colors.textSecondary)
+                        Text(stringResource(R.string.ui_global_search_screen_6089a581), color = IhsanTheme.colors.textSecondary)
                     }
                     if (!hasAnyResult) {
                         Column(
@@ -487,7 +289,7 @@ fun GlobalSearchScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "جرب البحث بكلمات أخرى أو اختر إحدى الفئات أعلاه.",
+                                text = stringResource(R.string.ui_global_search_screen_7c38dd0c),
                                 fontSize = 13.sp,
                                 color = if (isDark) IhsanTheme.colors.textSecondary else Color.Gray,
                                 textAlign = TextAlign.Center
@@ -495,12 +297,12 @@ fun GlobalSearchScreen(
                         }
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 16.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             if (showQuran) {
                                 item { SearchCategoryHeader("القرآن الكريم", R.drawable.ic_search_quran, isDark) }
-                                items(quranResults) { verse ->
+                                items(quranResults, key = { "quran_${it.surahId}_${it.verseNumber}" }) { verse ->
                                     val chapter = quranState.surahs.firstOrNull { it.id == verse.surahId }
                                     val isChapterHit = verse.verseNumber == 1 && chapter != null &&
                                         com.example.feature.quran.domain.model.QuranSearch.matchesSurah(chapter.name, query)
@@ -517,7 +319,7 @@ fun GlobalSearchScreen(
 
                             if (showDua) {
                                 item { SearchCategoryHeader("الأدعية المأثورة", R.drawable.ic_search_dua, isDark) }
-                                items(duaResults) { dua ->
+                                items(duaResults, key = { "dua_${it.id}" }) { dua ->
                                     SearchResultCard(
                                         tag = "دعاء",
                                         title = dua.title,
@@ -531,7 +333,7 @@ fun GlobalSearchScreen(
 
                             if (showAzkar) {
                                 item { SearchCategoryHeader("الأذكار والتسابيح", R.drawable.ic_search_azkar, isDark) }
-                                items(visibleAzkar) { zikr ->
+                                items(visibleAzkar, key = { "zikr_${it.id}" }) { zikr ->
                                     SearchResultCard(
                                         tag = "ذكر",
                                         title = zikr.category,
@@ -545,7 +347,7 @@ fun GlobalSearchScreen(
 
                             if (showHadith) {
                                 item { SearchCategoryHeader("الأحاديث النبوية", R.drawable.ic_search_hadith, isDark) }
-                                items(hadithResults) { hadith ->
+                                items(hadithResults, key = { "hadith_${it.id}" }) { hadith ->
                                     SearchResultCard(
                                         tag = "حديث نبوي",
                                         title = hadith.text,
@@ -559,7 +361,7 @@ fun GlobalSearchScreen(
 
                             if (showAsma) {
                                 item { SearchCategoryHeader("أسماء الله الحسنى", R.drawable.ic_search_asma, isDark) }
-                                items(asmaResults) { allahName ->
+                                items(asmaResults, key = { "asma_${it.id}" }) { allahName ->
                                     SearchResultCard(
                                         tag = "اسم من أسماء الله الحسنى",
                                         title = allahName.name,
@@ -573,14 +375,14 @@ fun GlobalSearchScreen(
 
                             if (showLearning) {
                                 item { SearchCategoryHeader("الدروس والفيديو", android.R.drawable.ic_media_play, isDark) }
-                                items(learningResults) { hit -> SearchResultCard(tag = hit.source, title = hit.title,
+                                items(learningResults, key = { "learn_${it.kind}_${it.id}" }) { hit -> SearchResultCard(tag = hit.source, title = hit.title,
                                     subtitle = "محتوى من الناشر — يتطلب الإنترنت للتشغيل", iconRes = android.R.drawable.ic_media_play,
                                     isDark = isDark, onClick = { onOpenResult(hit.kind, hit.id) }) }
                             }
 
                             if (showEhsan) {
                                 item { SearchCategoryHeader("مشروعات ومبادرات إحسان", R.drawable.ic_search_ehsan, isDark) }
-                                items(communityResults) { donation ->
+                                items(communityResults, key = { "ehsan_${it.id}" }) { donation ->
                                     SearchResultCard(
                                         tag = if (donation.origin == "DEMO") "مثال DEMO" else "سجل محلي",
                                         title = donation.title,
@@ -597,404 +399,4 @@ fun GlobalSearchScreen(
             }
         }
     }
-}
-
-@Composable
-private fun SearchCategoryHeader(title: String, iconRes: Int, isDark: Boolean) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-    ) {
-        SearchSymbol(iconRes, Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (isDark) IhsanTheme.colors.accentContent else DeepTeal
-        )
-    }
-}
-
-@Composable
-private fun SearchResultCard(
-    tag: String,
-    title: String,
-    subtitle: String,
-    iconRes: Int,
-    isDark: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
-        border = androidx.compose.foundation.BorderStroke(
-            width = 1.dp,
-            color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE5EBE8)
-        ),
-        shadowElevation = 0.5.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(if (isDark) IhsanTheme.colors.surfaceMuted else SoftMint),
-                contentAlignment = Alignment.Center
-            ) {
-                SearchSymbol(iconRes, Modifier.size(22.dp))
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = tag,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isDark) IhsanTheme.colors.accentContent else DeepTeal.copy(alpha = 0.8f)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = title,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1E2923)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    fontSize = 12.sp,
-                    color = if (isDark) IhsanTheme.colors.textSecondary else Color.Gray,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 16.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Icon(
-                imageVector = Icons.Default.ChevronLeft,
-                contentDescription = null,
-                tint = Color.Gray.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun GlobalSearchScreenPreview() {
-    IhsanTheme {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Scaffold(
-                containerColor = Color(0xFFF9FBFB),
-                topBar = {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                            .background(SoftMint)
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ihsan_search_header),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.matchParentSize()
-                        )
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .statusBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                IconButton(
-                                    onClick = {},
-                                    modifier = Modifier
-                                        .align(Alignment.CenterStart)
-                                        .size(48.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.7f))
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "رجوع",
-                                        tint = DeepTeal,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-
-                                Text(
-                                    text = "البحث",
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DeepTeal,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp),
-                                shape = RoundedCornerShape(26.dp),
-                                color = Color.White,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, SoftMintBorder),
-                                shadowElevation = 2.dp
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = null,
-                                        tint = DeepTeal,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-
-                                    Spacer(modifier = Modifier.width(10.dp))
-
-                                    Text(
-                                        text = "... ابحث في كل محتويات إحسان",
-                                        fontSize = 14.sp,
-                                        color = Color(0xFF8E9BA0),
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-                        }
-                    }
-                }
-            ) { padding ->
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                    modifier = Modifier.padding(padding)
-                ) {
-                    item {
-                        Text(
-                            text = "تصفّح المحتوى",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DeepTeal,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                    }
-
-                    item {
-                        val categories = SearchCategory.entries.toTypedArray()
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for (r in 0 until 2) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    for (c in 0 until 4) {
-                                        val idx = r * 4 + c
-                                        if (idx < categories.size) {
-                                            val cat = categories[idx]
-                                            Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = SoftMint,
-                                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4EFEA)),
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .heightIn(min = 36.dp)
-                                            ) {
-                                                Column(
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                    verticalArrangement = Arrangement.Center,
-                                                    modifier = Modifier.padding(4.dp)
-                                                ) {
-                                                    Image(
-                                                        painter = painterResource(id = cat.iconRes),
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(28.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.height(6.dp))
-                                                    Text(
-                                                        text = cat.title,
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = DeepTeal,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(36.dp)
-                                    .height(4.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFD1E3DF))
-                            )
-                        }
-                    }
-
-                    item {
-                        Text(
-                            text = "عمليات البحث الشائعة",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DeepTeal,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                    }
-
-                    val popular = listOf(
-                        "سورة الكهف",
-                        "دعاء السفر",
-                        "أذكار الصباح",
-                        "أسماء الله الحسنى",
-                        "المسجد الحرام بث مباشر"
-                    )
-
-                    items(popular) { item ->
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = Color.White,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5EBE8)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 10.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .background(SoftMint),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = null,
-                                        tint = DeepTeal,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = item,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF1E2923),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.ChevronLeft,
-                                    contentDescription = null,
-                                    tint = Color.Gray.copy(alpha = 0.5f),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = SoftMint,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0ECE8)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFFFEF3C7)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Lightbulb,
-                                        contentDescription = null,
-                                        tint = if (IhsanTheme.isDark) IhsanTheme.colors.warning else Color(0xFFF59E0B),
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = "نصيحة",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = DeepTeal
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "استخدم كلمات بسيطة للحصول على نتائج أفضل\nمثل: دعاء، سورة، حديث، صلاة ...",
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF37474F),
-                                        lineHeight = 18.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchSymbol(iconRes: Int, modifier: Modifier = Modifier) {
-    val symbol = when (iconRes) {
-        R.drawable.ic_search_quran -> Icons.Default.MenuBook
-        R.drawable.ic_search_dua -> Icons.Default.VolunteerActivism
-        R.drawable.ic_search_azkar -> Icons.Default.WbSunny
-        R.drawable.ic_search_hadith -> Icons.Default.AutoStories
-        R.drawable.ic_search_ehsan -> Icons.Default.FavoriteBorder
-        R.drawable.ic_search_asma -> Icons.Default.TextFields
-        R.drawable.ic_search_tasbih -> Icons.Default.TouchApp
-        android.R.drawable.ic_media_play -> Icons.Default.PlayCircleOutline
-        else -> Icons.Default.Mosque
-    }
-    Icon(symbol, null, modifier = modifier, tint = IhsanTheme.colors.accentContent)
 }

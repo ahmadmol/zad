@@ -18,6 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.IhsanLoadingState
 import com.example.feature.ihsanplus.integration.flags.IhsanPlusFeatureFlags
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /**
  * Read-only Prayer Assist panel embedded in the canonical Prayer screen.
@@ -41,12 +43,12 @@ fun ControlledPrayerAssistSection(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "مساعد الصلاة (قراءة فقط)",
+                text = stringResource(R.string.ui_controlled_prayer_assist_section_a7ec5f8b),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "يعتمد على نفس مصدر أوقات الصلاة في التطبيق — بدون جدولة إضافية",
+                text = stringResource(R.string.ui_controlled_prayer_assist_section_f75ada24),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -54,7 +56,7 @@ fun ControlledPrayerAssistSection(
 
             when (val state = uiState) {
                 ControlledPrayerAssistUiState.Loading -> IhsanLoadingState()
-                is ControlledPrayerAssistUiState.Error -> Text("تعذر تحميل حالة النظام")
+                is ControlledPrayerAssistUiState.Error -> Text(stringResource(R.string.ui_controlled_prayer_assist_section_e2d8a869))
                 is ControlledPrayerAssistUiState.Content -> {
                     val m = state.model
                     AssistLine("الصلاة التالية", m.nextPrayerArabic ?: "غير محددة")

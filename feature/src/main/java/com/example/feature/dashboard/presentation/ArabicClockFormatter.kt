@@ -13,8 +13,13 @@ object ArabicClockFormatter {
     private val timeNoSeconds = DateTimeFormatter.ofPattern("hh:mm", Locale.US)
     private val timeWithSeconds = DateTimeFormatter.ofPattern("hh:mm:ss", Locale.US)
 
-    fun format(date: Date, includeSeconds: Boolean = false): String {
-        val localTime = date.toInstant().atZone(ZoneId.systemDefault())
+    // Compiled once; sanitize() runs on every clock tick.
+    private val amMarker = Regex("""\s*AM\b""", RegexOption.IGNORE_CASE)
+    private val pmMarker = Regex("""\s*PM\b""", RegexOption.IGNORE_CASE)
+    private val whitespace = Regex("""\s+""")
+
+    fun format(date: Date, includeSeconds: Boolean = false, zone: ZoneId = ZoneId.systemDefault()): String {
+        val localTime = date.toInstant().atZone(zone)
         val base = if (includeSeconds) {
             timeWithSeconds.format(localTime)
         } else {
@@ -27,9 +32,9 @@ object ArabicClockFormatter {
     /** Replaces Latin AM/PM markers if present in an already-formatted string. */
     fun sanitize(value: String): String {
         return value
-            .replace(Regex("""\s*AM\b""", RegexOption.IGNORE_CASE), " ص")
-            .replace(Regex("""\s*PM\b""", RegexOption.IGNORE_CASE), " م")
-            .replace(Regex("""\s+"""), " ")
+            .replace(amMarker, " ص")
+            .replace(pmMarker, " م")
+            .replace(whitespace, " ")
             .trim()
     }
 }

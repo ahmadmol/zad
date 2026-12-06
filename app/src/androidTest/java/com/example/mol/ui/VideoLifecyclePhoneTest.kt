@@ -49,8 +49,8 @@ class VideoLifecyclePhoneTest {
         }
     }
     @Test fun fullscreenAndBackground() {
-        check(android.os.Build.MODEL == "23129RAA4G" && inst.targetContext.packageName == "com.example.mol.referenceqa")
-        shell("am start -W -n com.example.mol.referenceqa/androidx.activity.ComponentActivity")
+        check(android.os.Build.MODEL == "23129RAA4G" && inst.targetContext.packageName == "com.ihsan.app.referenceqa")
+        shell("am start -W -n com.ihsan.app.referenceqa/androidx.activity.ComponentActivity")
         var resumed: ComponentActivity? = null
         val deadline = SystemClock.elapsedRealtime() + 15000
         while (resumed == null && SystemClock.elapsedRealtime() < deadline) {
@@ -111,7 +111,7 @@ class VideoLifecyclePhoneTest {
         capture("background-first")
         SystemClock.sleep(2000)
         capture("background-second")
-        shell("am start -W --activity-reorder-to-front -n com.example.mol.referenceqa/androidx.activity.ComponentActivity")
+        shell("am start -W --activity-reorder-to-front -n com.ihsan.app.referenceqa/androidx.activity.ComponentActivity")
         SystemClock.sleep(1500)
         capture("resumed-paused")
         // Explicit playback after return is intentional; no background autoplay required.

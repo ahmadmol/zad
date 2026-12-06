@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,6 +50,7 @@ import com.example.designsystem.theme.IhsanTheme
  * item is **not** weighted at 0.5; that would mismatch the user-facing
  * "X من Y مكتملة" copy and the on-screen ring fill.
  */
+@androidx.compose.runtime.Immutable
 data class DailyProgressSummary(
     val totalCount: Int,
     val doneCount: Int
@@ -204,7 +205,7 @@ fun DailyActivityCard(
                     )
                     Spacer(modifier = Modifier.size(2.dp))
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowLeft,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = primaryColor
@@ -215,6 +216,7 @@ fun DailyActivityCard(
     }
 }
 
+@androidx.compose.runtime.Immutable
 data class DailyActivityItemData(
     val id: String,
     val title: String,

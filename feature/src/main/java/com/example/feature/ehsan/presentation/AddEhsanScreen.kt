@@ -65,6 +65,7 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 import com.example.feature.core.notification.UserMessageNotifier
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
 /**
  * AddEhsanScreen — "إضافة عرض تبرع"
@@ -179,7 +180,7 @@ fun AddEhsanScreen(
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(EhsanFormSpacing.SectionGap)
             ) {
-                Text("الحفظ محلي فقط. لا نشر عام ولا تحقق من ملكية الهاتف. الصور اختيارية؛ تجنب إرفاق بيانات حساسة.", color = colors.textSecondary)
+                Text(stringResource(R.string.ui_add_ehsan_screen_0b18a5a6), color = colors.textSecondary)
 
                 // 2. 3-Step Progress Indicator
                 EhsanStepIndicator(

@@ -38,10 +38,11 @@ class SettingsViewModel(
     private val writeFailure = MutableStateFlow<String?>(null)
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<SettingsUiState> = reload.flatMapLatest { combine(
-        primaryFlow, secondaryFlow, writeFailure
-    ) { primary, secondary, error ->
+        primaryFlow, secondaryFlow, writeFailure, settingsManager.paletteFlow
+    ) { primary, secondary, error, palette ->
         SettingsUiState(
             fontSize = primary.fontSize,
+            palette = palette,
             isDarkMode = primary.themeMode == com.example.feature.azkar.data.local.SettingsManager.ThemeMode.DARK,
             themeMode = primary.themeMode,
             isVibrationEnabled = primary.isVibrationEnabled,
@@ -70,6 +71,7 @@ class SettingsViewModel(
     }
     fun onAction(action: SettingsAction) {
         when (action) {
+            is SettingsAction.SetPalette -> change { settingsManager.setPalette(action.palette) }
             SettingsAction.Retry -> { writeFailure.value = null; reload.value++ }
             is SettingsAction.SetFontSize -> change {
                 settingsManager.setFontSize(action.size)
@@ -93,9 +95,18 @@ class SettingsViewModel(
                 settingsManager.setManualLocation(action.city, action.lat, action.lng)
             }
             is SettingsAction.SetMorningReminder -> change {
-                settingsManager.setMorningReminder(action.enabled, 7, 0)
-                settingsManager.setEveningReminder(action.enabled, 17, 0)
-                reminderCoordinator?.reconcileAll()
+                // Keep the times chosen in the Reminders screen; this switch only turns both reminders on or off.
+                settingsManager.setMorningReminder(
+                    action.enabled,
+                    settingsManager.morningReminderHourFlow.first(),
+                    settingsManager.morningReminderMinuteFlow.first()
+                )
+                settingsManager.setEveningReminder(
+                    action.enabled,
+                    settingsManager.eveningReminderHourFlow.first(),
+                    settingsManager.eveningReminderMinuteFlow.first()
+                )
+                reminderCoordinator?.reconcileAll(force = true)
             }
         }
     }

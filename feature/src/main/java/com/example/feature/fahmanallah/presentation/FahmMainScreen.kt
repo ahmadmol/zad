@@ -42,6 +42,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.fahmanallah.presentation.components.FahmHeroHeader
 import com.example.feature.fahmanallah.presentation.components.FahmStationChipTile
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun FahmMainScreen(
@@ -61,6 +63,7 @@ fun FahmMainScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = com.example.designsystem.component.ihsanListContentPadding(horizontal = 0.dp, top = 0.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
             // Hero Header
@@ -110,7 +113,7 @@ fun FahmMainScreen(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "رحلتي في الفهم عن الله",
+                                text = stringResource(R.string.ui_fahm_main_screen_3366d1b9),
                                 fontSize = 14.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = IhsanTheme.colors.textPrimary
@@ -190,8 +193,8 @@ fun FahmMainScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "تابع من حيث توقفت",
-                                    fontSize = 11.5.sp,
+                                    text = stringResource(R.string.ui_fahm_main_screen_91c68d25),
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = primaryColor
                                 )
@@ -227,14 +230,14 @@ fun FahmMainScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "منازل الرحلة",
+                        text = stringResource(R.string.ui_fahm_main_screen_ceb86bb3),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = primaryColor
                     )
 
                     Text(
-                        text = "عرض الكل",
+                        text = stringResource(R.string.correction_view_all),
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = primaryColor,
@@ -288,7 +291,7 @@ fun FahmMainScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "عرض جميع الدروس",
+                        text = stringResource(R.string.ui_fahm_main_screen_15f24d93),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -306,7 +309,7 @@ fun FahmMainScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "عن برنامج الفهم عن الله",
+                        text = stringResource(R.string.ui_fahm_main_screen_237939bb),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = primaryColor

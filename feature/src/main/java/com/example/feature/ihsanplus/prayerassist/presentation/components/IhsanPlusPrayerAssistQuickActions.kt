@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.prayerassist.domain.model.IhsanPlusPrayerAssistQuickAction
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerAssistQuickActions(
@@ -22,7 +24,7 @@ fun IhsanPlusPrayerAssistQuickActions(
             .padding(IhsanTheme.spacing.medium)
     ) {
         Text(
-            text = "إجراءات سريعة",
+            text = stringResource(R.string.ui_ihsan_plus_charity_trust_quick_actions_d3d72e6a),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = IhsanTheme.spacing.small)

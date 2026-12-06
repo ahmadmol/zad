@@ -51,6 +51,8 @@ import com.example.feature.sanhya.presentation.components.QuranStoryVideoPlayer
 import com.example.feature.sanhya.presentation.components.StoryEpisodeCard
 import com.example.feature.sanhya.presentation.components.StoryLessonCard
 import com.example.feature.sanhya.presentation.components.StorySectionHeader
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaStoryDetailScreen(
@@ -231,7 +233,7 @@ fun SanhyaStoryDetailScreen(
 
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "حفظ",
+                        text = stringResource(R.string.polish_save),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -262,7 +264,7 @@ fun SanhyaStoryDetailScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "مشاركة",
+                        text = stringResource(R.string.common_share),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -278,7 +280,7 @@ fun SanhyaStoryDetailScreen(
 
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "لاحقًا",
+                        text = stringResource(R.string.ui_fahm_episode_detail_screen_eb821f4b),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -329,7 +331,7 @@ fun SanhyaStoryDetailScreen(
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = "عرض الكل",
+                        text = stringResource(R.string.correction_view_all),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = IhsanTheme.colors.accentContent,

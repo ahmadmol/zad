@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.quran.domain.model.Verse
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaQuranVersesScreen(
@@ -166,7 +168,7 @@ fun SanhyaQuranVersesScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "الانتقال إلى المصحف الشريف",
+                    text = stringResource(R.string.ui_sanhya_quran_verses_screen_126f1306),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.softBrandTonalFill
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /**
  * Compact "Daily experience" card placeholder.
@@ -52,7 +54,7 @@ fun DailyExperienceCard(
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = "تجربة اليوم",
+                text = stringResource(R.string.ui_daily_experience_card_8c6c6e40),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent,

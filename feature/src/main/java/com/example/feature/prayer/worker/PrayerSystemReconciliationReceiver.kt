@@ -26,13 +26,18 @@ class PrayerSystemReconciliationReceiver : BroadcastReceiver(), KoinComponent {
             Intent.ACTION_TIME_CHANGED -> PrayerReconciliationReason.TimeChanged
             Intent.ACTION_TIMEZONE_CHANGED -> PrayerReconciliationReason.TimezoneChanged
             Intent.ACTION_DATE_CHANGED -> PrayerReconciliationReason.TimeChanged
+            android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
+                PrayerReconciliationReason.ExactAlarmPermissionChanged
             else -> PrayerReconciliationReason.ManualRetry
         }
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 reconcileUseCase(reason)
-                org.koin.core.context.GlobalContext.get().get<com.example.feature.reminders.AzkarReminderCoordinator>().reconcileAll()
+                org.koin.core.context.GlobalContext.get().get<com.example.feature.reminders.AzkarReminderCoordinator>().reconcileAll(
+                    force = reason == PrayerReconciliationReason.TimeChanged ||
+                        reason == PrayerReconciliationReason.TimezoneChanged
+                )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

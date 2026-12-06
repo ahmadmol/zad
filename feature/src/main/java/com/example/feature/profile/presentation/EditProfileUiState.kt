@@ -1,5 +1,6 @@
 package com.example.feature.profile.presentation
 
+@androidx.compose.runtime.Immutable
 data class EditProfileUiState(
     val name: String = "",
     val phone: String = "",

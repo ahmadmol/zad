@@ -11,68 +11,168 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.DailyActivityItemData
+import com.example.designsystem.component.IhsanProgressIndicator
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 
 @Composable
-fun HomeDailyJourneyCard(onGoToChecklist: () -> Unit, modifier: Modifier = Modifier,
-    activities: List<DailyActivityItemData> = emptyList(), onPrayerClick: () -> Unit = onGoToChecklist,
-    onQuranClick: () -> Unit = onGoToChecklist, onAzkarClick: () -> Unit = onGoToChecklist) {
-    val quran = activities.filter { it.route == "quran_list" }
-    val azkar = activities.filter { it.route == "azkar_screen" }
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = IhsanTheme.colors.surfaceElevated) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.correction_journey_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.correction_journey_subtitle), style = MaterialTheme.typography.bodySmall,
-                        color = IhsanTheme.colors.textSecondary)
-                }
-                TextButton(onGoToChecklist, contentPadding = PaddingValues(4.dp), colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                    Text(stringResource(R.string.correction_view_all), style = MaterialTheme.typography.labelMedium)
-                }
+fun HomeDailyJourneyCard(
+    onGoToChecklist: () -> Unit,
+    modifier: Modifier = Modifier,
+    activities: List<DailyActivityItemData> = emptyList(),
+    prayerCurrent: Int? = null,
+    prayerTarget: Int? = null,
+    onPrayerClick: () -> Unit = onGoToChecklist,
+    onQuranClick: () -> Unit = onGoToChecklist,
+    onAzkarClick: () -> Unit = onGoToChecklist
+) {
+    val quranActivities = activities.filter { it.route == "quran_list" }
+    val azkarActivities = activities.filter { it.route == "azkar_screen" }
+
+    val quranCurrent = quranActivities.takeIf { it.isNotEmpty() }?.sumOf { it.currentCount }
+    val quranTarget = quranActivities.takeIf { it.isNotEmpty() }?.sumOf { it.targetCount }?.takeIf { it > 0 }
+
+    val azkarCurrent = azkarActivities.takeIf { it.isNotEmpty() }?.sumOf { it.currentCount }
+    val azkarTarget = azkarActivities.takeIf { it.isNotEmpty() }?.sumOf { it.targetCount }?.takeIf { it > 0 }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // Section Header: "مسيرتك اليوم" / "خطوات صغيرة تصنع أثرًا كبيرًا" / "عرض الكل"
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.correction_journey_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = IhsanTheme.colors.textPrimary
+                )
+                Text(
+                    text = stringResource(R.string.correction_journey_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = IhsanTheme.colors.textSecondary
+                )
             }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Home does not expose prayer completion counts: show an honest unavailable value.
-                JourneyProgress(stringResource(R.string.polish_service_prayer), Icons.Outlined.Mosque, null, null,
-                    onPrayerClick, Modifier.weight(1f).fillMaxHeight())
-                JourneyProgress(stringResource(R.string.correction_quran_portion), Icons.AutoMirrored.Outlined.MenuBook,
-                    quran.takeIf { it.isNotEmpty() }?.sumOf { it.currentCount },
-                    quran.takeIf { it.isNotEmpty() }?.sumOf { it.targetCount }, onQuranClick, Modifier.weight(1f).fillMaxHeight())
-                JourneyProgress(stringResource(R.string.polish_service_azkar), Icons.Outlined.VolunteerActivism,
-                    azkar.takeIf { it.isNotEmpty() }?.sumOf { it.currentCount },
-                    azkar.takeIf { it.isNotEmpty() }?.sumOf { it.targetCount }, onAzkarClick, Modifier.weight(1f).fillMaxHeight())
+            TextButton(
+                onClick = onGoToChecklist,
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                colors = com.example.designsystem.theme.ihsanTextButtonColors()
+            ) {
+                Text(
+                    text = stringResource(R.string.correction_view_all),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                )
             }
+        }
+
+        // Three standalone cards: Prayer, Quran Portion, Azkar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            JourneyProgressCard(
+                title = stringResource(R.string.polish_service_prayer),
+                icon = Icons.Outlined.Mosque,
+                current = prayerCurrent,
+                target = prayerTarget,
+                onClick = onPrayerClick,
+                modifier = Modifier.weight(1f)
+            )
+            JourneyProgressCard(
+                title = stringResource(R.string.correction_quran_portion),
+                icon = Icons.AutoMirrored.Outlined.MenuBook,
+                current = quranCurrent,
+                target = quranTarget,
+                onClick = onQuranClick,
+                modifier = Modifier.weight(1f)
+            )
+            JourneyProgressCard(
+                title = stringResource(R.string.polish_service_azkar),
+                icon = Icons.Outlined.VolunteerActivism,
+                current = azkarCurrent,
+                target = azkarTarget,
+                onClick = onAzkarClick,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
 @Composable
-private fun JourneyProgress(title: String, icon: ImageVector, current: Int?, target: Int?,
-    onClick: () -> Unit, modifier: Modifier) {
+private fun JourneyProgressCard(
+    title: String,
+    icon: ImageVector,
+    current: Int?,
+    target: Int?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = IhsanTheme.isDark
     val summary = if (current == null || target == null) "$title، لا يتوفر تقدم مسجل" else "$title، $current من $target"
-    Surface(onClick, modifier.semantics(mergeDescendants = true) { contentDescription = summary },
-        shape = RoundedCornerShape(12.dp), color = IhsanTheme.colors.surfaceMuted,
-        border = BorderStroke(.5.dp, IhsanTheme.colors.borderSubtle)) {
-        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(icon, null, modifier = Modifier.size(20.dp), tint = IhsanTheme.colors.accentContent)
-                if (current != null && target != null && target > 0) CircularProgressIndicator(
-                    progress = { (current.toFloat() / target).coerceIn(0f, 1f) },
-                    modifier = Modifier.size(28.dp), strokeWidth = 3.dp, strokeCap = StrokeCap.Round,
-                    trackColor = IhsanTheme.colors.progressTrack, color = IhsanTheme.colors.progressActive)
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .semantics(mergeDescendants = true) { contentDescription = summary }
+            .heightIn(min = 116.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
+        border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(vertical = 12.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+        ) {
+            Box(
+                modifier = Modifier.size(52.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (current != null && target != null && target > 0) {
+                    IhsanProgressIndicator(
+                        progress = current.toFloat() / target,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = RoundedCornerShape(26.dp),
+                        color = IhsanTheme.colors.surfaceMint
+                    ) {}
+                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = IhsanTheme.colors.accentContent
+                )
             }
-            Text(title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-            Text(if (current == null || target == null) "—" else "$current/$target", style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                textAlign = TextAlign.Center,
+                color = IhsanTheme.colors.textPrimary,
+                maxLines = 1
+            )
+            Text(
+                text = if (current == null || target == null) "—" else "$current/$target",
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center,
+                color = IhsanTheme.colors.textPrimary
+            )
         }
     }
 }
+

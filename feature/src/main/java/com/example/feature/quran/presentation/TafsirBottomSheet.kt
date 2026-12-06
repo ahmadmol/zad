@@ -12,6 +12,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.feature.quran.domain.model.Verse
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,7 +57,7 @@ fun TafsirBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "التفسير",
+                text = stringResource(R.string.ui_tafsir_bottom_sheet_7f07413a),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary
             )

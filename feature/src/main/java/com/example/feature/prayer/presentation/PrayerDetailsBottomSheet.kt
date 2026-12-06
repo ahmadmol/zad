@@ -108,7 +108,7 @@ fun PrayerDetailsBottomSheet(
 
                 // Info Section
                 InfoRow(Icons.Default.LocationOn, location)
-                InfoRow(Icons.Default.CalendarMonth, "${SimpleDateFormat("d MMMM yyyy", Locale("ar")).format(Date())} - ${com.example.feature.core.util.currentHijriDateText()}")
+                InfoRow(Icons.Default.CalendarMonth, "${SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("ar")).format(Date())} - ${com.example.feature.core.util.currentHijriDateText()}")
 
                 Spacer(modifier = Modifier.height(24.dp))
 

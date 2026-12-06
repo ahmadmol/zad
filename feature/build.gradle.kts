@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.example.feature"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 25
@@ -53,6 +53,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.generateKotlin", "false")
 }
+composeCompiler {
+    // Immutable domain models and read-only collections are stable: fewer recompositions.
+    stabilityConfigurationFile.set(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 dependencies {
     implementation(project(":designsystem"))
     

@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+@androidx.compose.runtime.Immutable
 data class ReadingJourneyState(val plans: List<ReadingPlan> = emptyList(),
     val completed: Map<String, Set<Int>> = emptyMap(), val notes: List<PrivateAyahNote> = emptyList(),
     val loading: Boolean = true, val error: String? = null, val busy: Boolean = false,

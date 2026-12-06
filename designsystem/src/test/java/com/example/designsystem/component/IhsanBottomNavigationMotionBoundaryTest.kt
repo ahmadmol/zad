@@ -26,7 +26,7 @@ class IhsanBottomNavigationMotionBoundaryTest {
         assertFalse(source.contains("absoluteOffset"))
         assertTrue(source.contains("BottomNavigationLabel"))
         assertTrue(source.contains("animateFloatAsState"))
-        assertTrue(source.contains("BottomNavBarHeight"))
+        assertTrue(source.contains("IhsanTheme.dimens.bottomNavigationMinHeight"))
         assertTrue(source.contains("role = Role.Tab"))
         assertTrue(source.contains("ihsan_bottom_nav_indicator"))
     }

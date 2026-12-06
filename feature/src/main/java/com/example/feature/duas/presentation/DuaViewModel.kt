@@ -2,15 +2,12 @@ package com.example.feature.duas.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.feature.core.preferences.DailyActivityIds
-import com.example.feature.core.preferences.UserPreferences
 import com.example.feature.duas.domain.repository.DuaRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 class DuaViewModel @JvmOverloads constructor(
     private val repository: DuaRepository,
-    private val userPreferences: UserPreferences,
     private val handle: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle()
 ) : ViewModel() {
 

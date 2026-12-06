@@ -1,5 +1,6 @@
 package com.example.feature.ihsanplus.charitytrust.presentation.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -20,13 +21,15 @@ import com.example.feature.ihsanplus.charitytrust.presentation.components.*
 import com.example.feature.ihsanplus.charitytrust.presentation.state.IhsanPlusCharityTrustAction
 import com.example.feature.ihsanplus.charitytrust.presentation.state.IhsanPlusCharityTrustUiState
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IhsanPlusCharityTrustScreen(
     viewModel: IhsanPlusCharityTrustViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
@@ -132,7 +135,7 @@ private fun IhsanPlusCharityTrustContent(
 
         item {
             Text(
-                text = "هذه واجهة تأسيسية معزولة لتحسين الثقة والشفافية في إحسان، ولم يتم ربطها بميزة إحسان الحالية أو قاعدة البيانات بعد.",
+                text = stringResource(R.string.ui_ihsan_plus_charity_trust_screen_bed615ce),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

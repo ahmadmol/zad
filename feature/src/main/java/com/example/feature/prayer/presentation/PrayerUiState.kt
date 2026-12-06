@@ -2,6 +2,7 @@ package com.example.feature.prayer.presentation
 
 import com.example.feature.prayer.PrayerTime
 
+@androidx.compose.runtime.Immutable
 data class PrayerUiState(
     val prayerTimes: List<PrayerTime> = emptyList(),
     val nextPrayerName: String = "",
@@ -17,6 +18,7 @@ data class PrayerUiState(
     val locationUnavailable: Boolean = false,
     val locationUnavailableMessage: String? = null,
     val calculationMethodName: String = "رابطة العالم الإسلامي",
+    val madhhabName: String = "شافعي، مالكي، حنبلي",
     val prePrayerReminderMinutes: Int = 10,
     val adhanEnabled: Boolean = true,
     val showSettingsBottomSheet: Boolean = false,

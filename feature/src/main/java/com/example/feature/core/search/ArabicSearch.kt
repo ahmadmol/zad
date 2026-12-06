@@ -11,7 +11,7 @@ object ArabicSearch {
             if (type != Character.NON_SPACING_MARK.toInt() &&
                 type != Character.COMBINING_SPACING_MARK.toInt() &&
                 type != Character.ENCLOSING_MARK.toInt() && ch != '\u0640' && ch != '\u06E5' && ch != '\u06E6') {
-                append(when (ch) { 'ٱ' -> 'ا'; 'ى' -> 'ي'; else -> ch })
+                append(when (ch) { 'ٱ' -> 'ا'; 'ى' -> 'ي'; 'ة' -> 'ه'; else -> ch })
             }
         }
     }.lowercase(Locale.ROOT).trim().replace(Regex("\\s+"), " ")

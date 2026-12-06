@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.feature.hadith.domain.model.Hadith
 import com.example.feature.core.notification.UserMessageNotifier
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +44,7 @@ fun HadithDetailsBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "تفاصيل الحديث",
+                text = stringResource(R.string.ui_hadith_details_bottom_sheet_2c0c822b),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else MaterialTheme.colorScheme.primary,
@@ -106,7 +108,7 @@ fun HadithDetailsBottomSheet(
                 , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("نسخ")
+                    Text(stringResource(R.string.asma_copy_action))
                 }
 
                 OutlinedButton(
@@ -124,7 +126,7 @@ fun HadithDetailsBottomSheet(
                 , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {
                     Icon(Icons.Default.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("مشاركة")
+                    Text(stringResource(R.string.common_share))
                 }
             }
 

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -63,6 +64,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.designsystem.component.IhsanBentoTile
+import com.example.designsystem.component.IhsanBentoTone
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 import com.example.feature.components.AuthBottomSheet
@@ -73,7 +76,6 @@ import com.example.feature.profile.presentation.components.ProfileAvatarOverlay
 import com.example.feature.profile.presentation.components.ProfileGroupedSection
 import com.example.feature.profile.presentation.components.ProfileHeroHeader
 import com.example.feature.profile.presentation.components.ProfileSettingRow
-import com.example.feature.profile.presentation.components.ProfileTitleHeader
 import com.example.feature.profile.presentation.components.ProfileVersionText
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -81,9 +83,11 @@ import org.koin.compose.koinInject
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit = {},
+    showNavigationIcon: Boolean = false,
     onEditProfileClick: () -> Unit = {},
     onNavigateToDonationHistory: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToSupport: () -> Unit = {},
     onNavigateToPrayer: () -> Unit = {},
     onNavigateToReminders: () -> Unit = {},
     onNavigateToQuran: () -> Unit = {},
@@ -160,194 +164,163 @@ fun ProfileScreen(
                 ProfileHeroHeader(
                     location = uiState.city,
                     hijriDate = com.example.feature.core.util.currentHijriDateText(),
+                    showNavigationIcon = showNavigationIcon,
+                    onBackClick = onBackClick,
                     onSearchClick = onNavigateToSearch,
                     onNotificationClick = onNavigateToReminders
                 )
 
-                // 2. Avatar straddles the hero/body boundary.
-                // 2. Avatar Overlay Centered on the Curved Boundary
-                Box(
-                    modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints)
-                        val overlap = 48.dp.roundToPx()
-                        layout(placeable.width, (placeable.height - overlap).coerceAtLeast(0)) {
-                            placeable.placeRelative(0, -overlap)
-                        }
-                    },
-                    contentAlignment = Alignment.TopCenter
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        ProfileAvatarOverlay(
-                            userName = uiState.userName,
-                            avatarModel = avatarModel,
-                            onEditClick = {
-                                if (uiState.isUserLoggedIn) {
-                                    onEditProfileClick()
-                                } else {
-                                    showAuthSheet = true
-                                }
-                            },
-                            modifier = Modifier.padding(top = 0.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // 3. Title & Subtitle
-                        uiState.managementError?.let { error ->
-                    Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                    TextButton(onClick = viewModel::retry) { Text("إعادة المحاولة") }
-                }
-                ProfileTitleHeader()
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // 4. Section 1 — الحساب
-                        ProfileGroupedSection(
-                            headerTitle = accountSectionText,
-                            headerIcon = Icons.Default.Person
-                        ) {
-                            ProfileSettingRow(
-                                title = editProfileText,
-                                subtitle = editProfileSubtitleText,
-                                icon = Icons.Default.Edit,
-                                onClick = {
-                                    if (uiState.isUserLoggedIn) {
-                                        onEditProfileClick()
-                                    } else {
-                                        showAuthSheet = true
-                                    }
-                                }
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = IhsanTheme.colors.divider
-                            )
-                            ProfileSettingRow(
-                                title = contributionHistoryTitleText,
-                                subtitle = stringResource(R.string.polish_contribution_history),
-                                icon = Icons.Default.FavoriteBorder,
-                                onClick = onNavigateToDonationHistory
-                            )
-                            ProfileSettingRow("عروضي", "إدارة عروض التبرع", icon = Icons.Default.FavoriteBorder,
-                                onClick = { onManageListings("OFFER") })
-                            ProfileSettingRow("طلباتي", "إدارة طلبات المساعدة", icon = Icons.Default.Person,
-                                onClick = { onManageListings("REQUEST") })
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // 5. Section 2 — المظهر والتفضيلات
-                        ProfileGroupedSection(
-                            headerTitle = appearanceSectionText,
-                            headerIcon = Icons.Default.Settings
-                        ) {
-                            ProfileSettingRow(
-                                title = allSettingsText,
-                                subtitle = allSettingsSubtitleText,
-                                icon = Icons.Default.Settings,
-                                onClick = onNavigateToSettings
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = IhsanTheme.colors.divider
-                            )
-                            ProfileSettingRow(
-                                title = darkModeText,
-                                subtitle = darkModeSubtitleText,
-                                icon = Icons.Default.DarkMode,
-                                onClick = { viewModel.setDarkMode(!uiState.isDarkMode) },
-                                trailingContent = {
-                                    Switch(
-                                        checked = uiState.isDarkMode,
-                                        onCheckedChange = { viewModel.setDarkMode(it) },
-                                        colors = SwitchDefaults.colors(
-                                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                            checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                            uncheckedThumbColor = IhsanTheme.colors.textSecondary,
-                                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                                        )
-                                    )
-                                }
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = IhsanTheme.colors.divider
-                            )
-                            ProfileSettingRow(
-                                title = previewSizeText,
-                                subtitle = previewSizeSubtitleText,
-                                customIconComposable = { FontIconAa() },
-                                onClick = { showFontSizeDialog = true }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // 6. Section 3 — الصلاة والقرآن
-                        ProfileGroupedSection(
-                            headerTitle = prayerQuranSectionText,
-                            headerIcon = Icons.Default.Mosque
-                        ) {
-                            ProfileSettingRow(
-                                title = prayerSettingsText,
-                                subtitle = prayerSettingsSubtitleText,
-                                icon = Icons.Default.Notifications,
-                                onClick = onNavigateToSettings
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = IhsanTheme.colors.divider
-                            )
-                            ProfileSettingRow(
-                                title = readingSettingsText,
-                                subtitle = readingSettingsSubtitleText,
-                                icon = Icons.Default.TextFields,
-                                onClick = { showFontSizeDialog = true }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // 7. Section 4 — الخصوصية والبيانات
-                        ProfileGroupedSection(
-                            headerTitle = privacySectionText,
-                            headerIcon = Icons.Default.Shield
-                        ) {
-                            ProfileSettingRow(
-                                title = localDataText,
-                                subtitle = localDataSubtitleText,
-                                icon = Icons.Default.Storage,
-                                onClick = { showLocalDataDialog = true }
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                thickness = 0.5.dp,
-                                color = IhsanTheme.colors.divider
-                            )
-                            ProfileSettingRow(
-                                title = aboutAppText,
-                                subtitle = aboutAppSubtitleText,
-                                icon = Icons.Default.Info,
-                                onClick = { showAboutDialog = true }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        ProfileVersionText(versionLabel = appVersion)
-
-                        // Bottom content breathing room for bottom bar
-                        Spacer(modifier = Modifier.height(IhsanTheme.dimens.contentBottomSpacing))
+                    val openProfile = {
+                        if (uiState.isUserLoggedIn) onEditProfileClick() else showAuthSheet = true
                     }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        ProfileAvatarOverlay(uiState.userName, openProfile, avatarModel = avatarModel)
+                        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                            Text(uiState.userName.ifBlank { "زائر" }, style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.polish_profile_subtitle), style = MaterialTheme.typography.bodySmall,
+                                color = IhsanTheme.colors.textSecondary)
+                        }
+                    }
+                    uiState.managementError?.let { error ->
+                        Text(error, color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = viewModel::retry) { Text("إعادة المحاولة") }
+                    }
+
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        IhsanBentoTile(Modifier.weight(1f), IhsanBentoTone.Brand, 28.dp, onClick = openProfile) {
+                            Icon(Icons.Default.Edit, null, tint = IhsanTheme.colors.goldOnBrand)
+                            Text(editProfileText, style = MaterialTheme.typography.titleMedium)
+                            Text(editProfileSubtitleText, style = MaterialTheme.typography.bodySmall,
+                                color = IhsanTheme.colors.onBrandMuted)
+                        }
+                        IhsanBentoTile(Modifier.weight(1f), IhsanBentoTone.Gold, 28.dp, onClick = onNavigateToDonationHistory) {
+                            Icon(Icons.Default.FavoriteBorder, null, tint = IhsanTheme.colors.goldContent)
+                            Text(contributionHistoryTitleText, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.polish_contribution_history), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // 4. Section 1 — الحساب
+                    ProfileGroupedSection(
+                        headerTitle = accountSectionText,
+                        headerIcon = Icons.Default.Person
+                    ) {
+                        ProfileSettingRow("عروضي", "إدارة عروض التبرع", icon = Icons.Default.FavoriteBorder,
+                            onClick = { onManageListings("OFFER") })
+                        ProfileSettingRow("طلباتي", "إدارة طلبات المساعدة", icon = Icons.Default.Person,
+                            onClick = { onManageListings("REQUEST") })
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // 5. Section 2 — المظهر والتفضيلات
+                    ProfileGroupedSection(
+                        headerTitle = appearanceSectionText,
+                        headerIcon = Icons.Default.Settings
+                    ) {
+                        ProfileSettingRow(
+                            title = allSettingsText,
+                            subtitle = allSettingsSubtitleText,
+                            icon = Icons.Default.Settings,
+                            onClick = onNavigateToSettings
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 0.5.dp,
+                            color = IhsanTheme.colors.divider
+                        )
+                        val renderedDark = IhsanTheme.isDark
+                        ProfileSettingRow(
+                            title = darkModeText,
+                            subtitle = darkModeSubtitleText,
+                            icon = Icons.Default.DarkMode,
+                            // Reflect the theme actually rendered: with "follow system" the stored flag is false even in dark mode.
+                            onClick = { viewModel.setDarkMode(!renderedDark) },
+                            trailingContent = {
+                                com.example.designsystem.component.IhsanSwitch(
+                                    checked = renderedDark,
+                                    onCheckedChange = null
+                                )
+                            }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 0.5.dp,
+                            color = IhsanTheme.colors.divider
+                        )
+                        ProfileSettingRow(
+                            title = previewSizeText,
+                            subtitle = previewSizeSubtitleText,
+                            customIconComposable = { FontIconAa() },
+                            onClick = { showFontSizeDialog = true }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // 6. Section 3 — الصلاة والقرآن
+                    ProfileGroupedSection(
+                        headerTitle = prayerQuranSectionText,
+                        headerIcon = Icons.Default.Mosque
+                    ) {
+                        ProfileSettingRow(
+                            title = prayerSettingsText,
+                            subtitle = prayerSettingsSubtitleText,
+                            icon = Icons.Default.Notifications,
+                            onClick = onNavigateToSettings
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 0.5.dp,
+                            color = IhsanTheme.colors.divider
+                        )
+                        ProfileSettingRow(
+                            title = readingSettingsText,
+                            subtitle = readingSettingsSubtitleText,
+                            icon = Icons.Default.TextFields,
+                            onClick = { showFontSizeDialog = true }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // 7. Section 4 — الخصوصية والبيانات
+                    ProfileGroupedSection(
+                        headerTitle = privacySectionText,
+                        headerIcon = Icons.Default.Shield
+                    ) {
+                        ProfileSettingRow(
+                            title = localDataText,
+                            subtitle = localDataSubtitleText,
+                            icon = Icons.Default.Storage,
+                            onClick = { showLocalDataDialog = true }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 0.5.dp,
+                            color = IhsanTheme.colors.divider
+                        )
+                        ProfileSettingRow(title = "الدعم والمساعدة", subtitle = "دليل الاستخدام والتواصل وحول التطبيق",
+                            icon = Icons.Default.Info, onClick = onNavigateToSupport)
+                        ProfileSettingRow(
+                            title = aboutAppText,
+                            subtitle = aboutAppSubtitleText,
+                            icon = Icons.Default.Info,
+                            onClick = { showAboutDialog = true }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    ProfileVersionText(versionLabel = appVersion)
+
+                    // Bottom content breathing room for bottom bar
+                    Spacer(modifier = Modifier.height(IhsanTheme.dimens.contentBottomSpacing))
                 }
             }
 

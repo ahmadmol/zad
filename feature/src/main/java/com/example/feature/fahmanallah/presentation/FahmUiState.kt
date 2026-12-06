@@ -4,6 +4,7 @@ import com.example.feature.fahmanallah.domain.model.FahmEpisode
 import com.example.feature.fahmanallah.domain.model.FahmJourneyProgress
 import com.example.feature.fahmanallah.domain.model.FahmStation
 
+@androidx.compose.runtime.Immutable
 data class FahmMainUiState(
     val busy: Boolean = false, val actionError: String? = null,
     val isLoading: Boolean = false,
@@ -14,6 +15,7 @@ data class FahmMainUiState(
     val error: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class FahmEpisodesUiState(
     val isLoading: Boolean = false,
     val selectedTab: Int = 0, // 0 = جميع الدروس, 1 = منازل الروح, 2 = المحفوظة
@@ -23,6 +25,7 @@ data class FahmEpisodesUiState(
     val error: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class FahmEpisodeDetailUiState(
     val busy: Boolean = false, val actionError: String? = null,
     val isLoading: Boolean = false,
@@ -33,6 +36,7 @@ data class FahmEpisodeDetailUiState(
     val error: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class FahmSearchUiState(
     val query: String = "",
     val isLoading: Boolean = false,
@@ -40,6 +44,7 @@ data class FahmSearchUiState(
     val error: String? = null
 )
 
+@androidx.compose.runtime.Immutable
 data class FahmSavedUiState(
     val isLoading: Boolean = true, val error: String? = null,
     val selectedTab: Int = 0, // 0 = الدروس المحفوظة, 1 = مشاهدة لاحقاً
@@ -47,6 +52,7 @@ data class FahmSavedUiState(
     val watchLaterEpisodes: List<FahmEpisode> = emptyList()
 )
 
+@androidx.compose.runtime.Immutable
 data class FahmSettingsUiState(
     val dailyNotificationsEnabled: Boolean = true,
     val journeyRemindersEnabled: Boolean = true,

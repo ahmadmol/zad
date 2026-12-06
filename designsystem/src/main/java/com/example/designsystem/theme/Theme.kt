@@ -27,19 +27,19 @@ import androidx.core.view.WindowCompat
 
 private val ColorScrimLight = androidx.compose.ui.graphics.Color(0x52000000)
 
-private val DarkColorScheme = darkColorScheme(
-    primary = DarkInteractivePrimary,
-    onPrimary = OnDarkInteractivePrimary,
+internal val DarkColorScheme = darkColorScheme(
+    primary = DarkGoldAccent,
+    onPrimary = OnSurfaceDark,
     primaryContainer = DarkInteractivePrimaryContainer,
     onPrimaryContainer = DarkHeading,
     secondary = DarkAccentMint,
     onSecondary = DarkBackground,
     secondaryContainer = DarkInteractivePrimaryContainer,
     onSecondaryContainer = DarkOnSurface,
-    tertiary = DarkSurfaceWarm,
-    onTertiary = DarkOnSurface,
-    tertiaryContainer = DarkSurfaceElevated,
-    onTertiaryContainer = DarkOnSurface,
+    tertiary = GoldInkOnBrand,
+    onTertiary = DarkBackground,
+    tertiaryContainer = DarkSurfaceWarm,
+    onTertiaryContainer = GoldInkOnBrand,
     background = DarkBackground,
     onBackground = DarkHeading,
     surface = DarkSurface,
@@ -66,23 +66,24 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerHighest = DarkSurfaceMuted
 )
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = PrimaryTeal,
-    onPrimary = OnPrimaryWhite,
+    onPrimary = BackgroundCream,
     primaryContainer = PrimaryContainerTeal,
     onPrimaryContainer = OnPrimaryContainerTeal,
-    secondary = SecondaryTeal,
-    onSecondary = OnSecondaryTeal,
-    secondaryContainer = SecondaryContainerTeal,
-    onSecondaryContainer = OnSecondaryContainerTeal,
-    tertiary = TertiaryCream,
-    onTertiary = OnTertiaryTeal,
-    tertiaryContainer = TertiaryContainerWhite,
-    onTertiaryContainer = OnPrimaryContainerTeal,
+    secondary = BrandHighlight,
+    onSecondary = BackgroundCream,
+    secondaryContainer = PrimaryContainerTeal,
+    onSecondaryContainer = PrimaryTeal,
+    tertiary = GoldInk,
+    onTertiary = SurfaceWhite,
+    tertiaryContainer = LightGoldSoft,
+    onTertiaryContainer = GoldInk,
     background = BackgroundCream,
     onBackground = OnBackgroundDark,
     surface = SurfaceWhite,
     onSurface = OnSurfaceDark,
+    surfaceTint = Color.Transparent,
     surfaceVariant = SurfaceVariantLight,
     onSurfaceVariant = OnSurfaceVariantGrey,
     outline = OutlineGrey,
@@ -93,10 +94,10 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = OnErrorContainerLight,
     scrim = ColorScrimLight,
     surfaceContainerLowest = SurfaceWhite,
-    surfaceContainerLow = Neutral50,
+    surfaceContainerLow = SurfaceWhite,
     surfaceContainer = SurfaceWhite,
-    surfaceContainerHigh = Neutral100,
-    surfaceContainerHighest = Neutral200
+    surfaceContainerHigh = SurfaceVariantLight,
+    surfaceContainerHighest = SurfaceVariantLight
 )
 
 object IhsanTheme {
@@ -155,6 +156,7 @@ private val IhsanShapes = Shapes(
 fun IhsanTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    palette: IhsanPalette = IhsanPalette.EMERALD,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -164,8 +166,8 @@ fun IhsanTheme(
         }
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
-    }
-    val semanticColors = if (darkTheme) DarkIhsanSemanticColors else LightIhsanSemanticColors
+    }.withPalette(palette, darkTheme)
+    val semanticColors = ihsanSemanticColors(palette, darkTheme)
 
     val view = LocalView.current
     val heroCoverage = remember { mutableStateOf(false) }
@@ -175,8 +177,13 @@ fun IhsanTheme(
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             // Transparent status bar for seamless edge-to-edge header blending
             val systemSurface = semanticColors.surfaceBase
-            window.statusBarColor = Color.Transparent.toArgb()
-            window.navigationBarColor = systemSurface.toArgb()
+            // Android 15+ enforces edge-to-edge and ignores these setters; earlier versions still need them.
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                @Suppress("DEPRECATION")
+                window.statusBarColor = Color.Transparent.toArgb()
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = systemSurface.toArgb()
+            }
             WindowCompat.setDecorFitsSystemWindows(window, false)
             val controller = WindowCompat.getInsetsController(window, view)
             controller.isAppearanceLightStatusBars = lightStatusBarIcons

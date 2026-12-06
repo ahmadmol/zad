@@ -103,6 +103,7 @@ class RefreshHomeDashboardFailureTest {
         )
         override suspend fun increment(activityId: String) = Result.success(Unit)
         override suspend fun markComplete(activityId: String) = Result.success(Unit)
+        override suspend fun toggleComplete(activityId: String) = Result.success(Unit)
         override suspend fun resetIfRequired() = resetResult
     }
 

@@ -26,6 +26,7 @@ class PrayerReconciliationRecoveryTest {
         every {locations.observeLocation()} returns location
         every {preferences.observeSettings()} returns settings
         every {gateway.observePermissionState()} returns permission
+        every {gateway.refreshPermissionState()} just Runs
         return ReconcilePrayerScheduleUseCase(locations,preferences,AdhanPrayerCalculator(),gateway,
             mockk<PrayerEventRepository>(relaxUnitFun=true),
             PrayerClock(Clock.fixed(Instant.parse("2026-11-02T00:00:00Z"),ZoneId.of("Asia/Damascus"))),status)

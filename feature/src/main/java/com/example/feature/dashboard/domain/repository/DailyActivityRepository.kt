@@ -10,5 +10,8 @@ interface DailyActivityRepository {
 
     suspend fun markComplete(activityId: String): Result<Unit>
 
+    /** Completes an incomplete activity, or clears today's count when already complete. */
+    suspend fun toggleComplete(activityId: String): Result<Unit>
+
     suspend fun resetIfRequired(): Result<Unit>
 }

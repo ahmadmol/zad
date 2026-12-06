@@ -263,7 +263,7 @@ private fun QuickNavCard(
 
             Text(
                 text = title,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent
             )

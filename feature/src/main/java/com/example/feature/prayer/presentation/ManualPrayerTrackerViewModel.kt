@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.withLock
 import com.example.feature.statistics.domain.PrayerTrackerStatsCalculator
 import com.example.feature.statistics.presentation.PrayerTrackerWeekStats
 
+@androidx.compose.runtime.Immutable
 data class ManualPrayerTrackerUiState(
     val date: LocalDate = LocalDate.now(),
     val trackable: List<PrayerName> = TrackablePrayers.all,

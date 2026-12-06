@@ -20,12 +20,14 @@ class DailyActivityCounterRecoveryTest {
         id=id,text="synthetic",category=category,targetCount=0,currentCount=900,dailyProgress=count,lastUpdatedDate=day)
     private fun repository(prefDay:String,prefCount:Int,rows:List<ZikrEntity>):DailyActivityRepositoryImpl {
         every {prefs.dailyActivitySnapshot} returns flowOf(prefDay to mapOf(DailyActivityIds.TASBEEH to prefCount))
+        every {prefs.dailyCompletedDates} returns flowOf(emptySet())
         every {dao.getAllAzkar()} returns flowOf(rows)
         return DailyActivityRepositoryImpl(prefs,clock,dao)
     }
     @Test fun `home recovers committed daily taps when the secondary summary was not saved`()=runTest {
         val home=repository("2026-11-02",0,listOf(row(1,"2026-11-02",7))).observeToday().first()
         assertEquals(7,home.items.single {it.id==DailyActivityIds.TASBEEH}.currentCount)
+        assertTrue(home.completedDates.isEmpty())
         coVerify(exactly=0) {prefs.incrementDailyActivityCount(any(),any())}
         coVerify(exactly=0) {dao.incrementCounterAndStat(any(),any())}
     }

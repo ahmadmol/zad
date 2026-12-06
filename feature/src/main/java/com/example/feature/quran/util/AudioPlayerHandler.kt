@@ -159,14 +159,18 @@ class AudioPlayerHandler(context: Context, private val repository: QuranReposito
         if (position.verseNumber !in 1..surah.totalVerses) return@withLock false
         val local = repo.getLocalAyahPath(position.surahId, position.verseNumber, position.readerId)
         if (expected != null && _currentRecitation.value != expected) return@withLock false
-        val url = QuranAudioSourceResolver.selectInitialSource(local,
-            QuranAudioSourceResolver.remoteUrl(position.readerId, position.surahId, position.verseNumber))
+        // File checks touch disk; keep them off the main thread during continuous playback.
+        val url = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            QuranAudioSourceResolver.selectInitialSource(local,
+                QuranAudioSourceResolver.remoteUrl(position.readerId, position.surahId, position.verseNumber))
+        }
         val accepted = playAyah(url, position)
         if (accepted) repo.saveLastRead(position.surahId, position.verseNumber)
         accepted
     }
 
-    suspend fun playNext(from: RecitationPosition? = _currentRecitation.value): Boolean {
+    /** [readerId] overrides the reciter, so a reciter picked while paused applies to the next ayah. */
+    suspend fun playNext(from: RecitationPosition? = _currentRecitation.value, readerId: String? = null): Boolean {
         val current = from ?: return false
         val startingIdentity = _currentRecitation.value
         if (startingIdentity != null && startingIdentity != current) return false
@@ -176,10 +180,10 @@ class AudioPlayerHandler(context: Context, private val repository: QuranReposito
             current.surahId < 114 -> current.copy(surahId = current.surahId + 1, verseNumber = 1)
             else -> { pause(); return false }
         }
-        return playPosition(next, expected = startingIdentity)
+        return playPosition(readerId?.let { next.copy(readerId = it) } ?: next, expected = startingIdentity)
     }
 
-    suspend fun playPrevious(from: RecitationPosition? = _currentRecitation.value): Boolean {
+    suspend fun playPrevious(from: RecitationPosition? = _currentRecitation.value, readerId: String? = null): Boolean {
         val current = from ?: return false
         val previous = when {
             current.verseNumber > 1 -> current.copy(verseNumber = current.verseNumber - 1)
@@ -187,7 +191,7 @@ class AudioPlayerHandler(context: Context, private val repository: QuranReposito
                 verseNumber = repository?.getSurahById(current.surahId - 1)?.totalVerses ?: return false)
             else -> return false
         }
-        return playPosition(previous)
+        return playPosition(readerId?.let { previous.copy(readerId = it) } ?: previous)
     }
 
     fun togglePlay() {

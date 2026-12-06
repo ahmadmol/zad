@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.*
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+@androidx.compose.runtime.Immutable
 data class HadithUiState(
     val hadiths: List<Hadith> = emptyList(),
     val isLoading: Boolean = false,

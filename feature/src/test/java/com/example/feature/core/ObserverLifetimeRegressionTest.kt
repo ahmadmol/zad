@@ -31,7 +31,7 @@ class ObserverLifetimeRegressionTest {
         var active=0
         val repo=mockk<AsmaRepository>(relaxUnitFun=true)
         every {repo.getAllAsma()} returns flow {active++;try {emit(emptyList());awaitCancellation()} finally {active--}}
-        val vm=managed(AsmaViewModel::class.java){AsmaViewModel(repo,mockk())};runCurrent()
+        val vm=managed(AsmaViewModel::class.java){AsmaViewModel(repo)};runCurrent()
         assertEquals(1,active);vm.onAction(AsmaAction.OnRetry);runCurrent();assertEquals(1,active)
         store.clear();runCurrent();assertEquals(0,active)
     }

@@ -42,10 +42,8 @@ import com.example.designsystem.component.IhsanLoadingState
 import com.example.designsystem.component.IhsanSearchBar
 import com.example.designsystem.component.IhsanTopBar
 import com.example.designsystem.component.IhsanTopBarStyle
+import com.example.designsystem.theme.IhsanSemanticColors
 import com.example.designsystem.theme.IhsanTheme
-import com.example.designsystem.theme.DarkGoldAccent
-import com.example.designsystem.theme.DarkWarning
-import com.example.designsystem.theme.DarkSurfaceWarm
 import com.example.feature.R
 import com.example.feature.duas.domain.model.Dua
 import com.example.feature.duas.presentation.DuaSections
@@ -61,7 +59,6 @@ fun DuaScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = IhsanTheme.colors
-    val isDark = IhsanTheme.isDark
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
@@ -179,9 +176,6 @@ fun DuaScreen(
                                 items(uiState.duas, key = { it.id }) { dua ->
                                     DuaCardItem(
                                         dua = dua,
-                                        isDark = isDark,
-                                        surfaceMint = colors.surfaceMint,
-                                        primaryColor = IhsanTheme.colors.accentContent,
                                         onClick = { onDuaClick(dua.id) },
                                         onToggleFavorite = {
                                             viewModel.onAction(
@@ -245,22 +239,13 @@ private fun DuaCategoryChips(
 @Composable
 private fun DuaCardItem(
     dua: Dua,
-    isDark: Boolean,
-    surfaceMint: Color,
-    primaryColor: Color,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = IhsanTheme.colors
-    val iconStyle = remember(dua.category, dua.title, isDark, surfaceMint, primaryColor) {
-        getDuaIconStyle(
-            category = dua.category,
-            title = dua.title,
-            isDark = isDark,
-            surfaceMint = surfaceMint,
-            primaryColor = primaryColor
-        )
+    val iconStyle = remember(dua.category, dua.title, colors) {
+        getDuaIconStyle(category = dua.category, title = dua.title, colors = colors)
     }
 
     Card(
@@ -324,8 +309,7 @@ private fun DuaCardItem(
                     Text(
                         text = dua.source,
                         style = MaterialTheme.typography.labelSmall,
-                        color = colors.textSecondaryMuted,
-                        fontSize = 11.sp
+                        color = colors.textSecondaryMuted
                     )
                 }
             }
@@ -364,29 +348,16 @@ private fun WordOfTheDayCard(
     modifier: Modifier = Modifier
 ) {
     val colors = IhsanTheme.colors
-    val isDark = IhsanTheme.isDark
 
-    val cardBgBrush = if (isDark) {
-        Brush.horizontalGradient(
-            colors = listOf(
-                colors.surfaceMint,
-                colors.surfaceElevated
-            )
-        )
-    } else {
-        Brush.horizontalGradient(
-            colors = listOf(
-                Color(0xFFE8F5E9),
-                Color(0xFFE0F2F1)
-            )
-        )
-    }
+    val cardBgBrush = Brush.horizontalGradient(
+        colors = listOf(colors.surfaceMint, colors.surfaceElevated)
+    )
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        border = BorderStroke(1.dp, if (isDark) colors.borderSubtle else Color(0xFFA5D6A7).copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, colors.borderSubtle),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(
@@ -451,52 +422,22 @@ private data class DuaIconStyle(
 private fun getDuaIconStyle(
     category: String,
     title: String,
-    isDark: Boolean,
-    surfaceMint: Color,
-    primaryColor: Color
+    colors: IhsanSemanticColors
 ): DuaIconStyle {
-    return when {
-        category.contains("قرآن") || title.contains("قرآن") -> DuaIconStyle(
-            icon = Icons.AutoMirrored.Filled.MenuBook,
-            backgroundColor = if (isDark) surfaceMint else Color(0xFFE8F5E9),
-            iconTint = if (isDark) primaryColor else Color(0xFF2E7D32)
-        )
-        category.contains("سنة") || category.contains("نبوية") || title.contains("استخارة") -> DuaIconStyle(
-            icon = Icons.Default.Mosque,
-            backgroundColor = if (isDark) surfaceMint else Color(0xFFE0F2F1),
-            iconTint = if (isDark) primaryColor else Color(0xFF00695C)
-        )
-        category.contains("صباح") || title.contains("صباح") -> DuaIconStyle(
-            icon = Icons.Default.WbSunny,
-            backgroundColor = if (isDark) DarkSurfaceWarm else Color(0xFFFFF8E1),
-            iconTint = if (isDark) DarkGoldAccent else Color(0xFFF57F17)
-        )
-        category.contains("مساء") || category.contains("نوم") || title.contains("مساء") -> DuaIconStyle(
-            icon = Icons.Default.NightsStay,
-            backgroundColor = if (isDark) surfaceMint else Color(0xFFE3F2FD),
-            iconTint = if (isDark) primaryColor else Color(0xFF1976D2)
-        )
-        category.contains("هم") || category.contains("حزن") || category.contains("شدائد") -> DuaIconStyle(
-            icon = Icons.Default.VolunteerActivism,
-            backgroundColor = if (isDark) surfaceMint else Color(0xFFEDE7F6),
-            iconTint = if (isDark) primaryColor else Color(0xFF5E35B1)
-        )
-        category.contains("سفر") -> DuaIconStyle(
-            icon = Icons.Default.Explore,
-            backgroundColor = if (isDark) DarkSurfaceWarm else Color(0xFFFFF3E0),
-            iconTint = if (isDark) DarkWarning else Color(0xFFE65100)
-        )
-        category.contains("رزق") -> DuaIconStyle(
-            icon = Icons.Default.Spa,
-            backgroundColor = if (isDark) surfaceMint else Color(0xFFF1F8E9),
-            iconTint = if (isDark) primaryColor else Color(0xFF558B2F)
-        )
-        else -> DuaIconStyle(
-            icon = Icons.Default.FormatQuote,
-            backgroundColor = surfaceMint,
-            iconTint = primaryColor
-        )
+    // V2.0 uses two tile families only: emerald (brand) and gold. Off-palette Material hues removed.
+    val brandTile = colors.surfaceMint to colors.accentContent
+    val goldTile = colors.surfaceWarm to colors.goldContent
+    val (icon, tile) = when {
+        category.contains("قرآن") || title.contains("قرآن") -> Icons.AutoMirrored.Filled.MenuBook to brandTile
+        category.contains("سنة") || category.contains("نبوية") || title.contains("استخارة") -> Icons.Default.Mosque to brandTile
+        category.contains("صباح") || title.contains("صباح") -> Icons.Default.WbSunny to goldTile
+        category.contains("مساء") || category.contains("نوم") || title.contains("مساء") -> Icons.Default.NightsStay to brandTile
+        category.contains("هم") || category.contains("حزن") || category.contains("شدائد") -> Icons.Default.VolunteerActivism to goldTile
+        category.contains("سفر") -> Icons.Default.Explore to goldTile
+        category.contains("رزق") -> Icons.Default.Spa to brandTile
+        else -> Icons.Default.FormatQuote to brandTile
     }
+    return DuaIconStyle(icon = icon, backgroundColor = tile.first, iconTint = tile.second)
 }
 
 @Composable
