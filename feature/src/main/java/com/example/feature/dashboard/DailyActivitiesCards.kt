@@ -158,7 +158,7 @@ internal fun DailyActivityGridCard(
                 if (activity.isCompleted) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "تم الإنجاز - اضغط لتحديث الحالة",
+                        contentDescription = stringResource(R.string.ui_daily_activities_cards_95c8587f),
                         modifier = Modifier.size(24.dp),
                         tint = colors.success
                     )
@@ -173,7 +173,7 @@ internal fun DailyActivityGridCard(
                         )
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "تسجيل الإنجاز",
+                            contentDescription = stringResource(R.string.ui_daily_activities_cards_b81f2b03),
                             modifier = Modifier.size(12.dp),
                             tint = colors.textSecondary.copy(alpha = 0.5f)
                         )

@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 private const val SPLASH_DELAY_MS = 1_500L
 
@@ -86,7 +88,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
-                text = "شارك الخير مع مجتمعك",
+                text = stringResource(R.string.ui_splash_screen_86fba2d8),
                 modifier = Modifier.padding(top = 8.dp),
                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                 fontSize = 14.sp

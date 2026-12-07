@@ -23,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Notifications
@@ -31,6 +31,10 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.StarRate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,6 +77,18 @@ fun SettingsScreen(
 
     var showFontSizeSlider by remember { mutableStateOf(false) }
     var showCitySheet by remember { mutableStateOf(false) }
+    var showSourcesDialog by remember { mutableStateOf(false) }
+    val appVersion = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull().orEmpty()
+    }
+    val defaultSoundLabel = stringResource(R.string.settings_adhan_sound_default)
+    // RingtoneManager reads a ContentProvider; resolve the title once per URI, not on every recomposition.
+    val soundName = remember(uiState.adhanSoundUri, defaultSoundLabel) {
+        uiState.adhanSoundUri?.let { uri ->
+            runCatching { RingtoneManager.getRingtone(context, Uri.parse(uri))?.getTitle(context) }.getOrNull()
+        } ?: defaultSoundLabel
+    }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         onAction(SettingsAction.SetMorningReminder(granted))
         if (!granted) com.example.feature.core.notification.UserMessageNotifier.notify(context, "لم يُمنح إذن الإشعارات؛ التذكيرات غير مفعلة")
@@ -106,7 +122,7 @@ fun SettingsScreen(
         IhsanTopBar(
             title = stringResource(R.string.settings_title),
             subtitle = stringResource(R.string.settings_subtitle),
-            style = IhsanTopBarStyle.Hero, backgroundImageRes = com.example.feature.R.drawable.ihsan_home_hero_background,
+            style = IhsanTopBarStyle.Surface,
             onNavigateBack = onBack
         )
 
@@ -125,7 +141,7 @@ fun SettingsScreen(
                     CircularProgressIndicator(color = IhsanTheme.colors.accentContent)
                 }
             } else if (uiState.error != null) {
-                com.example.designsystem.component.IhsanErrorState("تعذر تحميل الإعدادات", message = uiState.error,
+                com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_settings_screen_bd2bf4b8), message = uiState.error,
                     retryLabel = "إعادة المحاولة", onRetry = { onAction(SettingsAction.Retry) })
             } else {
                 Column(
@@ -151,7 +167,7 @@ fun SettingsScreen(
                             SettingsClickableRow(
                                 icon = Icons.Default.TextFields,
                                 title = stringResource(R.string.font_size_scope_label),
-                                subtitle = "${uiState.fontSize.toInt()} نقطة",
+                                subtitle = stringResource(R.string.ui_profile_screen_04ea882d, uiState.fontSize.toInt()),
                                 onClick = { showFontSizeSlider = !showFontSizeSlider }
                             )
 
@@ -173,7 +189,7 @@ fun SettingsScreen(
                                             color = IhsanTheme.colors.textSecondary
                                         )
                                         Text(
-                                            text = "${uiState.fontSize.toInt()} نقطة",
+                                            text = stringResource(R.string.ui_profile_screen_04ea882d, uiState.fontSize.toInt()),
                                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                             color = IhsanTheme.colors.textPrimary
                                         )
@@ -207,10 +223,6 @@ fun SettingsScreen(
                     SettingsSection(title = stringResource(R.string.settings_section_notifications)) {
                         CardGroup {
                             // Adhan Sound Picker Row
-                            val soundName = uiState.adhanSoundUri?.let { uri ->
-                                RingtoneManager.getRingtone(context, Uri.parse(uri))?.getTitle(context)
-                            } ?: stringResource(R.string.settings_adhan_sound_default)
-
                             SettingsClickableRow(
                                 icon = Icons.Default.Notifications,
                                 title = stringResource(R.string.settings_adhan_sound_title),
@@ -229,7 +241,9 @@ fun SettingsScreen(
                                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                                     }
-                                    soundPickerLauncher.launch(intent)
+                                    runCatching { soundPickerLauncher.launch(intent) }.onFailure {
+                                        com.example.feature.core.notification.UserMessageNotifier.notify(context, context.getString(R.string.ui_settings_screen_faa32ea7))
+                                    }
                                 }
                             )
 
@@ -239,7 +253,7 @@ fun SettingsScreen(
                             SettingsSwitchRow(
                                 icon = Icons.Default.Vibration,
                                 title = stringResource(R.string.vibration_label),
-                                subtitle = if (uiState.isVibrationEnabled) "مفعل" else "معطل",
+                                subtitle = if (uiState.isVibrationEnabled) stringResource(R.string.ui_settings_screen_1b388b1d) else stringResource(R.string.ui_settings_screen_01813f1f),
                                 checked = uiState.isVibrationEnabled,
                                 onCheckedChange = { onAction(SettingsAction.SetVibration(it)) }
                             )
@@ -262,15 +276,31 @@ fun SettingsScreen(
                         }
                     }
 
-                    SettingsSection(title = "اللغة") {
+                    SettingsSection(title = stringResource(R.string.ui_settings_screen_d76522a0)) {
                         CardGroup { Text(stringResource(R.string.ui_settings_screen_cf29a19e), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge) }
                     }
-                    SettingsSection(title = "الصلاة والموقع") {
+                    // --- SECTION 3: الصلاة والموقع ---
+                    SettingsSection(title = stringResource(R.string.settings_section_prayer_location)) {
                         CardGroup {
-                            SettingsClickableRow(Icons.Default.AccessTime, "إعدادات الصلاة", "طريقة الحساب والتنبيهات والمدينة", onPrayerSettings)
+                            SettingsClickableRow(
+                                icon = Icons.Default.AccessTime,
+                                title = stringResource(R.string.settings_prayer_title),
+                                subtitle = stringResource(R.string.settings_prayer_subtitle),
+                                onClick = onPrayerSettings
+                            )
+
+                            HorizontalDivider(color = IhsanTheme.colors.divider)
+
+                            SettingsClickableRow(
+                                icon = Icons.Default.Place,
+                                title = stringResource(R.string.settings_location_title),
+                                subtitle = uiState.locationCity.ifBlank { stringResource(R.string.default_city) },
+                                onClick = { showCitySheet = true }
+                            )
                         }
                     }
-                    SettingsSection(title = "الخصوصية والبيانات المحلية") {
+
+                    SettingsSection(title = stringResource(R.string.settings_section_privacy)) {
                         CardGroup {
                             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.ui_settings_screen_4fef2ed0), style = MaterialTheme.typography.titleMedium)
@@ -279,24 +309,10 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    SettingsSection(title = "الدعم وحول التطبيق") {
-                        CardGroup { SettingsClickableRow(Icons.Default.Share, "الدعم والمساعدة", "دليل الاستخدام والأسئلة الشائعة وحول إحسان", onSupport) }
-                    }
 
-                    // --- SECTION 3: عام ---
+                    // --- SECTION 4: عام ---
                     SettingsSection(title = stringResource(R.string.settings_section_general)) {
                         CardGroup {
-                            // Location Row
-                            SettingsClickableRow(
-                                icon = Icons.Default.Place,
-                                title = stringResource(R.string.settings_location_title),
-                                subtitle = uiState.locationCity.ifBlank { stringResource(R.string.default_city) },
-                                onClick = { showCitySheet = true }
-                            )
-
-                            HorizontalDivider(color = IhsanTheme.colors.divider)
-
-                            // Share App Row
                             SettingsClickableRow(
                                 icon = Icons.Default.Share,
                                 title = stringResource(R.string.settings_share_app_title),
@@ -304,11 +320,71 @@ fun SettingsScreen(
                                 onClick = {
                                     val sendIntent = Intent().apply {
                                         action = Intent.ACTION_SEND
-                                        putExtra(Intent.EXTRA_TEXT, context.getString(R.string.settings_share_message))
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            context.getString(
+                                                R.string.settings_share_message_with_link,
+                                                com.example.feature.core.util.storeListingWebUrl(context.packageName)
+                                            )
+                                        )
                                         type = "text/plain"
                                     }
                                     com.example.feature.core.util.openExternalActivity(context, Intent.createChooser(sendIntent, null))
                                 }
+                            )
+
+                            HorizontalDivider(color = IhsanTheme.colors.divider)
+
+                            SettingsClickableRow(
+                                icon = Icons.Outlined.StarRate,
+                                title = stringResource(R.string.settings_rate_app_title),
+                                subtitle = stringResource(R.string.settings_rate_app_subtitle),
+                                onClick = { com.example.feature.core.util.openStoreListing(context) }
+                            )
+                        }
+                    }
+
+                    // --- SECTION 5: الدعم وحول التطبيق ---
+                    SettingsSection(title = stringResource(R.string.settings_section_support_about)) {
+                        CardGroup {
+                            SettingsClickableRow(
+                                icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                                title = stringResource(R.string.settings_support_title),
+                                subtitle = stringResource(R.string.settings_support_subtitle),
+                                onClick = onSupport
+                            )
+
+                            HorizontalDivider(color = IhsanTheme.colors.divider)
+
+                            SettingsClickableRow(
+                                icon = Icons.AutoMirrored.Outlined.LibraryBooks,
+                                title = stringResource(R.string.settings_sources_title),
+                                subtitle = stringResource(R.string.settings_sources_subtitle),
+                                onClick = { showSourcesDialog = true }
+                            )
+                        }
+                    }
+
+                    if (appVersion.isNotBlank()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                                .semantics(mergeDescendants = true) {},
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = IhsanTheme.colors.textSecondary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.settings_version_label, appVersion),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = IhsanTheme.colors.textSecondary
                             )
                         }
                     }
@@ -330,6 +406,9 @@ fun SettingsScreen(
         )
     }
 
+    if (showSourcesDialog) {
+        com.example.feature.core.presentation.ContentAttributionsDialog { showSourcesDialog = false }
+    }
 }
 
 @Composable
@@ -439,7 +518,7 @@ private fun SettingsClickableRow(
         }
 
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = IhsanTheme.colors.textSecondary,
             modifier = Modifier.size(20.dp)

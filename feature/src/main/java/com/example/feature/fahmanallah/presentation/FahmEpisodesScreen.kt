@@ -95,7 +95,7 @@ fun FahmEpisodesScreen(
                     )
                     Text(
                         text = stringResource(R.string.ui_fahm_about_screen_8323597d),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -190,7 +190,7 @@ fun FahmEpisodesScreen(
         // Episode List (Displaying all 29 episodes or tab selection)
         if(state.isLoading) { com.example.designsystem.component.IhsanLoadingState(); return@Column }
         if(state.error != null) {
-            com.example.designsystem.component.IhsanErrorState("تعذر قراءة الدروس",message=state.error!!,onRetry=viewModel::reload)
+            com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_fahm_episodes_screen_ed21fc02),message=state.error!!,onRetry=viewModel::reload)
             return@Column
         }
         val displayedEpisodes = remember(state.episodes, state.savedEpisodes, state.selectedTab, filterQuery) {
@@ -207,13 +207,13 @@ fun FahmEpisodesScreen(
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .fillMaxSize(),
+                contentPadding = com.example.designsystem.component.ihsanListContentPadding(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (displayedEpisodes.isEmpty()) item {
                 com.example.designsystem.component.IhsanEmptyState(
-                    title=if (filterQuery.isNotBlank()) "لا توجد دروس مطابقة" else "لا توجد دروس في هذه القائمة",
+                    title=if (filterQuery.isNotBlank()) stringResource(R.string.ui_fahm_episodes_screen_a7d91086) else stringResource(R.string.ui_fahm_episodes_screen_97b5db24),
                     message=if (filterQuery.isNotBlank()) "جرّب كلمة أخرى أو امسح البحث." else "يمكنك حفظ الدروس من قائمة الدروس للرجوع إليها هنا.",
                     primaryActionLabel=if (filterQuery.isNotBlank()) "مسح البحث" else null,
                     onPrimaryAction=if (filterQuery.isNotBlank()) ({filterQuery=""}) else null)

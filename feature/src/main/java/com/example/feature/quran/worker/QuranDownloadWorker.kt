@@ -51,12 +51,25 @@ class QuranDownloadWorker(
                 downloadedCount++
                 setProgress(workDataOf("progress" to (downloadedCount * 100 / total)))
             } catch (error: TransientQuranDownloadException) {
-                return Result.retry()
+                // Bounded: an endlessly re-enqueued job would show "waiting for network" forever while online.
+                return if (runAttemptCount + 1 >= MAX_ATTEMPTS) {
+                    Result.failure(workDataOf("error" to "تعذر تنزيل التلاوة بعد عدة محاولات؛ أعد المحاولة لاحقًا"))
+                } else {
+                    Result.retry()
+                }
             } catch (error: PermanentQuranDownloadException) {
                 return Result.failure(workDataOf("error" to (error.message ?: "Download failed")))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                return Result.failure(workDataOf("error" to "تعذر حفظ ملف التلاوة على الجهاز"))
             }
         }
 
         return Result.success(workDataOf("progress" to 100))
+    }
+
+    private companion object {
+        const val MAX_ATTEMPTS = 5
     }
 }

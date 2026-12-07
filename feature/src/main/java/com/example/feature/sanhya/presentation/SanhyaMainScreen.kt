@@ -47,6 +47,8 @@ import com.example.feature.sanhya.presentation.components.QuranStoryCard
 import com.example.feature.sanhya.presentation.components.StoryEmptyState
 import com.example.feature.sanhya.presentation.components.StorySearchBar
 import com.example.feature.sanhya.presentation.components.StoryTagChip
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,11 +74,11 @@ fun SanhyaMainScreen(
     ) {
         com.example.designsystem.component.IhsanTopBar(
             title = "سنحيا بالقرآن",
-            subtitle = "قصص من القرآن.. نفهمها ونعيش معانيها",
+            subtitle = stringResource(R.string.ui_sanhya_main_screen_feb5ba8d),
             style = com.example.designsystem.component.IhsanTopBarStyle.Hero,
             onNavigateBack = onNavigateBack,
             actions = {
-                IconButton(onNavigateToWatchLater) { Icon(Icons.Default.WatchLater, "المشاهدة لاحقًا", tint = IhsanTheme.colors.accentContent) }
+                IconButton(onNavigateToWatchLater) { Icon(Icons.Default.WatchLater, stringResource(R.string.ui_nabi_ihsan_watch_later_screen_28af5013), tint = IhsanTheme.colors.accentContent) }
                 IconButton(onNavigateToFavorites) { Icon(Icons.Default.Favorite, "المفضلة", tint = IhsanTheme.colors.accentContent) }
                 IconButton(onNavigateToSettings) { Icon(Icons.Default.Settings, "الإعدادات", tint = IhsanTheme.colors.accentContent) }
             }
@@ -87,7 +89,7 @@ fun SanhyaMainScreen(
         val availableProgress = progress.values.filter { saved -> uiState.stories.any { story -> story.id == saved.parentId && story.episodes.any { it.id == saved.id } } }
         availableProgress.maxByOrNull { it.updatedAt }?.let { saved ->
             androidx.compose.material3.TextButton(onClick = { onStoryClick(saved.parentId) }) {
-                Text("استئناف آخر حلقة • ${saved.seconds} ثانية • ${availableProgress.count { it.completed }} إكمال مؤكد")
+                Text(stringResource(R.string.ui_nabi_ihsan_main_screen_88db0c35, saved.seconds, availableProgress.count { it.completed }))
             }
         }
         // Main Surface with Rounded Top Corners
@@ -108,7 +110,7 @@ fun SanhyaMainScreen(
                         query = uiState.searchQuery,
                         onQueryChange = viewModel::onSearchQueryChanged,
                         onFilterClick = { viewModel.setFilterSheetVisible(true) },
-                        placeholderText = "ابحث عن قصة، سورة، شخصية أو معنى..."
+                        placeholderText = stringResource(R.string.ui_sanhya_main_screen_e5e60e2e)
                     )
                 }
 
@@ -139,7 +141,7 @@ fun SanhyaMainScreen(
                 if (uiState.filteredStories.isEmpty()) {
                     StoryEmptyState(
                         title = "لا توجد نتائج",
-                        message = "لم نجد أي قصص مطابقة لبحثك، حاول استخدام كلمات أو تصنيفات أخرى.",
+                        message = stringResource(R.string.ui_sanhya_main_screen_6741f343),
                         onRetryClick = {
                             viewModel.onSearchQueryChanged("")
                             viewModel.onFilterStateChanged(StoryFilterState())
@@ -147,7 +149,7 @@ fun SanhyaMainScreen(
                     )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                        contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 0.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {

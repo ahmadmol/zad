@@ -41,7 +41,7 @@
     <string name="settings_data_management_sub">تُحفظ إعداداتك محليًا على هذا الجهاز</string>
     <string name="settings_share_app_title">مشاركة التطبيق</string>
     <string name="settings_clear_data_dialog_title">إعادة ضبط البيانات المحلية</string>
-    <string name="settings_clear_data_dialog_body">هل أنت متاكد من إعادة ضبط السجلات والبيانات المحلية؟</string>
+    <string name="settings_clear_data_dialog_body">هل أنت متأكد من إعادة ضبط السجلات والبيانات المحلية؟</string>
     <string name="settings_clear_data_confirm_btn">إعادة ضبط</string>
     <string name="reminders_title">التنبيهات</string>
     <string name="reminders_subtitle">ضبط مواعيد الأذكار اليومية</string>
@@ -293,4 +293,17 @@
     <string name="dua_tab_all">الكل</string>
     <string name="dua_tab_favorites">المفضلة</string>
     <string name="dua_load_failed">تعذر تحميل الأدعية. حاول مرة أخرى.</string>
+    <string name="settings_section_prayer_location">الصلاة والموقع</string>
+    <string name="settings_section_privacy">الخصوصية والبيانات المحلية</string>
+    <string name="settings_section_support_about">الدعم وحول التطبيق</string>
+    <string name="settings_prayer_title">إعدادات الصلاة</string>
+    <string name="settings_prayer_subtitle">طريقة الحساب والتنبيهات والمدينة</string>
+    <string name="settings_support_title">الدعم والمساعدة</string>
+    <string name="settings_support_subtitle">دليل الاستخدام والأسئلة الشائعة وحول إحسان</string>
+    <string name="settings_sources_title">المصادر والتراخيص</string>
+    <string name="settings_sources_subtitle">مصادر النص القرآني والحديث والصوتيات وتراخيصها</string>
+    <string name="settings_rate_app_title">قيّم التطبيق</string>
+    <string name="settings_rate_app_subtitle">رأيك يساعدنا على تحسين إحسان</string>
+    <string name="settings_version_label">إحسان · الإصدار %1$s</string>
+    <string name="settings_share_message_with_link">جرّب تطبيق «إحسان»: رفيقك اليومي للقرآن والصلاة والأذكار\n%1$s</string>
 </resources>

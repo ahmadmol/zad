@@ -100,15 +100,15 @@ fun EhsanHeaderBanner(
     onNotificationClick: (() -> Unit)? = null,
     onSearchClick: () -> Unit = {}
 ) {
-    com.example.designsystem.component.IhsanSkylineHeader(
+    com.example.designsystem.component.IhsanTopBar(
         title = "مجتمع إحسان",
         subtitle = stringResource(R.string.polish_community_hero).lineSequence().firstOrNull().orEmpty(),
-        location = cityName,
-        hijriDate = islamicDate,
-        showBrand = true,
-        compact = true,
-        onBack = onBack,
+        onNavigateBack = onBack,
         modifier = modifier,
+        bottomContent = {
+            val metadata = listOfNotNull(cityName, islamicDate).filter { it.isNotBlank() }.joinToString(" · ")
+            if (metadata.isNotBlank()) Text(metadata, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+        },
         actions = {
             com.example.designsystem.component.IhsanHeaderAction(
                 icon = Icons.Default.Search,
@@ -323,25 +323,38 @@ fun DonationCardItem(
     Surface(onClick, modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
         color = IhsanTheme.colors.surfaceElevated, border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)) {
         Column {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(IhsanTheme.colors.surfaceMuted), contentAlignment = Alignment.Center) {
-                if (imageModel != null && !imageFailed) AsyncImage(imageModel, "صورة ${donation.title}",
-                    Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { imageFailed = true })
-                else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(when (donation.category) {
-                        "طعام", "غذاء" -> Icons.Default.Restaurant
-                        "ملابس" -> Icons.Default.Checkroom
-                        "أثاث" -> Icons.Default.Weekend
-                        else -> Icons.Default.Category
-                    }, null, Modifier.size(36.dp), tint = IhsanTheme.colors.textSecondary)
-                    Text(if (imageFailed) "تعذر عرض الصورة" else "لا توجد صورة مرفقة", style = MaterialTheme.typography.bodySmall,
-                        color = IhsanTheme.colors.textSecondary)
+            if (imageModel != null && !imageFailed) {
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(IhsanTheme.colors.surfaceMuted)) {
+                    AsyncImage(imageModel, "صورة ${donation.title}",
+                        Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { imageFailed = true })
+                }
+            } else {
+                val tint = if (isOffer) IhsanTheme.colors.charityOfferContainer else IhsanTheme.colors.charityRequestContainer
+                Row(
+                    Modifier.fillMaxWidth().height(76.dp)
+                        .background(tint)
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(44.dp).background(IhsanTheme.colors.surfaceElevated, androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        Icon(when (donation.category) {
+                            "طعام", "غذاء" -> Icons.Default.Restaurant
+                            "ملابس" -> Icons.Default.Checkroom
+                            "أثاث" -> Icons.Default.Weekend
+                            else -> Icons.Default.Category
+                        }, null, Modifier.size(24.dp), tint = badge)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(donation.category.ifBlank { if (isOffer) "عرض تبرع" else stringResource(R.string.ehsan_request_label) },
+                        style = MaterialTheme.typography.titleSmall, color = badge)
                 }
             }
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(shape = MaterialTheme.shapes.small,
                         color = if (isOffer) IhsanTheme.colors.charityOfferContainer else IhsanTheme.colors.charityRequestContainer) {
-                        Text(if (isOffer) "عرض تبرع" else "طلب مساعدة", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        Text(if (isOffer) "عرض تبرع" else stringResource(R.string.ehsan_request_label), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelMedium, color = badge)
                     }
                     Text(donation.category, style = MaterialTheme.typography.labelMedium, color = IhsanTheme.colors.textSecondary)
@@ -356,7 +369,7 @@ fun DonationCardItem(
                 com.example.designsystem.component.IhsanSecondaryButton(onClick, Modifier.fillMaxWidth()) { Text("عرض التفاصيل") }
                 if (donation.phoneNumber.isNotBlank()) TextButton({
                     com.example.feature.core.util.openExternalActivity(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(donation.phoneNumber.trim())}")))
-                }, modifier = Modifier.heightIn(min = 48.dp), colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text("فتح الاتصال") }
+                }, modifier = Modifier.heightIn(min = 48.dp), colors = com.example.designsystem.theme.ihsanTextButtonColors()) { Text(stringResource(R.string.ui_ehsan_ui_components_f7d93551)) }
             }
         }
     }

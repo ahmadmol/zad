@@ -99,7 +99,7 @@ import com.example.feature.dashboard.domain.model.HomeSectionState
 internal fun EducationalJourneyCard(onNavigateToCourse: (String) -> Unit) {
     val colors = IhsanTheme.colors
     val isDark = IhsanTheme.isDark
-    val primaryTeal = if (isDark) colors.selectedContent else Color(0xFF007A6E)
+    val primaryTeal = colors.accentContent
     val darkButtonTeal = if (isDark) colors.selectedContainer else com.example.designsystem.theme.IhsanTheme.colors.accentContent
 
     Card(
@@ -229,12 +229,12 @@ internal fun CourseCardItem(
 ) {
     val colors = IhsanTheme.colors
     val isDark = IhsanTheme.isDark
-    val primaryTeal = if (isDark) colors.selectedContent else Color(0xFF007A6E)
+    val primaryTeal = colors.accentContent
 
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(if (isDark) colors.surfaceMuted else Color(0xFFEBF5F1))
+            .background(colors.surfaceMint)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center
@@ -259,7 +259,7 @@ internal fun CourseCardItem(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
                 maxLines = 1,
@@ -275,14 +275,14 @@ internal fun CourseCardItem(
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp)),
                 color = primaryTeal,
-                trackColor = if (isDark) colors.surfaceMuted else Color(0xFFC8DCD5)
+                trackColor = colors.progressTrack
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = progressText,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 color = colors.textSecondary
             )
         }
@@ -296,8 +296,8 @@ internal fun HadithQuoteCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDark) colors.surfaceElevated else Color(0xFFF4F8F6)),
-        border = BorderStroke(1.dp, if (isDark) colors.borderSubtle else Color(0xFFE0ECE8)),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceElevated),
+        border = BorderStroke(1.dp, colors.borderSubtle),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(
@@ -329,7 +329,7 @@ internal fun HadithQuoteCard() {
                 Text(
                     text = stringResource(R.string.ui_daily_activities_learning_cb2e118d),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = if (isDark) colors.selectedContent else Color(0xFF007A6E),
+                    color = colors.accentContent,
                     textAlign = TextAlign.Center
                 )
             }

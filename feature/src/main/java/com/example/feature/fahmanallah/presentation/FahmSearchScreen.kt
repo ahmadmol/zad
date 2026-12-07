@@ -114,7 +114,7 @@ fun FahmSearchScreen(
                         IconButton(onClick = { viewModel.search("") }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "مسح",
+                                contentDescription = stringResource(R.string.ui_fahm_search_screen_0d97fd6e),
                                 tint = IhsanTheme.colors.textSecondaryMuted
                             )
                         }
@@ -166,13 +166,13 @@ fun FahmSearchScreen(
                 ) {
                     IhsanEmptyState(
                         title = "لا توجد نتائج",
-                        message = "جرّب كلمات أخرى للبحث في الدروس"
+                        message = stringResource(R.string.ui_fahm_search_screen_137e7ea0)
                     )
                 }
             }
             else -> {
                 Text(
-                    text = "نتائج البحث (${state.results.size})",
+                    text = stringResource(R.string.ui_fahm_search_screen_f6e31f62, state.results.size),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (IhsanTheme.isDark) IhsanTheme.colors.textPrimary else primary,
@@ -183,8 +183,8 @@ fun FahmSearchScreen(
 
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .fillMaxSize(),
+                        contentPadding = com.example.designsystem.component.ihsanListContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(

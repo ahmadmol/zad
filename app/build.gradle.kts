@@ -67,6 +67,15 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Release-speed build for testing on a phone: R8-optimized and non-debuggable like release,
+        // but signed with the debug key so it installs over a debug build and keeps the user's data.
+        // Debug builds run Compose 2–3x slower, so performance must be judged on this variant.
+        create("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

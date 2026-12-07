@@ -120,7 +120,7 @@ private fun JourneyProgressCard(
     modifier: Modifier = Modifier
 ) {
     val isDark = IhsanTheme.isDark
-    val summary = if (current == null || target == null) "$title، لا يتوفر تقدم مسجل" else "$title، $current من $target"
+    val summary = if (current == null || target == null) stringResource(R.string.ui_home_daily_journey_card_ca8c57eb, title) else "$title، $current من $target"
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -128,7 +128,7 @@ private fun JourneyProgressCard(
             .heightIn(min = 116.dp),
         shape = RoundedCornerShape(18.dp),
         color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
-        border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFF0F0F0))
+        border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
     ) {
         Column(
             modifier = Modifier
@@ -149,14 +149,14 @@ private fun JourneyProgressCard(
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         shape = RoundedCornerShape(26.dp),
-                        color = if (isDark) Color(0xFF1E302C) else Color(0xFFEDF4FA)
+                        color = IhsanTheme.colors.surfaceMint
                     ) {}
                 }
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
-                    tint = if (isDark) Color(0xFF6ED9C5) else Color(0xFF2C6D9E)
+                    tint = IhsanTheme.colors.accentContent
                 )
             }
             Text(

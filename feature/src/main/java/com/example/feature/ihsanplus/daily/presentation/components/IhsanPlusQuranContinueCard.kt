@@ -68,7 +68,7 @@ fun IhsanPlusQuranContinueCard(
                     trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                 )
                 Text(
-                    text = "آخر قراءة: ${progress.lastReadLabel}",
+                    text = stringResource(R.string.ui_ihsan_plus_quran_continue_card_a2367bb9, progress.lastReadLabel),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

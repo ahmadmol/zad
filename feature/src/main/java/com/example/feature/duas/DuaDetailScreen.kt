@@ -198,7 +198,7 @@ fun DuaDetailScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.PlayArrow,
-                                                      contentDescription = "الصوت غير متاح؛ لم يعتمد تسجيل لهذا الدعاء",
+                                                      contentDescription = stringResource(R.string.ui_dua_detail_screen_a0bcc3b4),
                                                     tint = IhsanTheme.colors.onBrand,
                                                     modifier = Modifier.size(22.dp)
                                                 )
@@ -281,7 +281,7 @@ fun DuaDetailScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = if (dua.isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
-                                                    contentDescription = "حفظ الدعاء في المفضلة",
+                                                    contentDescription = stringResource(R.string.ui_dua_detail_screen_a1916b1b),
                                                     tint = IhsanTheme.colors.favorite,
                                                     modifier = Modifier.size(18.dp)
                                                 )

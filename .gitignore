@@ -111,3 +111,9 @@ __pycache__/
 
 # Ihsan improvement scripts: local backups and logs
 .ihsan_improvement/
+
+# Local design hand-off archives, improvement bundles and ad-hoc device screenshots
+/*.zip
+/ihsan_improvement_bundle/
+/screenshots/
+/replay_pid*.log

@@ -178,7 +178,7 @@ class HomeDashboardViewModel(
                 updatePrayerSettings.updateUseAutoLocation(action.isAuto)
             }
             is HomeDashboardAction.OnSelectCity -> change {
-                prayerLocationRepository.saveManualLocation(action.lat, action.lng, action.name)
+                prayerLocationRepository.saveManualLocation(action.lat, action.lng, action.name).getOrThrow()
             }
             is HomeDashboardAction.OnUpdatePrePrayerNotification -> change {
                 updatePrayerSettings.updatePrePrayer(action.minutes)
@@ -190,7 +190,7 @@ class HomeDashboardViewModel(
                 updatePrayerSettings.updateNotificationSound(action.type)
             }
             is HomeDashboardAction.OnToggleActivityComplete -> change {
-                dailyActivityRepository?.toggleComplete(action.activityId)
+                dailyActivityRepository?.toggleComplete(action.activityId)?.getOrThrow()
             }
         }
     }

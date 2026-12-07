@@ -96,7 +96,7 @@ fun NabiIhsanEpisodeDetailScreen(
     ) {
         // Top Header
         com.example.designsystem.component.IhsanTopBar(
-            title = "تفاصيل الحلقة", style = com.example.designsystem.component.IhsanTopBarStyle.Minimal,
+            title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_93673a1c), style = com.example.designsystem.component.IhsanTopBarStyle.Minimal,
             onNavigateBack = onNavigateBack ,
             actions = { IconButton(onClick = {
                 episode?.let { item ->
@@ -112,7 +112,7 @@ fun NabiIhsanEpisodeDetailScreen(
             IhsanLoadingState(modifier = Modifier.fillMaxSize())
         } else if (episode == null || uiState.errorMessage != null) {
             IhsanErrorState(
-                title = "حدث خطأ",
+                title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_c94c750a),
                 message = uiState.errorMessage ?: "تعذر تحميل تفاصيل الحلقة",
                 retryLabel = "إعادة المحاولة",
                 onRetry = { viewModel.loadEpisodeDetail(episodeId) },
@@ -158,7 +158,7 @@ fun NabiIhsanEpisodeDetailScreen(
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
-                                text = "الحلقة ${episode.episodeNumber}",
+                                text = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_d258b7d3, episode.episodeNumber),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = IhsanTheme.colors.accentContent
@@ -248,7 +248,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 // From Seerah Section
                 if (episode.seerahContext.isNotBlank()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "من السيرة")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_409c1c36))
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = episode.seerahContext,
@@ -262,7 +262,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 // What We Learn Section
                 if (episode.lessons.isNotEmpty()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "ماذا نتعلم؟")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_5fc8ca61))
                         Spacer(modifier = Modifier.height(6.dp))
                         episode.lessons.forEach { lesson ->
                             NabiLessonItem(text = lesson)
@@ -273,7 +273,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 // Linked Prophetic Recipe Card
                 if (uiState.linkedRecipes.isNotEmpty()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "وصفة الإحسان في هذه الحلقة")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_8199af6d))
                         Spacer(modifier = Modifier.height(8.dp))
                         uiState.linkedRecipes.forEach { recipe ->
                             NabiRecipeCard(
@@ -287,7 +287,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 // Practical Reflection
                 if (episode.practicalReflection.isNotBlank()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "كيف أطبقها في حياتي؟")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_5fdd3749))
                         Spacer(modifier = Modifier.height(6.dp))
                         NabiLessonItem(text = episode.practicalReflection)
                     }
@@ -296,7 +296,7 @@ fun NabiIhsanEpisodeDetailScreen(
                 // Source Attribution Card
                 NabiSourceCard(
                     sourceTitle = episode.source,
-                    authorName = "محتوى إحسان التحريري"
+                    authorName = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_ac9a7229)
                 )
 
                 // Navigation Row: Previous / Next Episode
@@ -376,7 +376,7 @@ private fun ActionButtonItem(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = if (isHighlight) IhsanTheme.colors.accentContent else IhsanTheme.colors.textSecondary,
             fontWeight = if (isHighlight) FontWeight.Bold else FontWeight.Medium
         )

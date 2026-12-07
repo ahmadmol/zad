@@ -70,16 +70,16 @@ fun SanhyaQuranVersesScreen(
     ) {
         // Top Bar
         com.example.designsystem.component.IhsanTopBar(
-            title = "آيات القصة", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_sanhya_quran_verses_screen_77388f75), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (detailState.errorMessage != null || detailState.versesError != null) {
-            com.example.designsystem.component.IhsanErrorState("تعذر تحميل الآيات", message = detailState.errorMessage ?: detailState.versesError,
+            com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_sanhya_quran_verses_screen_c3a86a68), message = detailState.errorMessage ?: detailState.versesError,
                 retryLabel = "إعادة المحاولة", onRetry = { viewModel.loadStoryDetails(storyId) })
             return@Column
         }
         if (detailState.isLoadingVerses) {
-            com.example.designsystem.component.IhsanLoadingState(message = "جارٍ تحميل الآيات")
+            com.example.designsystem.component.IhsanLoadingState(message = stringResource(R.string.ui_sanhya_quran_verses_screen_f559b9dc))
             return@Column
         }
         if (ref == null) {
@@ -87,9 +87,9 @@ fun SanhyaQuranVersesScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                if (detailState.isLoading) com.example.designsystem.component.IhsanLoadingState(message = "جارٍ تحميل الآيات")
-                else com.example.designsystem.component.IhsanEmptyState(title = "لا تتوفر آيات مرتبطة",
-                    message = "لا تحتوي بيانات هذه القصة على مراجع آيات موثقة. يمكنك قراءة القرآن من قسم المصحف.")
+                if (detailState.isLoading) com.example.designsystem.component.IhsanLoadingState(message = stringResource(R.string.ui_sanhya_quran_verses_screen_f559b9dc))
+                else com.example.designsystem.component.IhsanEmptyState(title = stringResource(R.string.ui_sanhya_quran_verses_screen_b6e9c6c8),
+                    message = stringResource(R.string.ui_sanhya_quran_verses_screen_c00354ef))
             }
             return
         }

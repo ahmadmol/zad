@@ -68,6 +68,8 @@ sealed interface PrayerLocationState {
 }
 
 enum class PrayerCalculationMethod {
+    /** Resolved from the location by RegionalPrayerMethod; the default until the user picks one. */
+    AUTO,
     MUSLIM_WORLD_LEAGUE,
     EGYPTIAN,
     KARACHI,
@@ -78,6 +80,7 @@ enum class PrayerCalculationMethod {
     KUWAIT,
     QATAR,
     SINGAPORE,
+    TURKEY,
     OTHER
 }
 

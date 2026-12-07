@@ -83,7 +83,7 @@ fun LastReadCard(
                     )
                     if (ayahNumber != null && ayahNumber > 0) {
                         Text(
-                            text = "الآية $ayahNumber",
+                            text = stringResource(R.string.ui_last_read_card_92c999b4, ayahNumber),
                             fontSize = 12.sp,
                             color = IhsanTheme.colors.accentContent
                         )

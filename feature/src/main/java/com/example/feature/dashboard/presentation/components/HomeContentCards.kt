@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Place
@@ -101,7 +101,7 @@ fun AsmaHighlightCard(
                         text = stringResource(R.string.home_asma_today_title),
                         style = MaterialTheme.typography.labelMedium,
                         color = IhsanTheme.colors.accentContent.copy(alpha = 0.6f),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Box(
@@ -161,11 +161,11 @@ fun AsmaHighlightCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = IhsanTheme.colors.accentContent,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.size(2.dp))
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = IhsanTheme.colors.accentContent,
                         modifier = Modifier.size(14.dp)
@@ -201,7 +201,7 @@ fun NearbyCharityCard(
         } else {
             "$offersCount عروض · $requestsCount طلبات"
         },
-        description = "لوحة المجتمع المحلي",
+        description = stringResource(R.string.home_ehsan_empty_title),
         actionLabel = stringResource(R.string.home_open_ehsan),
         icon = Icons.Default.Place,
         onClick = onClick,
@@ -247,7 +247,7 @@ private fun NearbyCharityEmptyCard(
                     text = stringResource(R.string.home_nearby_charity_title),
                     style = MaterialTheme.typography.labelMedium,
                     color = IhsanTheme.colors.accentContent.copy(alpha = 0.6f),
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -341,7 +341,7 @@ internal fun HomeShortcutCard(
                     color = IhsanTheme.colors.accentContent.copy(alpha = 0.6f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -380,7 +380,7 @@ internal fun HomeShortcutCard(
                     )
                     Spacer(modifier = Modifier.size(4.dp))
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = IhsanTheme.colors.accentContent,
                         modifier = Modifier.size(16.dp)

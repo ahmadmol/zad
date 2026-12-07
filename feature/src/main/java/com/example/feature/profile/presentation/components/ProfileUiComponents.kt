@@ -92,10 +92,10 @@ fun ProfileHeroHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(IhsanTheme.colors.surfaceMint)
+            .background(IhsanTheme.colors.surfaceBase)
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
-            .padding(top = 4.dp, bottom = 28.dp),
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         // Top Row: Brand wordmark or Back button on Start, standardized 48dp action buttons on End
@@ -118,10 +118,10 @@ fun ProfileHeroHeader(
                         tint = IhsanTheme.colors.textPrimary
                     )
                 }
-                com.example.designsystem.component.IhsanTextWithKaabaIcon(
-                    text = "إحسان",
-                    color = IhsanTheme.colors.accentContent,
-                    logoHeight = 30.dp
+                Text(
+                    text = stringResource(R.string.polish_profile_title),
+                    color = IhsanTheme.colors.textPrimary,
+                    style = MaterialTheme.typography.titleLarge
                 )
             }
             Row(
@@ -136,7 +136,7 @@ fun ProfileHeroHeader(
                 )
                 com.example.designsystem.component.IhsanHeaderAction(
                     icon = Icons.Default.Notifications,
-                    contentDescription = "التذكيرات",
+                    contentDescription = stringResource(R.string.reminders_redesign_title),
                     onClick = onNotificationClick,
                     tint = IhsanTheme.colors.textPrimary
                 )
@@ -505,7 +505,7 @@ fun ProfileTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.example.designsystem.R.string.back_desc),
                         tint = IhsanTheme.colors.textPrimary
                     )
                 }

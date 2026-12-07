@@ -67,8 +67,8 @@ fun QuranContinuousTextSurface(
     val isDark = IhsanTheme.isDark
     val font = remember { FontFamily(Font(R.font.amiri_quran)) }
     val textColor = if (isDark) IhsanTheme.colors.textPrimary else QuranInk
-    val cardBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF7F3EB)
-    val cardBorder = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE5DDD0)
+    val cardBg = IhsanTheme.colors.readingPaper
+    val cardBorder = IhsanTheme.colors.borderSubtle
 
     val listState = rememberLazyListState()
     val currentFontSize by rememberUpdatedState(fontSizeSp)
@@ -160,7 +160,7 @@ fun QuranContinuousTextSurface(
                         fontFamily = font,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isDark) IhsanTheme.colors.accentContent else Color(0xFF1C5242),
+                        color = IhsanTheme.colors.accentContent,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -203,7 +203,7 @@ fun QuranContinuousTextSurface(
             val verse = ayahs[index]
             val isSelected = verse.surahId == activeSurahId && verse.verseNumber == activeVerseNumber
             val highlightBg = if (isSelected) {
-                if (isDark) IhsanTheme.colors.selectedContainer else Color(0xFFE8F3EE)
+                if (isDark) IhsanTheme.colors.selectedContainer else IhsanTheme.colors.surfaceMint
             } else Color.Transparent
 
             Surface(
@@ -234,7 +234,7 @@ fun QuranContinuousTextSurface(
                             append(" ")
                             withStyle(
                                 SpanStyle(
-                                    color = if (isDark) IhsanTheme.colors.accentContent else Color(0xFF1C5242),
+                                    color = IhsanTheme.colors.accentContent,
                                     fontWeight = FontWeight.Bold
                                 )
                             ) {

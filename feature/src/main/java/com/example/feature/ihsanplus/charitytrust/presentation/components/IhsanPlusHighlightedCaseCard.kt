@@ -9,6 +9,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusCharityCasePreview
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusHighlightedCaseCard(
@@ -84,11 +86,11 @@ fun IhsanPlusHighlightedCaseCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "تم جمع: ${case.collectedAmountLabel}",
+                    text = stringResource(R.string.ui_ihsan_plus_highlighted_case_card_61eac31f, case.collectedAmountLabel),
                     style = MaterialTheme.typography.labelMedium
                 )
                 Text(
-                    text = "الهدف: ${case.requestedAmountLabel}",
+                    text = stringResource(R.string.ui_ihsan_plus_highlighted_case_card_91bc7685, case.requestedAmountLabel),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
                 )

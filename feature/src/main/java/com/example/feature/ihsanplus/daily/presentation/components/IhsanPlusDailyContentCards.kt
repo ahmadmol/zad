@@ -138,7 +138,7 @@ fun IhsanPlusDhikrProgressCard(
                     strokeWidth = 4.dp
                 )
                 IconButton(onClick = onAddClick) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                    Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.ui_ihsan_plus_daily_content_cards_373cc5bf))
                 }
             }
         }
@@ -185,7 +185,7 @@ fun IhsanPlusCharitySuggestionCard(
             )
             Spacer(modifier = Modifier.height(IhsanTheme.spacing.small))
             Text(
-                text = "الفئة: ${suggestion.categoryLabel}",
+                text = stringResource(R.string.ui_ihsan_plus_daily_content_cards_162b7acf, suggestion.categoryLabel),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary
             )

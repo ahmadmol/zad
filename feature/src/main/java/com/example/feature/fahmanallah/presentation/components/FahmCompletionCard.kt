@@ -80,7 +80,7 @@ fun FahmCompletionCard(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "لقد أنهيت الدرس $formattedNumber",
+            text = stringResource(R.string.ui_fahm_completion_card_65fdf545, formattedNumber),
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             color = IhsanTheme.colors.textSecondaryMuted

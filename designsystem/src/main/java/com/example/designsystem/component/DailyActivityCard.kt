@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.component.softBrandTonalFill
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.designsystem.R
 
 /**
  * The single, testable, count-based definition of "Daily Progress" on the Home card.
@@ -139,14 +141,14 @@ fun DailyActivityCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "النشاط اليومي",
+                        text = stringResource(R.string.ui_daily_activity_card_afb391de),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
                         fontWeight = FontWeight.Bold,
                         color = primaryColor
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = if (totalCount > 0) "$doneCount من $totalCount مكتملة" else "ابدأ يومك",
+                        text = if (totalCount > 0) "$doneCount من $totalCount مكتملة" else stringResource(R.string.ui_daily_activity_card_4e96bef4),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                         color = primaryColor.copy(alpha = 0.7f)
                     )
@@ -205,7 +207,7 @@ fun DailyActivityCard(
                     )
                     Spacer(modifier = Modifier.size(2.dp))
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowLeft,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = primaryColor

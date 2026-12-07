@@ -85,9 +85,9 @@ fun FahmEpisodeDetailScreen(
 
     if (state.isLoading || state.error != null || state.episode == null) {
         Column(Modifier.fillMaxSize()) {
-            com.example.designsystem.component.IhsanTopBar("تفاصيل الدرس", onNavigateBack=onBackClick)
+            com.example.designsystem.component.IhsanTopBar(stringResource(R.string.ui_fahm_episode_detail_screen_87168fce), onNavigateBack=onBackClick)
             if(state.isLoading) IhsanLoadingState()
-            else com.example.designsystem.component.IhsanErrorState("الدرس غير متاح",message=state.error ?: "لا توجد بيانات لهذا الدرس",
+            else com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_fahm_episode_detail_screen_f25df358),message=state.error ?: "لا توجد بيانات لهذا الدرس",
                 onRetry={viewModel.loadEpisodeDetail(episodeId)})
         }
         return
@@ -214,7 +214,7 @@ fun FahmEpisodeDetailScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (ep.isFavorite) "محفوظ" else "حفظ",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -234,7 +234,7 @@ fun FahmEpisodeDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.WatchLater,
-                            contentDescription = "لاحقًا",
+                            contentDescription = stringResource(R.string.ui_fahm_episode_detail_screen_eb821f4b),
                             tint = if (ep.isWatchLater) primary else IhsanTheme.colors.textSecondaryMuted,
                             modifier = Modifier.size(20.dp)
                         )
@@ -242,7 +242,7 @@ fun FahmEpisodeDetailScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.ui_fahm_episode_detail_screen_eb821f4b),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -276,7 +276,7 @@ fun FahmEpisodeDetailScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.common_share),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = IhsanTheme.colors.textSecondaryMuted
                     )
@@ -412,7 +412,7 @@ fun FahmEpisodeDetailScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (ep.progressState == FahmEpisodeProgressState.COMPLETED) "أتممت هذا الدرس (مكتمل)" else "أتممت هذا الدرس",
+                    text = if (ep.progressState == FahmEpisodeProgressState.COMPLETED) stringResource(R.string.ui_fahm_episode_detail_screen_5c7a4649) else stringResource(R.string.ui_fahm_episode_detail_screen_44d9b7eb),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )

@@ -22,4 +22,16 @@
     <string name="home_next_prayer_label">الصلاة القادمة</string>
     <string name="home_remaining_label">متبقي على الظهر</string>
     <string name="home_time_left_format">%1$s</string>
+    <string name="home_greeting_salam">السلام عليكم</string>
+    <string name="home_bento_hadith">الأحاديث</string>
+    <string name="home_bento_aid">المساعدات</string>
+    <string name="home_quran_position_loading">جارٍ استرجاع موضع القراءة</string>
+    <string name="home_quran_position_error">تعذّر استرجاع موضع القراءة</string>
+    <string name="home_quran_ayah_format">الآية %1$s</string>
+    <string name="home_next_adhan_format">الأذان القادم: %1$s</string>
+    <string name="home_prayer_times_title">مواقيت الصلاة</string>
+    <string name="home_next_adhan_time_format">موعده %1$s</string>
+    <string name="home_prayer_pick_city">حدّد مدينتك لعرض المواقيت والعد التنازلي</string>
+    <string name="home_time_remaining_label">الوقت المتبقي</string>
+    <string name="home_next_adhan_countdown_cd">متبقٍ على أذان %1$s %2$s</string>
 </resources>

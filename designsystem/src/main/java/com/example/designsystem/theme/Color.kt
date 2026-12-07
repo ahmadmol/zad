@@ -27,10 +27,10 @@ val Neutral800 = Color(0xFF1F2937)
 val Neutral900 = Color(0xFF111827)
 
 // Brand fill for large green surfaces (heroes, emphasized cards) — same in Light/Dark.
-val PrimaryTeal = Color(0xFF073028)
+val PrimaryTeal = Color(0xFF0E3B2C)
 val OnPrimaryWhite = Color(0xFFFFFFFF)
-val PrimaryContainerTeal = Color(0xFFE2F2EB)
-val OnPrimaryContainerTeal = Primary900
+val PrimaryContainerTeal = Color(0xFFDCE8E0)
+val OnPrimaryContainerTeal = Color(0xFF0E3B2C)
 
 val SecondaryTeal = Primary200
 val OnSecondaryTeal = Primary800
@@ -44,57 +44,63 @@ val TertiaryContainerWhite = Color(0xFFFFFFFF)
 val NeutralGrey = Neutral500
 val NeutralVariantGrey = Neutral100
 
-val ErrorRed = Color(0xFFBA1A1A)
+val ErrorRed = Color(0xFFA8392B)
 val OnErrorWhite = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFFDAD6)
-val OnErrorContainerLight = Color(0xFF410002)
-val ErrorContainerDark = Color(0xFF302023)
-val OnErrorContainerDark = Color(0xFFF2F5F2)
+val ErrorContainerLight = Color(0xFFF6E1DC)
+val OnErrorContainerLight = ErrorRed
+val ErrorContainerDark = Color(0xFF3A1D18)
+val OnErrorContainerDark = Color(0xFFE58A78)
 
-val BackgroundCream = Color(0xFFFAF8F3)
-val OnBackgroundDark = Neutral900
+val BackgroundCream = Color(0xFFF5F1E8)
+val OnBackgroundDark = Color(0xFF16201B)
 
-val SurfaceWhite = Color(0xFFFFFFFF)
-val OnSurfaceDark = Neutral900
-val SurfaceVariantLight = Neutral50
-val OnSurfaceVariantGrey = Color(0xFF59645F)
+val SurfaceWhite = Color(0xFFFFFDF8)
+val OnSurfaceDark = OnBackgroundDark
+val SurfaceVariantLight = Color(0xFFECE6D8)
+val OnSurfaceVariantGrey = Color(0xFF525C56)
 
-val OutlineGrey = Neutral300
-val OutlineVariantLight = Neutral200
+val OutlineGrey = Color(0xFF636B65)
+val OutlineVariantLight = Color(0xFFE2DBCB)
 
-// Dark Emerald / Charcoal: opaque surfaces separate canvas, cards and inputs.
-// Mint is reserved for active indicators; primary remains an emerald button fill.
-val DarkBackground = Color(0xFF111315)
-val DarkSurface = Color(0xFF191C1F)
-val DarkSurfaceElevated = Color(0xFF202427)
-val DarkSurfaceMuted = Color(0xFF2A2F32)
-val DarkSurfaceWarm = Color(0xFF302A22)
-val DarkOnSurface = Color(0xFFD7E0DC)
-val DarkOnSurfaceVariant = Color(0xFFAFBFB8) // AAA reading contrast on every dark surface (Arabic diacritics); was 0xFFA7B8B1
-val DarkInteractivePrimary = Color(0xFF0D7564)
-val DarkInteractivePrimaryContainer = Color(0xFF174D43)
-val OnDarkInteractivePrimary = Color(0xFFF2F5F2)
-val DarkOutline = Color(0xFF7A8780)
-val DarkOutlineVariant = Color(0xFF3B4242)
-val DarkScrim = Color(0xCC111315)
-val DarkBrandElevated = Color(0xFF174D43)
-val DarkGoldAccent = Color(0xFFC7A35C)
+val DarkBackground = Color(0xFF0B1210)
+val DarkSurface = Color(0xFF121B17)
+val DarkSurfaceElevated = DarkSurface
+val DarkSurfaceMuted = Color(0xFF1A2520)
+val DarkSurfaceWarm = Color(0xFF2A2415)
+val DarkOnSurface = Color(0xFFEEE8DA)
+val DarkOnSurfaceVariant = Color(0xFFA9B4AD)
+val DarkInteractivePrimary = Color(0xFF15503B)
+val DarkInteractivePrimaryContainer = Color(0xFF173327)
+val OnDarkInteractivePrimary = BackgroundCream
+val DarkOutline = Color(0xFF8C978F)
+val DarkOutlineVariant = Color(0xFF26332D)
+val DarkScrim = Color(0x99000000)
+val DarkBrandElevated = DarkInteractivePrimary
+val DarkGoldAccent = Color(0xFFD4AF5A)
+
+internal val BrandHighlight = Color(0xFF1A5A43)
+internal val LightGold = Color(0xFFC9A24C)
+internal val GoldInk = Color(0xFF7A5C14)
+internal val GoldInkOnBrand = Color(0xFFE2C27A)
+internal val LightGoldSoft = Color(0xFFF2E7CC)
+internal val LightTrack = Color(0xFFE9E2D2)
+internal val DarkTrack = Color(0xFF24312B)
 
 // Legacy / Utility Colors
 val White = Color(0xFFFFFFFF)
 val Dark = Neutral900
 val Grey = Neutral300
 
-val DarkHeading = Color(0xFFF2F5F2)
-val DarkDisabled = Color(0xFF6F817A)
-val DarkAccentMint = Color(0xFF33C6AE)
-val DarkNavigation = Color(0xFF191C1F)
-val DarkNavigationInactive = Color(0xFFABB6B0)
-val DarkWarning = Color(0xFFD89A45)
-val DarkError = Color(0xFFD9676E)
+val DarkHeading = DarkOnSurface
+val DarkDisabled = DarkOutline
+val DarkAccentMint = Color(0xFF6FBF98)
+val DarkNavigation = DarkSurface
+val DarkNavigationInactive = DarkOnSurfaceVariant
+val DarkWarning = GoldInkOnBrand
+val DarkError = OnErrorContainerDark
 
-// Intentional reading palette: the page stays warm and light in both app themes.
-val QuranPaper = Color(0xFFF8F3E7)
-val QuranInk = Color(0xFF123A32)
+val QuranPaper = Color(0xFFFBF7EE)
+val QuranInk = OnSurfaceDark
+internal val DarkQuranPaper = Color(0xFF0F1714)
 val QuranDecorativeGreen = Color(0xFF537D70)
 val QuranDecorativeGold = Color(0xFFB99350)

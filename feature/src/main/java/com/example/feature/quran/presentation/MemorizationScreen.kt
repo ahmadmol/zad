@@ -53,18 +53,18 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Text(stringResource(R.string.ui_memorization_screen_cd8a0d53)) }
             if (state.loading) item { IhsanLoadingState() }
-            state.error?.let { item { IhsanErrorState("تعذر إكمال العملية", message=it, onRetry={viewModel.reload(); test?.let(viewModel::loadVerses)}) } }
+            state.error?.let { item { IhsanErrorState(stringResource(R.string.ui_memorization_screen_b42394fa), message=it, onRetry={viewModel.reload(); test?.let(viewModel::loadVerses)}) } }
             if (test != null) {
                 item { IhsanContentCard {
-                    Text("السورة ${test.surahId} • الآيات ${test.firstAyah}–${test.lastAyah}")
+                    Text(stringResource(R.string.ui_memorization_screen_60258b0e, test.surahId, test.firstAyah, test.lastAyah))
                     Text(stringResource(R.string.ui_memorization_screen_c475b2ba))
-                    IhsanSecondaryButton(onClick={ revealed=!revealed }) { Text(if (revealed) "إخفاء النص" else "كشف الآيات كاملة") }
+                    IhsanSecondaryButton(onClick={ revealed=!revealed }) { Text(if (revealed) stringResource(R.string.ui_memorization_screen_fd5a6a3e) else stringResource(R.string.ui_memorization_screen_c1290ce8)) }
                     IhsanSecondaryButton(onClick={ onRead(test.surahId,test.firstAyah) }) { Text(stringResource(R.string.ui_memorization_screen_d320b563)) }
                 } }
                 if (revealed) {
                     if (state.verses.isEmpty() && state.error == null) item { IhsanLoadingState() }
                     items(state.verses, key={it.id}) { verse -> IhsanContentCard {
-                        Text("الآية ${verse.verseNumber}", style=MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.home_quran_ayah_format, verse.verseNumber), style=MaterialTheme.typography.labelLarge)
                         Text(verse.text, style=MaterialTheme.typography.headlineSmall)
                     } }
                 }
@@ -79,11 +79,11 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                 } }
             } else {
                 item { IhsanContentCard {
-                    Text("${state.plans.count { !it.archived && it.confirmedDay != null }} نطاقات حفظ مؤكدة • ${state.plans.filter { !it.archived && it.confirmedDay != null }.sumOf { it.lastAyah-it.firstAyah+1 }} آية ضمن النطاقات (قد تتداخل)")
-                    Text("المراجعات المستحقة: ${state.plans.count { !it.archived && it.dueDay != null && it.dueDay <= today }}")
+                    Text(stringResource(R.string.ui_memorization_screen_ff264876, state.plans.count { !it.archived && it.confirmedDay != null }, state.plans.filter { !it.archived && it.confirmedDay != null }.sumOf { it.lastAyah-it.firstAyah+1 }))
+                    Text(stringResource(R.string.ui_memorization_screen_6773f7be, state.plans.count { !it.archived && it.dueDay != null && it.dueDay <= today }))
                     Text(stringResource(R.string.ui_memorization_screen_23366b84), style=MaterialTheme.typography.bodySmall)
                     IhsanButton(onClick={editId=null; editor=true}, enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_434254cd)) }
-                    IhsanSecondaryButton(onClick={history=!history}) { Text(if(history) "عرض الخطط النشطة" else "الأرشيف وسجل النتائج") }
+                    IhsanSecondaryButton(onClick={history=!history}) { Text(if(history) "عرض الخطط النشطة" else stringResource(R.string.ui_memorization_screen_4bfc5881)) }
                 } }
                 if (editor) item { IhsanContentCard {
                     Text(if(editId==null) "نطاق حفظ جديد" else "تعديل النطاق يؤرشف النسخة السابقة ويحفظ تاريخها")
@@ -100,7 +100,7 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                     if(state.surahs.isEmpty()) Text(stringResource(R.string.ui_memorization_screen_21e5d68f))
                 } }
                 val plans = state.plans.filter { it.archived == history }.sortedWith(compareBy({it.dueDay ?: Long.MAX_VALUE},{it.createdDay}))
-                if (!state.loading && plans.isEmpty()) item { Text(if(history) "لا خطط مؤرشفة بعد." else "لا خطط نشطة. اختر سورة ونطاق آيات للبدء.") }
+                if (!state.loading && plans.isEmpty()) item { Text(if(history) stringResource(R.string.ui_memorization_screen_815d301f) else "لا خطط نشطة. اختر سورة ونطاق آيات للبدء.") }
                 items(plans,key={it.id}) { plan -> IhsanContentCard {
                     Text("${state.surahs.firstOrNull {it.id==plan.surahId}?.name ?: plan.surahId} • ${plan.firstAyah}–${plan.lastAyah}",style=MaterialTheme.typography.titleMedium)
                     Text(if(plan.confirmedDay==null) "بانتظار تأكيد حفظك" else "حفظ مؤكد بتاريخ ${LocalDate.ofEpochDay(plan.confirmedDay)}")
@@ -129,15 +129,15 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                         IhsanSecondaryButton(onClick={archiveId=plan.id},enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_21dee457)) }
                     }
                     val events = state.reviews.filter { it.planId==plan.id }
-                    Text("${events.size} مراجعة مسجلة")
-                    events.forEach { event -> Text("${LocalDate.ofEpochDay(event.reviewedDay)} • ${ReviewResult.entries.firstOrNull {it.name==event.result}?.label ?: event.result} • التالي ${LocalDate.ofEpochDay(event.nextDueDay)}",style=MaterialTheme.typography.bodySmall) }
+                    Text(stringResource(R.string.ui_memorization_screen_57f26a84, events.size))
+                    events.forEach { event -> Text(stringResource(R.string.ui_memorization_screen_9cfbef38, LocalDate.ofEpochDay(event.reviewedDay), ReviewResult.entries.firstOrNull {it.name==event.result}?.label ?: event.result, LocalDate.ofEpochDay(event.nextDueDay)),style=MaterialTheme.typography.bodySmall) }
                 } }
             }
             item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
         }
     }
     if(confirmId!=null || archiveId!=null) AlertDialog(onDismissRequest={if(!state.busy){confirmId=null;archiveId=null}},
-        title={Text(if(confirmId!=null) "تأكيد الحفظ الفعلي" else "أرشفة الخطة")},
+        title={Text(if(confirmId!=null) "تأكيد الحفظ الفعلي" else stringResource(R.string.ui_memorization_screen_deb345f2))},
         text={Column {
             Text(if(confirmId!=null) "أؤكد أنني حفظت جميع الآيات المحددة. تبدأ المراجعة غدًا." else "تتوقف المراجعات لهذه الخطة وتبقى الآيات والنتائج السابقة محفوظة.")
             state.error?.let { Text(it,color=MaterialTheme.colorScheme.error) }

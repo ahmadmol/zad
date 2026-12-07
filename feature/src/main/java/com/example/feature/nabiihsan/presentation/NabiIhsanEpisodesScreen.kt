@@ -32,6 +32,8 @@ import com.example.designsystem.component.IhsanEmptyState
 import com.example.designsystem.component.IhsanLoadingState
 import com.example.feature.nabiihsan.presentation.components.NabiEpisodeCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanEpisodesScreen(
@@ -50,7 +52,7 @@ fun NabiIhsanEpisodesScreen(
     ) {
         // Header
         com.example.designsystem.component.IhsanTopBar(
-            title = "حلقات السلسلة", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_nabi_ihsan_episodes_screen_ce826642), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
@@ -59,8 +61,8 @@ fun NabiIhsanEpisodesScreen(
             IhsanLoadingState(modifier = Modifier.fillMaxSize())
         } else if (uiState.episodes.isEmpty()) {
             IhsanEmptyState(
-                title = "لا توجد حلقات",
-                message = "لم يتم العثور على حلقات متوفرة حالياً.",
+                title = stringResource(R.string.ui_nabi_ihsan_episodes_screen_c190b1d8),
+                message = stringResource(R.string.ui_nabi_ihsan_episodes_screen_dbd5e829),
                 modifier = Modifier.fillMaxSize()
             )
         } else {

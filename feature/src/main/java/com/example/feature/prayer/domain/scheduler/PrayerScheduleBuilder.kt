@@ -15,12 +15,14 @@ object PrayerScheduleBuilder {
     fun build(
         today: PrayerDay,
         tomorrow: PrayerDay,
+        /** Extra look-ahead so a delayed daily refresh (Doze, standby buckets) never leaves a day without Fajr. */
+        laterDays: List<PrayerDay> = emptyList(),
         location: PrayerLocation,
         policy: PrayerSchedulePolicy,
         nowEpochMillis: Long,
         settingsFingerprint: String
     ): PrayerSchedule {
-        val days = listOf(today, tomorrow)
+        val days = listOf(today, tomorrow) + laterDays
         val alarms = mutableListOf<PrayerAlarmRequest>()
 
         days.forEach { day ->
@@ -42,8 +44,8 @@ object PrayerScheduleBuilder {
                             prayerName = instant.name,
                             kind = PrayerAlarmKind.PRE_PRAYER,
                             triggerEpochMillis = trigger,
-                            title = "اقترب وقت صلاة ${instant.name.arabic}",
-                            message = "بقي ${policy.prePrayerMinutes} دقائق على صلاة ${instant.name.arabic}"
+                            title = "اقترب أذان ${instant.name.arabic}",
+                            message = "بقي ${minutesLabel(policy.prePrayerMinutes)} على أذان ${instant.name.arabic}؛ توضّأ واستعد للصلاة"
                         )
                     }
                 }
@@ -120,4 +122,12 @@ object PrayerScheduleBuilder {
     private const val OFFSET_EXACT = 20_000
     private const val OFFSET_IQAMAH = 30_000
     private const val OFFSET_END = 40_000
+}
+
+/** Arabic count agreement: ١ دقيقة، ٢ دقيقتان، ٣–١٠ دقائق، ١١+ دقيقة. */
+internal fun minutesLabel(minutes: Int): String = when {
+    minutes == 1 -> "دقيقة واحدة"
+    minutes == 2 -> "دقيقتان"
+    minutes in 3..10 -> "$minutes دقائق"
+    else -> "$minutes دقيقة"
 }

@@ -6,10 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecitationSourceCatalogTest {
-    @Test fun `reviewed sources stay documented and playback stays disabled`() {
+    @Test fun `reviewed sources stay documented and owner-approved playback is enabled`() {
         assertEquals(3, RecitationSourceCatalog.reviewed.size)
         assertTrue(RecitationSourceCatalog.reviewed.all { it.documentationUrl.startsWith("https://") })
-        assertFalse(RecitationAvailability.RECORDINGS_APPROVED)
+        assertTrue(RecitationAvailability.RECORDINGS_APPROVED)
         assertTrue(RecitationSourceCatalog.reviewed.single { it.name == "mp3quran.net" }.decision.contains("Rejected"))
         assertTrue(RecitationSourceCatalog.singleReciterRequirements.any { it.contains("Written license") })
         assertTrue(RecitationSourceCatalog.singleReciterRequirements.any { it.contains("verse-level") })

@@ -79,7 +79,7 @@ fun ControlledDailyExperienceScreen(
                         .padding(padding)
                 )
                 is ControlledDailyUiState.Error -> IhsanErrorState(
-                    title = "تعذر تحميل ملخص اليوم",
+                    title = stringResource(R.string.ui_controlled_daily_experience_screen_5baf9e76),
                     onRetry = { viewModel.refresh() },
                     retryLabel = "إعادة المحاولة",
                     modifier = Modifier
@@ -114,16 +114,16 @@ private fun ControlledDailyContent(
         )
 
         SnapshotCard(
-            title = "الملف المحلي",
+            title = stringResource(R.string.ui_controlled_daily_experience_screen_68bf76d8),
             body = snapshot.profileDisplayName ?: "لا يوجد ملف شخصي محلي بعد"
         )
         SnapshotCard(
-            title = "الصلاة التالية",
+            title = stringResource(R.string.ui_controlled_daily_experience_screen_5a822fd7),
             body = snapshot.nextPrayerNameArabic?.let { "$it" }
                 ?: "غير متاحة (تحقق من الموقع)"
         )
         SnapshotCard(
-            title = "متابعة القرآن",
+            title = stringResource(R.string.ui_controlled_daily_experience_screen_1c34d99b),
             body = if (snapshot.quranSurahId != null && snapshot.quranAyahNumber != null) {
                 "سورة ${snapshot.quranSurahId} — آية ${snapshot.quranAyahNumber}"
             } else {
@@ -131,11 +131,11 @@ private fun ControlledDailyContent(
             }
         )
         SnapshotCard(
-            title = "تقدم الذكر اليومي",
-            body = "${snapshot.dhikrTodayCount}٪ تقديرًا من الورد المحلي"
+            title = stringResource(R.string.ui_controlled_daily_experience_screen_c09cbf0f),
+            body = stringResource(R.string.ui_controlled_daily_experience_screen_e2327197, snapshot.dhikrTodayCount)
         )
         SnapshotCard(
-            title = "النشاطات اليومية",
+            title = stringResource(R.string.ui_controlled_daily_experience_screen_1728b45a),
             body = if (snapshot.activityIds.isEmpty()) {
                 "لا توجد نشاطات مسجلة اليوم"
             } else {
@@ -149,8 +149,8 @@ private fun ControlledDailyContent(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
             IhsanEmptyState(
-                title = "ابدأ من الشاشة الرئيسية",
-                message = "هذه الشاشة تعرض ملخصًا فقط ولا تستبدل الرئيسية"
+                title = stringResource(R.string.ui_controlled_daily_experience_screen_5d7bb45c),
+                message = stringResource(R.string.ui_controlled_daily_experience_screen_f91d23cf)
             )
         }
     }

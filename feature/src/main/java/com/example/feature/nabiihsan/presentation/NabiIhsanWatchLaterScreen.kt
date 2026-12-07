@@ -30,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.IhsanEmptyState
 import com.example.feature.nabiihsan.presentation.components.NabiEpisodeCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanWatchLaterScreen(
@@ -48,7 +50,7 @@ fun NabiIhsanWatchLaterScreen(
     ) {
         // Top Header
         com.example.designsystem.component.IhsanTopBar(
-            title = "المشاهدة لاحقًا", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_nabi_ihsan_watch_later_screen_28af5013), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
         com.example.feature.learning.presentation.components.LearningActionError(writeError, viewModel::retry)
@@ -56,7 +58,7 @@ fun NabiIhsanWatchLaterScreen(
         if (watchLaterEpisodes.isEmpty()) {
             IhsanEmptyState(
                 title = "قائمة المشاهدة لاحقاً فارغة",
-                message = "يمكنك حفظ أي حلقة لمشاهدتها في وقت لاحق بالنقر على أيقونة الساعة.",
+                message = stringResource(R.string.ui_nabi_ihsan_watch_later_screen_77451f86),
                 modifier = Modifier.fillMaxSize()
             )
         } else {

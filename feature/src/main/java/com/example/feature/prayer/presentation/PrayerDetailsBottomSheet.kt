@@ -27,6 +27,8 @@ import com.example.feature.prayer.PrayerTime
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,13 +110,13 @@ fun PrayerDetailsBottomSheet(
 
                 // Info Section
                 InfoRow(Icons.Default.LocationOn, location)
-                InfoRow(Icons.Default.CalendarMonth, "${SimpleDateFormat("d MMMM yyyy", Locale("ar")).format(Date())} - ${com.example.feature.core.util.currentHijriDateText()}")
+                InfoRow(Icons.Default.CalendarMonth, "${SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("ar")).format(Date())} - ${com.example.feature.core.util.currentHijriDateText()}")
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Full Schedule
                 Text(
-                    text = "مواقيت اليوم",
+                    text = stringResource(R.string.ui_ramadan_screen_340d0832),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -141,7 +143,7 @@ fun PrayerDetailsBottomSheet(
 
                 // Notifications Section
                 Text(
-                    text = "التنبيهات",
+                    text = stringResource(R.string.reminders_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -153,7 +155,7 @@ fun PrayerDetailsBottomSheet(
                     onUpdatePrePrayer = onUpdatePrePrayer,
                     onUpdateIqamah = onUpdateIqamah
                 ) else if (state.error != null) com.example.designsystem.component.IhsanErrorState(
-                    title="تعذر قراءة التنبيهات",message=state.error,onRetry={retry++})
+                    title=stringResource(R.string.ui_prayer_details_bottom_sheet_ee7802c8),message=state.error,onRetry={retry++})
                 else com.example.designsystem.component.IhsanLoadingState()
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -162,7 +164,7 @@ fun PrayerDetailsBottomSheet(
                     onClick = onNavigateToFullPrayer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("فتح عرض الجدول الزمني الكامل", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_prayer_details_bottom_sheet_b3bfb35e), fontWeight = FontWeight.Bold)
                 }
                 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -171,7 +173,7 @@ fun PrayerDetailsBottomSheet(
                     onClick = onSettingsClick,
                     modifier = Modifier.fillMaxWidth()
                 , colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                    Text("إعدادات طريقة الحساب", color = colors.textSecondary)
+                    Text(stringResource(R.string.ui_prayer_details_bottom_sheet_6dcd25a0), color = colors.textSecondary)
                 }
             }
         }
@@ -191,7 +193,7 @@ fun CountdownSection(countdown: String) {
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("الوقت المتبقي للأذان", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+            Text(stringResource(R.string.ui_prayer_details_bottom_sheet_84a18b6f), style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
             Text(
                 text = countdown,
                 style = MaterialTheme.typography.displaySmall,
@@ -253,19 +255,19 @@ fun NotificationSettings(
     onUpdateIqamah: (Int) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("تنبيه قبل الصلاة بـ:", style = MaterialTheme.typography.labelSmall, color = IhsanTheme.colors.textSecondary)
+        Text(stringResource(R.string.ui_prayer_details_bottom_sheet_05242ad7), style = MaterialTheme.typography.labelSmall, color = IhsanTheme.colors.textSecondary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0, 5, 10, 15, 30).forEach { minutes ->
                 com.example.designsystem.component.IhsanFilterChip(
-                    if (minutes == 0) "إيقاف" else "$minutes د", prePrayerMins == minutes,
+                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes), prePrayerMins == minutes,
                     { onUpdatePrePrayer(minutes) })
             }
         }
-        Text("تنبيه الإقامة بعد:", style = MaterialTheme.typography.labelSmall, color = IhsanTheme.colors.textSecondary)
+        Text(stringResource(R.string.ui_prayer_details_bottom_sheet_06a6852a), style = MaterialTheme.typography.labelSmall, color = IhsanTheme.colors.textSecondary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0, 5, 10, 15, 20).forEach { minutes ->
                 com.example.designsystem.component.IhsanFilterChip(
-                    if (minutes == 0) "إيقاف" else "$minutes د", iqamahMins == minutes,
+                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes), iqamahMins == minutes,
                     { onUpdateIqamah(minutes) })
             }
         }

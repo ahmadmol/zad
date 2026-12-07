@@ -59,18 +59,18 @@ fun ControlledPrayerAssistSection(
                 is ControlledPrayerAssistUiState.Error -> Text(stringResource(R.string.ui_controlled_prayer_assist_section_e2d8a869))
                 is ControlledPrayerAssistUiState.Content -> {
                     val m = state.model
-                    AssistLine("الصلاة التالية", m.nextPrayerArabic ?: "غير محددة")
+                    AssistLine(stringResource(R.string.ui_controlled_daily_experience_screen_5a822fd7), m.nextPrayerArabic ?: "غير محددة")
                     AssistLine("الموقع", m.locationLabel)
-                    AssistLine("التنبيهات", m.alarmPermissionLabel)
+                    AssistLine(stringResource(R.string.reminders_title), m.alarmPermissionLabel)
                     AssistLine(
-                        "آخر مزامنة",
+                        stringResource(R.string.ui_controlled_prayer_assist_section_00c0e6eb),
                         when (m.lastReconcileSuccess) {
-                            true -> "نجحت"
-                            false -> "فشلت أو تخطت"
-                            null -> "لم تُسجَّل بعد"
+                            true -> stringResource(R.string.ui_controlled_prayer_assist_section_8aae48c1)
+                            false -> stringResource(R.string.ui_controlled_prayer_assist_section_6d308e68)
+                            null -> stringResource(R.string.ui_controlled_prayer_assist_section_f7e6c0be)
                         }
                     )
-                    AssistLine("التنبيهات المجدولة", m.scheduledAlarmCount.toString())
+                    AssistLine(stringResource(R.string.ui_controlled_prayer_assist_section_7836bf24), m.scheduledAlarmCount.toString())
                 }
             }
         }

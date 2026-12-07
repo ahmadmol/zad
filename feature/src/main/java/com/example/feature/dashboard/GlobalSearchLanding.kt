@@ -103,7 +103,7 @@ internal fun GlobalSearchLanding(
                                     color = if (isDark) IhsanTheme.colors.surfaceElevated else SoftMint,
                                     border = androidx.compose.foundation.BorderStroke(
                                         width = 1.dp,
-                                        color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE4EFEA)
+                                        color = IhsanTheme.colors.borderSubtle
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
@@ -119,7 +119,7 @@ internal fun GlobalSearchLanding(
 
                                         Text(
                                             text = category.title,
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Medium,
                                             color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal,
                                             maxLines = 2,
@@ -155,7 +155,7 @@ internal fun GlobalSearchLanding(
                                 shape = RoundedCornerShape(14.dp), color = if (isDark) IhsanTheme.colors.surfaceBase else SoftMint) {
                                 Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Search, null, tint = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal, modifier = Modifier.size(14.dp))
-                                    Text(suggestion, Modifier.padding(start = 5.dp), fontSize = 11.sp,
+                                    Text(suggestion, Modifier.padding(start = 5.dp), fontSize = 12.sp,
                                         color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal)
                                 }
                             }
@@ -173,7 +173,7 @@ internal fun GlobalSearchLanding(
                 color = if (isDark) IhsanTheme.colors.surfaceElevated else SoftMint,
                 border = androidx.compose.foundation.BorderStroke(
                     width = 1.dp,
-                    color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE0ECE8)
+                    color = IhsanTheme.colors.borderSubtle
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -187,13 +187,13 @@ internal fun GlobalSearchLanding(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(if (isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFFEF3C7)),
+                            .background(IhsanTheme.colors.surfaceWarm),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Lightbulb,
-                            contentDescription = "نصيحة",
-                            tint = if (IhsanTheme.isDark) IhsanTheme.colors.warning else Color(0xFFF59E0B),
+                            contentDescription = stringResource(R.string.ui_global_search_landing_7f6eeca0),
+                            tint = IhsanTheme.colors.goldContent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -211,7 +211,7 @@ internal fun GlobalSearchLanding(
                         Text(
                             text = stringResource(R.string.ui_global_search_landing_ce3178c5),
                             fontSize = 12.sp,
-                            color = if (isDark) IhsanTheme.colors.textBody else Color(0xFF37474F),
+                            color = IhsanTheme.colors.textBody,
                             lineHeight = 18.sp
                         )
                     }

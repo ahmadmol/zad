@@ -36,6 +36,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Card
@@ -120,14 +122,8 @@ fun RemindersScreen(onBack: () -> Unit) {
     @Suppress("ProduceStateDoesNotAssignValue")
     val uiState by produceState<RemindersUiState>(RemindersUiState.Loading, coordinator, retry) {
         value = RemindersUiState.Loading
-        combine(
-            coordinator.config(AzkarReminderKind.MORNING),
-            coordinator.config(AzkarReminderKind.EVENING)
-        ) { morning, evening ->
-            listOf(
-                ReminderItem(AzkarReminderKind.MORNING, morning),
-                ReminderItem(AzkarReminderKind.EVENING, evening)
-            )
+        combine(AzkarReminderKind.entries.map { kind -> coordinator.config(kind) }) { configs ->
+            AzkarReminderKind.entries.mapIndexed { index, kind -> ReminderItem(kind, configs[index]) }
         }.catch { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
             value = RemindersUiState.Error
@@ -235,10 +231,12 @@ private fun ReminderCard(
 ) {
     val context = LocalContext.current
     val config = reminder.config
-    val isMorning = reminder.kind == AzkarReminderKind.MORNING
-    val title = stringResource(
-        if (isMorning) R.string.reminders_morning_title else R.string.reminders_evening_title
-    )
+    val title = when (reminder.kind) {
+        AzkarReminderKind.MORNING -> stringResource(R.string.reminders_morning_title)
+        AzkarReminderKind.EVENING -> stringResource(R.string.reminders_evening_title)
+        AzkarReminderKind.SALAWAT -> "الصلاة على النبي ﷺ"
+        AzkarReminderKind.DUA -> "لحظة الدعاء"
+    }
     val enabledDescription = stringResource(
         if (config.enabled) R.string.reminders_enabled else R.string.reminders_disabled
     )
@@ -259,7 +257,12 @@ private fun ReminderCard(
             DateFormat.is24HourFormat(context)
         )
     }
-    val icon = if (isMorning) Icons.Default.WbSunny else Icons.Outlined.DarkMode
+    val icon = when (reminder.kind) {
+        AzkarReminderKind.MORNING -> Icons.Default.WbSunny
+        AzkarReminderKind.EVENING -> Icons.Outlined.DarkMode
+        AzkarReminderKind.SALAWAT -> Icons.Default.Favorite
+        AzkarReminderKind.DUA -> Icons.Default.VolunteerActivism
+    }
 
     Card(
         modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.feature.ihsanplus.charitytrust.presentation.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -28,7 +29,7 @@ import com.example.feature.R
 fun IhsanPlusCharityTrustScreen(
     viewModel: IhsanPlusCharityTrustViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
@@ -36,7 +37,7 @@ fun IhsanPlusCharityTrustScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         IhsanTextWithKaabaIcon(
-                            text = "موثوقية إحسان",
+                            text = stringResource(R.string.ui_ihsan_plus_charity_trust_screen_4c904846),
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleLarge
                         )

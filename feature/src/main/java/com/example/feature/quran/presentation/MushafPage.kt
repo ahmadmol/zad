@@ -1,19 +1,18 @@
 package com.example.feature.quran.presentation
 
 import android.content.Context
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -22,9 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -35,20 +32,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.designsystem.theme.IhsanTheme
 import com.example.designsystem.theme.QuranDecorativeGreen
 import com.example.designsystem.theme.QuranInk
 import com.example.feature.R
+import com.example.feature.quran.domain.model.QuranNavigation
 import com.example.feature.quran.domain.model.Verse
 import org.json.JSONArray
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
 
 /** Presentation assets only. IDs are matched against the application's existing Quran text. */
 @androidx.compose.runtime.Immutable
 internal data class MushafPage(val number: Int, val verses: List<Verse>, val names: Map<Int, String>)
 
-internal fun loadMushafPages(context: Context): List<MushafPage> {
+/** Parsed once per process: reopening the reader must not re-read 1.8 MB of JSON. */
+private object MushafPageCache {
+    @Volatile var pages: List<MushafPage>? = null
+}
+
+internal fun loadMushafPages(context: Context): List<MushafPage> =
+    MushafPageCache.pages ?: synchronized(MushafPageCache) {
+        MushafPageCache.pages ?: parseMushafPages(context.applicationContext).also { MushafPageCache.pages = it }
+    }
+
+private fun parseMushafPages(context: Context): List<MushafPage> {
     val full = JSONArray(context.assets.open("quran_full.json").bufferedReader().use { it.readText() })
     val starts = JSONArray(context.assets.open("mushaf_page_starts.json").bufferedReader().use { it.readText() })
     val verses = mutableListOf<Verse>()
@@ -63,9 +73,11 @@ internal fun loadMushafPages(context: Context): List<MushafPage> {
             verses += Verse(verses.size + 1, id, ayah.getInt("id"), ayah.getString("text"))
         }
     }
+    val indexByKey = HashMap<Long, Int>(verses.size * 2)
+    verses.forEachIndexed { i, v -> indexByKey[v.surahId * 1000L + v.verseNumber] = i }
     val offsets = (0 until starts.length()).map { p ->
         val key = starts.getJSONArray(p)
-        verses.indexOfFirst { it.surahId == key.getInt(0) && it.verseNumber == key.getInt(1) }.also { require(it >= 0) }
+        requireNotNull(indexByKey[key.getInt(0) * 1000L + key.getInt(1)])
     } + verses.size
     require(starts.length() == 604 && verses.size == 6236 && offsets.zipWithNext().all { it.first < it.second })
     return (0 until 604).map { MushafPage(it + 1, verses.subList(offsets[it], offsets[it + 1]).toList(), names) }
@@ -82,7 +94,17 @@ internal fun List<MushafPage>.pageFor(surahId: Int, verseNumber: Int): Int {
     return surahFallback.coerceAtLeast(0)
 }
 
-/** A full native text page, fitted as a single paragraph. No per-verse cards or vertical list. */
+/** Juz (1..30) that contains the given ayah, from the Hafs/Madinah juz boundaries. */
+internal fun juzFor(surahId: Int, verseNumber: Int): Int {
+    val index = QuranNavigation.juzStarts.indexOfLast { (s, v) -> s < surahId || (s == surahId && v <= verseNumber) }
+    return (index + 1).coerceIn(1, 30)
+}
+
+/**
+ * A full-screen text page: running header (surah • juz), the page text fitted to fill the
+ * remaining space, and the page number. No artwork frame, so the text gets the whole screen
+ * on phones and tablets, and colors follow light / dark reading themes.
+ */
 @Composable
 internal fun MushafPageSurface(
     page: MushafPage,
@@ -94,8 +116,13 @@ internal fun MushafPageSurface(
     onToggleChrome: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val ink = QuranInk
+    val isDark = IhsanTheme.isDark
+    val ink = if (isDark) IhsanTheme.colors.textPrimary else QuranInk
+    val accent = if (isDark) IhsanTheme.colors.accentContent else QuranDecorativeGreen
+    val muted = IhsanTheme.colors.textSecondary
+    val highlight = accent.copy(alpha = if (isDark) 0.14f else 0.08f)
     val font = remember { FontFamily(Font(R.font.amiri_quran)) }
+
     val zoom = (requestedFontSize / 28f).coerceIn(.7f, 2f)
     var gestureScale by remember(page.number) { mutableFloatStateOf(1f) }
     val liveZoom = (zoom * gestureScale).coerceIn(.7f, 2f)
@@ -104,22 +131,22 @@ internal fun MushafPageSurface(
     val updateFontSize by rememberUpdatedState(onZoomFontSize)
     val toggleChrome by rememberUpdatedState(onToggleChrome)
 
-    // Use the original 1024 × 1536 artwork unchanged. All content coordinates
-    // are relative to this fitted page, so the frame never stretches or crops.
+    val first = page.verses.first()
+    val headerSurah = page.names[first.surahId].orEmpty()
+    val juz = remember(page.number) { juzFor(first.surahId, first.verseNumber) }
+
     BoxWithConstraints(modifier.clipToBounds().semantics(mergeDescendants = true) {
         customActions = page.verses.map { verse ->
             CustomAccessibilityAction("خيارات الآية ${verse.verseNumber} من سورة ${page.names[verse.surahId].orEmpty()}") {
                 onVerse(verse); true
             }
         }
-    }, contentAlignment = Alignment.Center) {
-        val pageWidth = minOf(maxWidth, maxHeight * (2f / 3f))
-        val pageHeight = pageWidth * 1.5f
-        val panLimitX = with(LocalDensity.current) { pageWidth.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
-        val panLimitY = with(LocalDensity.current) { pageHeight.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
+    }) {
+        val panLimitX = with(LocalDensity.current) { maxWidth.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
+        val panLimitY = with(LocalDensity.current) { maxHeight.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
 
-        // Pinch updates a local scale only. The fitted Quran text is measured again
-        // once, when the gesture ends, instead of on every pointer move.
+        // Pinch updates a local scale only. The fitted text is measured again once, when the
+        // gesture ends, instead of on every pointer move. A plain tap toggles the reader chrome.
         val zoomAndPanGesture = Modifier.pointerInput(page.number) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
@@ -162,62 +189,57 @@ internal fun MushafPageSurface(
             }
         }
 
-        Box(Modifier.size(pageWidth, pageHeight).then(zoomAndPanGesture).graphicsLayer {
-            scaleX = liveZoom; scaleY = liveZoom; translationX = pan.x; translationY = pan.y
-        }, contentAlignment = AbsoluteAlignment.TopLeft) {
-            Image(
-                painter = painterResource(R.drawable.quran_page_background),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.matchParentSize()
-            )
-            Box(
-                Modifier.absoluteOffset(x = pageWidth * .28f, y = pageHeight * .080f)
-                    .size(pageWidth * .44f, pageHeight * .098f),
-                contentAlignment = Alignment.Center
-            ) {
-                val titleSize = with(LocalDensity.current) { (pageWidth * .067f).toSp() }
-                PageCartoucheText("سُورَةُ ${page.names[page.verses.first().surahId].orEmpty()}", font, titleSize, ink)
+        Column(
+            Modifier.fillMaxSize().then(zoomAndPanGesture).graphicsLayer {
+                scaleX = liveZoom; scaleY = liveZoom; translationX = pan.x; translationY = pan.y
+            }.padding(horizontal = 18.dp, vertical = 10.dp)
+        ) {
+            // Running header: surah name and juz, as printed in the Madinah mushaf.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("سورة $headerSurah", fontFamily = font, fontSize = 17.sp, color = accent,
+                    modifier = Modifier.weight(1f), maxLines = 1)
+                Text(stringResource(R.string.ui_mushaf_page_762b15ea, toArabicNumerals(juz)), fontFamily = font, fontSize = 17.sp, color = accent, maxLines = 1)
             }
-            BoxWithConstraints(
-                Modifier.absoluteOffset(x = pageWidth * .125f, y = pageHeight * .212f)
-                    .size(pageWidth * .75f, pageHeight * .662f).clipToBounds(),
-                contentAlignment = Alignment.Center
-            ) {
+            HorizontalDivider(Modifier.padding(top = 4.dp, bottom = 6.dp), thickness = 0.8.dp, color = accent.copy(alpha = 0.35f))
+
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds(), contentAlignment = Alignment.Center) {
                 val density = LocalDensity.current
                 val measurer = rememberTextMeasurer()
-                val text = remember(page, activeSurahId, activeVerseNumber, ink) {
+                val text = remember(page, activeSurahId, activeVerseNumber, ink, accent, highlight) {
                     buildAnnotatedString {
                         page.verses.forEachIndexed { index, verse ->
-                            if (verse.verseNumber == 1 && verse.surahId > 1) {
-                                if (index > 0) {
-                                    append("\n")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("سورة ${page.names[verse.surahId]}\n") }
+                            if (verse.verseNumber == 1) {
+                                if (index > 0) append("\n")
+                                withStyle(ParagraphStyle(textAlign = TextAlign.Center)) {
+                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent)) {
+                                        append("سُورَةُ ${page.names[verse.surahId].orEmpty()}")
+                                    }
+                                    // Al-Fatihah's basmala is its first ayah; At-Tawbah has none.
+                                    if (verse.surahId != 1 && verse.surahId != 9) append("\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
                                 }
-                                if (verse.surahId != 9) append("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\n")
                             }
                             pushStringAnnotation("verse", index.toString())
-                            withStyle(SpanStyle(color = if (verse.surahId == activeSurahId && verse.verseNumber == activeVerseNumber)
-                                QuranDecorativeGreen else ink)) {
+                            val active = verse.surahId == activeSurahId && verse.verseNumber == activeVerseNumber
+                            withStyle(SpanStyle(color = if (active) accent else ink, background = if (active) highlight else Color.Unspecified)) {
                                 append(verse.text)
-                                append(" \u06DD${verse.verseNumber.toString().map { ('٠'.code + it.digitToInt()).toChar() }.joinToString("")} ")
+                            }
+                            withStyle(SpanStyle(color = accent)) {
+                                append(" ۝${toArabicNumerals(verse.verseNumber)} ")
                             }
                             pop()
-                            if (page.number == 1 && index < page.verses.lastIndex) append("\n")
+                            if (page.number <= 2 && index < page.verses.lastIndex) append("\n")
                         }
                     }
                 }
                 val width = with(density) { maxWidth.roundToPx() }
                 val height = with(density) { maxHeight.roundToPx() }
+                val align = if (page.number <= 2) TextAlign.Center else TextAlign.Justify
+                // Largest size whose full page fits the available area (fit once per page and size).
                 val fitted = remember(text, width, height, density.fontScale) {
-                    val pageScale = (width / density.density / 320f).coerceAtLeast(1f)
-                    // Fit once at the approved 100% layout; magnification scales the complete
-                    // page instead of silently clamping a font slider to the same fitted size.
-                    var size = (28f * pageScale).coerceIn(20f, 64f)
-                    while (size > 6f) {
+                    var size = 40f
+                    while (size > 12f) {
                         val result = measurer.measure(text, style = TextStyle(fontFamily = font, fontSize = size.sp,
-                            lineHeight = (size * 1.60f).sp, textDirection = TextDirection.Rtl,
-                            textAlign = if (page.number <= 2) TextAlign.Center else TextAlign.Justify),
+                            lineHeight = (size * 1.75f).sp, textDirection = TextDirection.Rtl, textAlign = align),
                             constraints = Constraints(maxWidth = width))
                         if (result.size.height <= height) break
                         size -= .5f
@@ -225,9 +247,8 @@ internal fun MushafPageSurface(
                     size
                 }
                 var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-                Text(text, color = ink, fontFamily = font, fontSize = fitted.sp, lineHeight = (fitted * 1.60f).sp,
-                    textAlign = if (page.number <= 2) TextAlign.Center else TextAlign.Justify,
-                    style = TextStyle(textDirection = TextDirection.Rtl), onTextLayout = { layout = it },
+                Text(text, color = ink, fontFamily = font, fontSize = fitted.sp, lineHeight = (fitted * 1.75f).sp,
+                    textAlign = align, style = TextStyle(textDirection = TextDirection.Rtl), onTextLayout = { layout = it },
                     modifier = Modifier.fillMaxWidth().pointerInput(page, text) {
                         detectTapGestures(onLongPress = { point ->
                             layout?.getOffsetForPosition(point)?.let { offset ->
@@ -238,39 +259,18 @@ internal fun MushafPageSurface(
                         })
                     })
             }
-            Box(
-                Modifier.absoluteOffset(x = pageWidth * .447f, y = pageHeight * .904f)
-                    .size(pageWidth * .106f, pageHeight * .050f),
-                contentAlignment = Alignment.Center
-            ) {
-                val numberSize = with(LocalDensity.current) { (pageWidth * .043f).toSp() }
-                PageCartoucheText(toArabicNumerals(page.number), font, numberSize, ink)
-            }
-        }
-    }
-}
 
-/** Fit Amiri's full font metrics as well as longer surah names within the artwork. */
-@Composable
-private fun PageCartoucheText(text: String, font: FontFamily, nominalSize: TextUnit, ink: Color) {
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val density = LocalDensity.current
-        val measurer = rememberTextMeasurer()
-        val width = with(density) { maxWidth.roundToPx() }
-        val height = with(density) { maxHeight.roundToPx() }
-        val fitted = remember(text, width, height, nominalSize, density.fontScale) {
-            var size = nominalSize.value
-            while (size > 3f) {
-                val layout = measurer.measure(text, style = TextStyle(fontFamily = font,
-                    fontSize = size.sp, lineHeight = (size * 1.6f).sp, textAlign = TextAlign.Center),
-                    constraints = Constraints(maxWidth = width))
-                if (layout.size.height <= height && !layout.hasVisualOverflow) break
-                size -= .5f
+            // Page number, centred as in the printed mushaf.
+            Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    toArabicNumerals(page.number),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = muted,
+                    modifier = Modifier
+                        .background(accent.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 2.dp)
+                )
             }
-            size.sp
         }
-        Text(text, modifier = Modifier.fillMaxWidth(), style = TextStyle(
-            fontFamily = font, fontSize = fitted, lineHeight = fitted * 1.6f,
-            color = ink, textAlign = TextAlign.Center))
     }
 }

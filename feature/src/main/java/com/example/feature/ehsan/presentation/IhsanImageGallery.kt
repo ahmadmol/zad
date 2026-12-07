@@ -29,7 +29,7 @@ fun IhsanImageGallery(reference: String?, title: String, imageStore: EhsanImageS
             .background(IhsanTheme.colors.surfaceMuted), contentAlignment = Alignment.Center) {
             val model = references.getOrNull(selected)?.let(imageStore::resolve)
             if (model != null) AsyncImage(model, title, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-            else Icon(Icons.Default.Image, "لا تتوفر صورة", tint = IhsanTheme.colors.textSecondary,
+            else Icon(Icons.Default.Image, stringResource(R.string.ui_ihsan_image_gallery_435efc52), tint = IhsanTheme.colors.textSecondary,
                 modifier = Modifier.size(48.dp))
         }
         if (references.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {

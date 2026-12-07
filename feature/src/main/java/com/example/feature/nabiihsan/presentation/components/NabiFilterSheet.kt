@@ -90,7 +90,7 @@ fun NabiFilterSheet(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "إغلاق",
+                        contentDescription = stringResource(R.string.common_close),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -120,7 +120,7 @@ fun NabiFilterSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             // 1. Categories Filter Section
-            FilterSectionHeader(title = "التصنيفات")
+            FilterSectionHeader(title = stringResource(R.string.ui_sanhya_filter_sheet_8ee42220))
             Spacer(modifier = Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -139,7 +139,7 @@ fun NabiFilterSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             // 3. Duration Filter Section
-            FilterSectionHeader(title = "المدة الزمنية")
+            FilterSectionHeader(title = stringResource(R.string.ui_nabi_filter_sheet_ce2c56bd))
             Spacer(modifier = Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -158,7 +158,7 @@ fun NabiFilterSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             // 4. Sort Order Section
-            FilterSectionHeader(title = "ترتيب العرض")
+            FilterSectionHeader(title = stringResource(R.string.ui_sanhya_filter_sheet_fa4bbba3))
             Spacer(modifier = Modifier.height(8.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
                 NabiSortOption.entries.forEach { option ->

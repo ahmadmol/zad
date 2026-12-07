@@ -101,8 +101,8 @@ fun SanhyaStoryDetailScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                if (detailState.isLoading) com.example.designsystem.component.IhsanLoadingState(message = "جارٍ تحميل القصة")
-                else com.example.designsystem.component.IhsanErrorState("تعذر تحميل القصة",
+                if (detailState.isLoading) com.example.designsystem.component.IhsanLoadingState(message = stringResource(R.string.ui_sanhya_story_detail_screen_b5e5129c))
+                else com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_sanhya_story_detail_screen_fa853b9c),
                     message = detailState.errorMessage ?: "القصة غير موجودة في البيانات الحالية",
                     retryLabel = "إعادة المحاولة", onRetry = { viewModel.loadStoryDetails(storyId) })
 
@@ -206,7 +206,7 @@ fun SanhyaStoryDetailScreen(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "${story.totalEpisodesCount} حلقات",
+                                text = stringResource(R.string.ui_sanhya_story_detail_screen_0189cfce, story.totalEpisodesCount),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = IhsanTheme.colors.accentContent
@@ -290,7 +290,7 @@ fun SanhyaStoryDetailScreen(
 
             // "عن القصة" Section (only rendered if non-blank)
             if (story.summary.isNotBlank()) {
-                StorySectionHeader(title = "عن القصة")
+                StorySectionHeader(title = stringResource(R.string.ui_sanhya_story_detail_screen_be7f3f02))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -310,7 +310,7 @@ fun SanhyaStoryDetailScreen(
 
             // "آيات القصة" Section
             if (story.quranReferences.isNotEmpty()) {
-                StorySectionHeader(title = "آيات القصة")
+                StorySectionHeader(title = stringResource(R.string.ui_sanhya_quran_verses_screen_77388f75))
                 story.quranReferences.forEach { ref ->
                     QuranReferenceCard(
                         reference = ref,
@@ -327,7 +327,7 @@ fun SanhyaStoryDetailScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StorySectionHeader(
-                        title = "حلقات هذه القصة",
+                        title = stringResource(R.string.ui_sanhya_episodes_screen_36e0e52b),
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -351,7 +351,7 @@ fun SanhyaStoryDetailScreen(
 
             // "ماذا نتعلم؟" Section
             if (story.lessons.isNotEmpty()) {
-                StorySectionHeader(title = "ماذا نتعلم؟")
+                StorySectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_5fc8ca61))
                 story.lessons.forEach { lesson ->
                     StoryLessonCard(lesson = lesson)
                 }
@@ -362,7 +362,7 @@ fun SanhyaStoryDetailScreen(
             com.example.feature.learning.presentation.components.RelatedContentCard(story.sourceTitle, story.sourceAuthor,
                 onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,
                     Uri.parse(com.example.feature.sanhya.data.datasource.SanhyaFixtureData.PROGRAM_URL))) }
-                    .onFailure { com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح رابط المصدر الرسمي") } })
+                    .onFailure { com.example.feature.core.notification.UserMessageNotifier.notify(context, context.getString(R.string.ui_sanhya_story_detail_screen_421460c1)) } })
 
             Spacer(modifier = Modifier.height(16.dp))
         }

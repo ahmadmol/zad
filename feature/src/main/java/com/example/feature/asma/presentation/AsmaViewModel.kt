@@ -48,6 +48,7 @@ class AsmaViewModel @JvmOverloads constructor(
             is AsmaAction.OnRetry -> loadAsma()
             is AsmaAction.OnNameClick -> {
                 handle["selected"] = action.name.id
+                handle["query"] = ""
                 _uiState.update {
                     it.copy(
                         selectedName = action.name,
@@ -75,6 +76,7 @@ class AsmaViewModel @JvmOverloads constructor(
                     val currentIndex = list.indexOfFirst { it.id == current?.id }
                     val nextIndex = if (currentIndex != -1) (currentIndex + 1) % list.size else 0
                     val nextName = list[nextIndex]
+                    handle["selected"] = nextName.id
                     _uiState.update { it.copy(selectedName = nextName) }
                 }
             }
@@ -87,6 +89,7 @@ class AsmaViewModel @JvmOverloads constructor(
                         (currentIndex - 1 + list.size) % list.size
                     } else 0
                     val prevName = list[prevIndex]
+                    handle["selected"] = prevName.id
                     _uiState.update { it.copy(selectedName = prevName) }
                 }
             }

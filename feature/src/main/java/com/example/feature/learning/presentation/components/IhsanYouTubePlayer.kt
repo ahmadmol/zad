@@ -98,7 +98,7 @@ fun IhsanYouTubePlayer(
             ) {
                 PlayerMessage(
                     icon = { Icon(Icons.Default.SmartDisplay, null, tint = Color.White, modifier = Modifier.size(38.dp)) },
-                    message = "الفيديو غير متاح حاليًا من المصدر الرسمي"
+                    message = stringResource(R.string.ui_ihsan_you_tube_player_446af4ad)
                 )
             }
 
@@ -108,7 +108,7 @@ fun IhsanYouTubePlayer(
             ) {
                 PlayerMessage(
                     icon = { Icon(Icons.Default.SmartDisplay, null, tint = Color.White, modifier = Modifier.size(38.dp)) },
-                    message = "لا يدعم المصدر الرسمي التشغيل داخل التطبيق",
+                    message = stringResource(R.string.ui_ihsan_you_tube_player_9ea7403a),
                     actionLabel = "مشاهدة على YouTube",
                     onAction = onOpenExternal
                 )

@@ -39,17 +39,17 @@ fun FahmRuleCard(
     modifier: Modifier = Modifier,
     ruleTitle: String = "قاعدة اليوم"
 ) {
-    val amberBg = Color(0xFFFFF8E1)
-    val amberBorder = Color(0xFFFFE082)
-    val amberIconColor = if (IhsanTheme.isDark) IhsanTheme.colors.goldAccent else Color(0xFFF57F17)
+    val amberBg = IhsanTheme.colors.surfaceWarm
+    val amberBorder = IhsanTheme.colors.borderSubtle
+    val amberIconColor = IhsanTheme.colors.goldContent
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (IhsanTheme.isDark) IhsanTheme.colors.surfaceWarm else amberBg
+            containerColor = amberBg
         ),
-        border = BorderStroke(1.dp, if (IhsanTheme.isDark) IhsanTheme.colors.borderSubtle else amberBorder)
+        border = BorderStroke(1.dp, amberBorder)
     ) {
         Column(
             modifier = Modifier

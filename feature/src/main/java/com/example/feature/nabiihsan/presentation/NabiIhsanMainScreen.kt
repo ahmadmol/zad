@@ -53,6 +53,8 @@ import com.example.feature.nabiihsan.presentation.components.NabiFilterSheet
 import com.example.feature.nabiihsan.presentation.components.NabiHeroHeader
 import com.example.feature.nabiihsan.presentation.components.NabiSectionHeader
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +85,7 @@ fun NabiIhsanMainScreen(
         // Hero Header
         NabiHeroHeader(
             title = "نبي الإحسان",
-            subtitle = "رحلة في السيرة والوصفات النبوية",
+            subtitle = stringResource(R.string.ui_nabi_ihsan_main_screen_fe1885b5),
             onBackClick = onNavigateBack,
             onSettingsClick = onNavigateToSettings
         )
@@ -93,7 +95,7 @@ fun NabiIhsanMainScreen(
         val availableProgress = progress.values.filter { saved -> uiState.episodes.any { it.id == saved.id } }
         availableProgress.maxByOrNull { it.updatedAt }?.let { saved ->
             androidx.compose.material3.TextButton(onClick = { onEpisodeClick(saved.id) }) {
-                Text("استئناف آخر حلقة • ${saved.seconds} ثانية • ${availableProgress.count { it.completed }} إكمال مؤكد")
+                Text(stringResource(R.string.ui_nabi_ihsan_main_screen_88db0c35, saved.seconds, availableProgress.count { it.completed }))
             }
         }
         Surface(
@@ -118,7 +120,7 @@ fun NabiIhsanMainScreen(
                             onQueryChange = { q ->
                                 viewModel.onSearchQueryChanged(q)
                             },
-                            placeholder = "ابحث عن حلقة، وصفة، موضوع...",
+                            placeholder = stringResource(R.string.ui_nabi_ihsan_main_screen_8af28e71),
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { onNavigateToSearch(uiState.searchQuery) })
                         )
@@ -135,7 +137,7 @@ fun NabiIhsanMainScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.FilterList,
-                            contentDescription = "تصفية",
+                            contentDescription = stringResource(R.string.ui_nabi_ihsan_main_screen_9ece42b9),
                             tint = IhsanTheme.colors.accentContent
                         )
                     }
@@ -155,7 +157,7 @@ fun NabiIhsanMainScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     QuickNavCard(
-                        title = "الوصفات النبوية",
+                        title = stringResource(R.string.ui_nabi_ihsan_main_screen_850c1fb3),
                         icon = Icons.Default.VolunteerActivism,
                         onClick = onNavigateToRecipes,
                         modifier = Modifier.weight(1f)
@@ -176,7 +178,7 @@ fun NabiIhsanMainScreen(
 
                 // Episodes Section Header
                 NabiSectionHeader(
-                    title = "حلقات السلسلة",
+                    title = stringResource(R.string.ui_nabi_ihsan_episodes_screen_ce826642),
                     actionLabel = "عرض الكل",
                     onActionClick = onNavigateToEpisodes
                 )
@@ -186,9 +188,9 @@ fun NabiIhsanMainScreen(
                     IhsanLoadingState()
                 } else if (uiState.filteredEpisodes.isEmpty()) {
                     IhsanEmptyState(
-                        title = "لا توجد حلقات",
-                        message = "لم نتمكن من العثور على حلقات تطابق البحث أو التصفية الحالية.",
-                        primaryActionLabel = "إعادة التعيين",
+                        title = stringResource(R.string.ui_nabi_ihsan_episodes_screen_c190b1d8),
+                        message = stringResource(R.string.ui_nabi_ihsan_main_screen_b43044c1),
+                        primaryActionLabel = stringResource(R.string.ui_ehsan_advanced_filters_93b11346),
                         onPrimaryAction = {
                             viewModel.onSearchQueryChanged("")
                             viewModel.onFilterStateChanged(uiState.filterState.copy(selectedCategory = "الكل"))
@@ -263,7 +265,7 @@ private fun QuickNavCard(
 
             Text(
                 text = title,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = IhsanTheme.colors.accentContent
             )

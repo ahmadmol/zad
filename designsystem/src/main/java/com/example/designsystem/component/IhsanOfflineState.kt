@@ -30,8 +30,8 @@ fun IhsanOfflineState(modifier: Modifier = Modifier, onRetry: (() -> Unit)? = nu
         return
     }
     IhsanEmptyState(
-        title = "أنت غير متصل",
-        message = "يمكنك قراءة المحتوى المحلي. يتطلب تشغيل الفيديو اتصالًا بالإنترنت.",
+        title = stringResource(R.string.ui_ihsan_offline_state_ef4fb64d),
+        message = stringResource(R.string.ui_ihsan_offline_state_16dff8fc),
         icon = Icons.Default.SignalWifiOff,
         primaryActionLabel = if (onRetry != null) "تجربة مرة أخرى" else null,
         onPrimaryAction = onRetry,

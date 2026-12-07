@@ -36,8 +36,8 @@ fun EhsanAdvancedFilters(state: EhsanUiState, onDismiss: () -> Unit,
             }
             Text(stringResource(R.string.ui_ehsan_advanced_filters_4175f573), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IhsanFilterChip("الافتراضي", sort == "DEFAULT", { sort = "DEFAULT" })
-                IhsanFilterChip("الأحدث", sort == "LATEST", { sort = "LATEST" })
+                IhsanFilterChip(stringResource(R.string.settings_adhan_sound_default), sort == "DEFAULT", { sort = "DEFAULT" })
+                IhsanFilterChip(stringResource(R.string.polish_filter_latest), sort == "LATEST", { sort = "LATEST" })
             }
             Button(onClick = { onApply(location, category, sort) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.quran_repeat_apply)) }
             OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = { location = "الكل"; category = "الكل"; sort = "DEFAULT" },

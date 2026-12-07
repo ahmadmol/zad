@@ -37,6 +37,8 @@ import com.example.designsystem.component.IhsanEmptyState
 import com.example.feature.nabiihsan.presentation.components.NabiEpisodeCard
 import com.example.feature.nabiihsan.presentation.components.NabiRecipeCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanFavoritesScreen(
@@ -108,8 +110,8 @@ fun NabiIhsanFavoritesScreen(
                 // Favorite Episodes
                 if (favoriteEpisodes.isEmpty()) {
                     IhsanEmptyState(
-                        title = "لا توجد حلقات مفضلة",
-                        message = "يمكنك إضافتها من خلال النقر على أيقونة القلب في أي حلقة.",
+                        title = stringResource(R.string.ui_nabi_ihsan_favorites_screen_eb704894),
+                        message = stringResource(R.string.ui_nabi_ihsan_favorites_screen_30c758be),
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
@@ -125,8 +127,8 @@ fun NabiIhsanFavoritesScreen(
                 // Favorite Recipes
                 if (favoriteRecipes.isEmpty()) {
                     IhsanEmptyState(
-                        title = "لا توجد وصفات مفضلة",
-                        message = "يمكنك حفظ الوصفات النبوية للرجوع إليها في أي وقت.",
+                        title = stringResource(R.string.ui_nabi_ihsan_favorites_screen_2e8aa732),
+                        message = stringResource(R.string.ui_nabi_ihsan_favorites_screen_1e7734b7),
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {

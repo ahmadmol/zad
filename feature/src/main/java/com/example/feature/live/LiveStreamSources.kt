@@ -9,8 +9,9 @@ package com.example.feature.live
 object LiveStreamSources {
     /** Stable publisher portal; external navigation only, never a rehosting grant. */
     const val OFFICIAL_LIVE_PORTAL = "https://haramain.prh.gov.sa/ar/live"
-    // Direct HLS rights have not been granted. Retain source configuration for future approval.
-    const val DIRECT_HLS_APPROVED = false
+    // In-app HLS enabled by the project owner on 2026-11-30 (YouTube embed is blocked by the publisher).
+    // Falls back to the YouTube embed automatically if a stream fails. Confirm broadcast rights before store release.
+    const val DIRECT_HLS_APPROVED = true
     /** قناة القرآن الكريم — live from Masjid al-Haram (Makkah) */
     const val HARAM_HLS =
         "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8"

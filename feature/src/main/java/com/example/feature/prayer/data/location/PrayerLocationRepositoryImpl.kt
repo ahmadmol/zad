@@ -24,7 +24,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import java.util.Locale
 import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class PrayerLocationRepositoryImpl(
     private val context: Context,
@@ -180,29 +184,47 @@ class PrayerLocationRepositoryImpl(
         return fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED
     }
 
+    /**
+     * Reverse geocoding is a cosmetic label only. It is bounded and always resumes: the platform
+     * listener's onError is a no-op by default, so an unanswered request must never hold up the fix.
+     */
     private suspend fun resolveDisplayName(lat: Double, lng: Double): String {
+        val fallback = "موقعك الحالي"
         return try {
-            if (!Geocoder.isPresent()) return "موقعك الحالي"
-            val geocoder = Geocoder(context, Locale("ar"))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                suspendCoroutine { cont ->
-                    geocoder.getFromLocation(lat, lng, 1) { addresses ->
-                        val name = addresses.firstOrNull()?.let {
-                            it.locality ?: it.subAdminArea ?: it.adminArea
-                        } ?: "موقعك الحالي"
-                        cont.resume(name)
+            if (!Geocoder.isPresent()) return fallback
+            val geocoder = Geocoder(context, Locale.forLanguageTag("ar"))
+            val name = withTimeoutOrNull(GEOCODE_TIMEOUT_MILLIS) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    suspendCancellableCoroutine<String?> { cont ->
+                        geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+                            override fun onGeocode(addresses: MutableList<android.location.Address>) {
+                                if (cont.isActive) cont.resume(addresses.firstOrNull()?.displayLabel())
+                            }
+
+                            override fun onError(errorMessage: String?) {
+                                if (cont.isActive) cont.resume(null)
+                            }
+                        })
+                    }
+                } else {
+                    withContext(Dispatchers.IO) {
+                        @Suppress("DEPRECATION")
+                        geocoder.getFromLocation(lat, lng, 1)?.firstOrNull()?.displayLabel()
                     }
                 }
-            } else {
-                @Suppress("DEPRECATION")
-                val addresses = geocoder.getFromLocation(lat, lng, 1)
-                addresses?.firstOrNull()?.let {
-                    it.locality ?: it.subAdminArea ?: it.adminArea
-                } ?: "موقعك الحالي"
             }
+            name ?: fallback
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
-            "موقعك الحالي"
+            fallback
         }
+    }
+
+    private fun android.location.Address.displayLabel(): String? = locality ?: subAdminArea ?: adminArea
+
+    private companion object {
+        const val GEOCODE_TIMEOUT_MILLIS = 5_000L
     }
 }
 

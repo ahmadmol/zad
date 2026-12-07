@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Presentation only: callers own content identity, persistence and navigation. */
 @Composable
@@ -47,7 +49,7 @@ fun MediaCard(title: String, subtitle: String, image: String?, badge: String?,
                     Surface(Modifier.align(Alignment.BottomStart).padding(3.dp),
                         color = Color.Black.copy(alpha = .75f), shape = RoundedCornerShape(4.dp)) {
                         Text(it, Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                            color = Color.White, fontSize = 10.sp)
+                            color = Color.White, fontSize = 12.sp)
                     }
                 }
             }
@@ -59,7 +61,7 @@ fun MediaCard(title: String, subtitle: String, image: String?, badge: String?,
                 if (subtitle.isNotBlank()) Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     color = if (selected) IhsanTheme.colors.selectedContent else IhsanTheme.colors.textSecondary)
-                if (metadata.isNotBlank()) Text(metadata, fontSize = 11.sp,
+                if (metadata.isNotBlank()) Text(metadata, fontSize = 12.sp,
                     color = if (selected) IhsanTheme.colors.selectedContent else IhsanTheme.colors.textSecondary)
             }
             if (trailing != null) trailing() else if (showFavorite) FavoriteButton(isFavorite, onFavoriteClick)
@@ -71,7 +73,7 @@ fun MediaCard(title: String, subtitle: String, image: String?, badge: String?,
 fun FavoriteButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick, modifier.size(48.dp)) {
         Icon(if (selected) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-            if (selected) "إزالة من المفضلة" else "إضافة للمفضلة",
+            if (selected) "إزالة من المفضلة" else stringResource(R.string.ui_dua_screen_99a0b63e),
             tint = if (selected) IhsanTheme.colors.favorite else IhsanTheme.colors.accentContent,
             modifier = Modifier.size(20.dp))
     }
@@ -80,7 +82,7 @@ fun FavoriteButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = 
 @Composable
 fun WatchLaterButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick, modifier.size(48.dp)) {
-        Icon(Icons.Default.WatchLater, if (selected) "إزالة من المشاهدة لاحقًا" else "المشاهدة لاحقًا",
+        Icon(Icons.Default.WatchLater, if (selected) stringResource(R.string.ui_media_card_a899ef3c) else stringResource(R.string.ui_nabi_ihsan_watch_later_screen_28af5013),
             tint = if (selected) IhsanTheme.colors.accentContent else IhsanTheme.colors.textSecondary)
     }
 }

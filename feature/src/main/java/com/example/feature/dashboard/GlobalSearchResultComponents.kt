@@ -17,6 +17,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -82,10 +84,10 @@ internal fun SearchResultCard(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
+        color = IhsanTheme.colors.surfaceElevated,
         border = androidx.compose.foundation.BorderStroke(
             width = 1.dp,
-            color = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE5EBE8)
+            color = IhsanTheme.colors.borderSubtle
         ),
         shadowElevation = 0.5.dp,
         modifier = Modifier.fillMaxWidth()
@@ -111,7 +113,7 @@ internal fun SearchResultCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = tag,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isDark) IhsanTheme.colors.accentContent else DeepTeal.copy(alpha = 0.8f)
                 )
@@ -123,13 +125,13 @@ internal fun SearchResultCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     fontWeight = FontWeight.Bold,
-                    color = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1E2923)
+                    color = IhsanTheme.colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     fontSize = 12.sp,
-                    color = if (isDark) IhsanTheme.colors.textSecondary else Color.Gray,
+                    color = IhsanTheme.colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     lineHeight = 16.sp
@@ -139,9 +141,9 @@ internal fun SearchResultCard(
             Spacer(modifier = Modifier.width(8.dp))
 
             Icon(
-                imageVector = Icons.Default.ChevronLeft,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = Color.Gray.copy(alpha = 0.5f),
+                tint = IhsanTheme.colors.textDisabled,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -151,7 +153,7 @@ internal fun SearchResultCard(
 @Composable
 internal fun SearchSymbol(iconRes: Int, modifier: Modifier = Modifier) {
     val symbol = when (iconRes) {
-        R.drawable.ic_search_quran -> Icons.Default.MenuBook
+        R.drawable.ic_search_quran -> Icons.AutoMirrored.Filled.MenuBook
         R.drawable.ic_search_dua -> Icons.Default.VolunteerActivism
         R.drawable.ic_search_azkar -> Icons.Default.WbSunny
         R.drawable.ic_search_hadith -> Icons.Default.AutoStories

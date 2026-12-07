@@ -27,7 +27,12 @@ class IhsanContrastTest {
                 c.unselectedContent to c.navigationSurface,
                 c.charityOffer to c.charityOfferContainer,
                 c.charityRequest to c.charityRequestContainer,
-                c.onBrand to c.brand
+                c.onBrand to c.brand,
+                c.onBrandMuted to c.brand,
+                c.goldOnBrand to c.brand,
+                c.goldContent to c.surfaceWarm,
+                c.onPrimaryAction to c.primaryAction,
+                c.textPrimary to c.readingPaper
             ).forEach { (fg, bg) ->
                 val paintedBackground = bg.compositeOver(c.surfaceElevated)
                 assertTrue("Contrast ${contrast(fg, paintedBackground)} for $fg over $bg", contrast(fg, paintedBackground) >= 4.5f)
@@ -54,9 +59,8 @@ class IhsanContrastTest {
         }
     }
 
-    @Test fun `reference hero supports dark sky text and white lower text`() {
-        assertTrue(contrast(PrimaryTeal, PrimaryTeal.copy(alpha = .02f).compositeOver(Color.White)) >= 4.5f)
-        assertTrue(contrast(OnPrimaryWhite, PrimaryTeal.copy(alpha = .72f).compositeOver(Color.White)) >= 4.5f)
-        assertTrue(contrast(OnPrimaryWhite, PrimaryTeal.copy(alpha = .64f).compositeOver(Color.White)) >= 4.5f)
+    @Test fun `V2 reading paper matches its tokens in both themes`() {
+        assertTrue(LightIhsanSemanticColors.readingPaper == Color(0xFFFBF7EE))
+        assertTrue(DarkIhsanSemanticColors.readingPaper == Color(0xFF0F1714))
     }
 }

@@ -36,12 +36,12 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
     val prayer=RamadanSummary.prayer(state.day,state.location,today,ZoneId.systemDefault())
     val calculatedMonth=if(state.preferencesLoading || state.preferencesError!=null) null else
         runCatching { HijriDateProvider().date(today,state.offset).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
-    Scaffold(topBar={IhsanTopBar("مركز رمضان",onNavigateBack=onBack)}) { padding ->
+    Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_ramadan_screen_e926b39b),onNavigateBack=onBack)}) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item { IhsanContentCard {
                 Text(stringResource(R.string.ui_ramadan_screen_66440a35),style=MaterialTheme.typography.headlineSmall,color=IhsanTheme.colors.accentContent)
                 Text(currentHijriDateText())
-                Text("$today ميلادي")
+                Text(stringResource(R.string.ui_islamic_calendar_screen_6da7c3ba, today))
                 Text(if(calculatedMonth==9) "يعرض التقويم الحسابي رمضان حاليًا؛ يُرجع إلى الجهة المختصة لإثبات البداية الرسمية."
                     else "المركز متاح طوال العام. التاريخ الهجري حسابي وقد يختلف عن الرؤية الرسمية.",style=MaterialTheme.typography.bodySmall)
                 IhsanSecondaryButton(onClick=onCalendar) { Text(stringResource(R.string.ui_ramadan_screen_a7e3c580)) }
@@ -51,10 +51,10 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
                 Text(stringResource(R.string.ui_ramadan_screen_3c38666d),style=MaterialTheme.typography.bodySmall)
                 if(prayer.loading || state.prayerBusy) IhsanLoadingState()
                 if(prayer.locationName.isNotBlank()) Text(prayer.locationName)
-                prayer.zoneId?.let { Text("المنطقة الزمنية: $it",style=MaterialTheme.typography.labelMedium) }
+                prayer.zoneId?.let { Text(stringResource(R.string.ui_ramadan_screen_350b6f5c, it),style=MaterialTheme.typography.labelMedium) }
                 listOf("الفجر" to prayer.fajrMillis,"المغرب" to prayer.maghribMillis).forEach { (name,time) ->
-                    val label=if(time==null || prayer.zoneId==null) "غير متاح" else
-                        PrayerTimeFormatter.format(time,ZoneId.of(prayer.zoneId),Locale("ar"))
+                    val label=if(time==null || prayer.zoneId==null) stringResource(R.string.ui_ramadan_screen_e0578dbd) else
+                        PrayerTimeFormatter.format(time,ZoneId.of(prayer.zoneId),Locale.forLanguageTag("ar"))
                     Text("$name: $label",style=MaterialTheme.typography.titleMedium)
                 }
                 prayer.message?.let { Text(it) }
@@ -66,7 +66,7 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
                 Text(stringResource(R.string.ui_ramadan_screen_7d0217e2),style=MaterialTheme.typography.titleLarge)
                 when {
                     state.readingLoading -> IhsanLoadingState()
-                    state.readingError!=null -> IhsanErrorState("تعذر عرض التقدم",message=state.readingError!!,onRetry=viewModel::reloadData)
+                    state.readingError!=null -> IhsanErrorState(stringResource(R.string.ui_ramadan_screen_042277b0),message=state.readingError!!,onRetry=viewModel::reloadData)
                     state.plan==null -> Text(stringResource(R.string.ui_ramadan_screen_5d939941))
                     else -> {
                         val plan=state.plan!!
@@ -74,7 +74,7 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
                         Text("$confirmed من ${plan.pageCount} صفحة مؤكدة يدويًا")
                         LinearProgressIndicator(progress={confirmed.toFloat()/plan.pageCount},modifier=Modifier.fillMaxWidth(),
                             color=IhsanTheme.colors.progressActive,trackColor=IhsanTheme.colors.progressTrack)
-                        Text("الصفحات ${plan.firstPage}–${plan.lastPage} • الموعد ${java.time.LocalDate.ofEpochDay(plan.dueEpochDay)}")
+                        Text(stringResource(R.string.ui_ramadan_screen_840bee03, plan.firstPage, plan.lastPage, java.time.LocalDate.ofEpochDay(plan.dueEpochDay)))
                     }
                 }
                 IhsanSecondaryButton(onClick=onReadingPlan) { Text(stringResource(R.string.ui_ramadan_screen_1e71c458)) }
@@ -83,21 +83,21 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
                 Text(stringResource(R.string.ui_ramadan_screen_8af19705),style=MaterialTheme.typography.titleLarge)
                 when {
                     state.fastingLoading -> IhsanLoadingState()
-                    state.fastingError!=null -> IhsanErrorState("تعذر عرض سجل الصيام",message=state.fastingError!!,onRetry=viewModel::reloadData)
+                    state.fastingError!=null -> IhsanErrorState(stringResource(R.string.ui_ramadan_screen_37b7fcf8),message=state.fastingError!!,onRetry=viewModel::reloadData)
                     else -> {
                         val past=state.fasting.filter { it.date<=today }
                         if(past.isEmpty()) Text(stringResource(R.string.ui_ramadan_screen_320274dd))
-                        else Text("${past.count {it.status==FastingStatus.FASTED}} أيام سجّلت فيها «صمت» • ${past.size} يومًا مسجلًا في كامل سجلك")
+                        else Text(stringResource(R.string.ui_ramadan_screen_6c576dee, past.count {it.status==FastingStatus.FASTED}, past.size))
                     }
                 }
                 IhsanSecondaryButton(onClick=onFasting) { Text(stringResource(R.string.ui_ramadan_screen_8d31f778)) }
             } }
-            item { IhsanActionCard(title="القرآن الكريم",subtitle="المصحف والتلاوة والحفظ في قسم القرآن الموجود",icon=Icons.AutoMirrored.Filled.MenuBook,onClick=onQuran) }
-            item { IhsanActionCard(title="الأذكار",subtitle="الوصول إلى الأذكار الموجودة بمصادرها",icon=Icons.Default.Favorite,onClick=onAzkar) }
-            item { IhsanActionCard(title="الأدعية",subtitle="الوصول إلى مكتبة الأدعية الحالية",icon=Icons.Default.Bookmark,onClick=onDuas) }
+            item { IhsanActionCard(title="القرآن الكريم",subtitle=stringResource(R.string.ui_ramadan_screen_5a081267),icon=Icons.AutoMirrored.Filled.MenuBook,onClick=onQuran) }
+            item { IhsanActionCard(title="الأذكار",subtitle=stringResource(R.string.ui_ramadan_screen_a2d2bcf4),icon=Icons.Default.Favorite,onClick=onAzkar) }
+            item { IhsanActionCard(title="الأدعية",subtitle=stringResource(R.string.ui_ramadan_screen_0cce4a04),icon=Icons.Default.Bookmark,onClick=onDuas) }
             item { IhsanContentCard {
                 if(state.preferencesLoading) IhsanLoadingState()
-                state.preferencesError?.let { IhsanErrorState("تعذر تحديث التفضيل",message=it,onRetry=viewModel::reloadData) }
+                state.preferencesError?.let { IhsanErrorState(stringResource(R.string.ui_ramadan_screen_423344fd),message=it,onRetry=viewModel::reloadData) }
                 Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(state.highlight,role=Role.Switch,
                     enabled=!state.preferencesLoading && !state.preferencesBusy && state.preferencesError==null,
                     onValueChange=viewModel::highlight),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
@@ -121,7 +121,7 @@ fun RamadanHomeEntry(onOpen: () -> Unit) {
     val setting by flow.collectAsStateWithLifecycle(initialValue=false to 0)
     val today=currentCivilDate()
     val month=runCatching { HijriDateProvider().date(today,setting.second).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
-    if(RamadanSummary.shouldHighlight(setting.first,month)) IhsanActionCard(title="مركز رمضان",
-        subtitle="رمضان بحسب التقويم الحسابي • مواقيت وختمة وصيام مسجل",icon=Icons.Default.Star,onClick=onOpen)
+    if(RamadanSummary.shouldHighlight(setting.first,month)) IhsanActionCard(title=stringResource(R.string.ui_ramadan_screen_e926b39b),
+        subtitle=stringResource(R.string.ui_ramadan_screen_dade70e8),icon=Icons.Default.Star,onClick=onOpen)
     else IhsanSecondaryButton(onClick=onOpen) { Text(stringResource(R.string.ui_ramadan_screen_f4a7aae3)) }
 }

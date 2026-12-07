@@ -1,6 +1,6 @@
 package com.example.designsystem.component
 
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,9 +40,11 @@ fun IhsanActionCard(
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val cardColors = IhsanTheme.colors
 
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Card(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 64.dp).ihsanPressScale(interaction),
+        interactionSource = interaction,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isDark) cardColors.surfaceElevated else MaterialTheme.colorScheme.surface
@@ -73,7 +75,7 @@ fun IhsanActionCard(
             Spacer(Modifier.width(12.dp))
             IhsanIconContainer(icon)
             Spacer(Modifier.width(8.dp))
-            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 null, tint = IhsanTheme.colors.accentContent, modifier = Modifier.size(20.dp))
         }
     }

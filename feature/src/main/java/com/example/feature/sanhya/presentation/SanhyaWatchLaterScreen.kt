@@ -47,6 +47,8 @@ import coil.compose.AsyncImage
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.sanhya.domain.model.QuranStory
 import com.example.feature.sanhya.presentation.components.StoryEmptyState
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaWatchLaterScreen(
@@ -66,7 +68,7 @@ fun SanhyaWatchLaterScreen(
     ) {
         // Top Bar
         com.example.designsystem.component.IhsanTopBar(
-            title = "المشاهدة لاحقًا", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_nabi_ihsan_watch_later_screen_28af5013), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
@@ -76,7 +78,7 @@ fun SanhyaWatchLaterScreen(
         if (watchLaterList.isEmpty()) {
             StoryEmptyState(
                 title = "قائمة المشاهدة لاحقاً فارغة",
-                message = "يمكنك حفظ أي قصة لمشاهدتها لاحقاً بالضغط على زر \"لاحقاً\" في تفاصيل القصة."
+                message = stringResource(R.string.ui_sanhya_watch_later_screen_b5bfe80f)
             )
         } else {
             LazyColumn(

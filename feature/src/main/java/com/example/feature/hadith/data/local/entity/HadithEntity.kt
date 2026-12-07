@@ -14,7 +14,8 @@ data class HadithEntity(
     val isFavorite: Boolean = false,
     val explanation: String? = null
 ) {
-    fun toDomain() = Hadith(id, text, narrator, source, category, isFavorite, explanation)
+    fun toDomain() = Hadith(id, text, narrator, source, category, isFavorite,
+        com.example.feature.core.text.PublisherNotice.format(explanation))
     
     companion object {
         fun fromDomain(hadith: Hadith) = HadithEntity(

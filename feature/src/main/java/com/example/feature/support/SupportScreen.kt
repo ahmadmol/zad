@@ -8,7 +8,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.core.util.openExternalActivity
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Populate only after the owner approves a public contact address. Never derive it from a private profile. */
 object IhsanPublicSupport { val approvedEmail: String? = null }
@@ -35,43 +37,43 @@ fun SupportScreen(onBack: () -> Unit, approvedEmail: String? = IhsanPublicSuppor
     val subject = if (suggestion) "اقتراح لإحسان" else "الإبلاغ عن مشكلة في إحسان"
     val body = "$subject\nإصدار التطبيق: $version\n\n$message"
     Column(Modifier.fillMaxSize()) {
-        IhsanTopBar("الدعم والمساعدة", onNavigateBack = onBack)
+        IhsanTopBar(stringResource(R.string.settings_support_title), onNavigateBack = onBack)
         LazyColumn(Modifier.weight(1f).imePadding().navigationBarsPadding(), contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
             item(key = "support_intro") {
                 IhsanGlassCard(Modifier.fillMaxWidth()) {
-                    IhsanIconContainer(Icons.Outlined.HelpOutline)
-                    Text("معك في كل خطوة", style = MaterialTheme.typography.headlineSmall)
-                    Text("إجابات واضحة، ومكان لأفكارك", style = MaterialTheme.typography.bodyLarge,
+                    IhsanIconContainer(Icons.AutoMirrored.Outlined.HelpOutline)
+                    Text(stringResource(R.string.ui_support_screen_31d43445), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.ui_support_screen_3e863806), style = MaterialTheme.typography.bodyLarge,
                         color = IhsanTheme.colors.textSecondary)
                 }
             }
             item(key = "support_howto") {
                 IhsanContentCard {
-                    IhsanSectionHeader("ابدأ من هنا")
-                    Text("من الرئيسية افتح الصلاة لضبط المدينة والتنبيهات، أو أكمل القرآن من موضعك. في «عرض الكل» تجد جميع الأدوات وأقسام التعلم.")
-                    Text("الأهداف اليومية اختيارية، ولا تسجّل الصلاة أو الصيام تلقائيًا. سجلات العبادات لها إدخالات مستقلة منك.")
+                    IhsanSectionHeader(stringResource(R.string.ui_support_screen_bdcdb471))
+                    Text(stringResource(R.string.ui_support_screen_98703aca))
+                    Text(stringResource(R.string.ui_support_screen_0123004c))
                 }
             }
             item(key = "support_faq") {
                 IhsanContentCard {
-                    IhsanSectionHeader("الأسئلة الشائعة")
-                    Faq("كيف أستخدم التطبيق دون إذن الموقع؟", "اختر مدينتك يدويًا من إعدادات الموقع أو شاشة الصلاة. يمكنك تعديلها في أي وقت.")
-                    Faq("لماذا لا تصل التذكيرات؟", "راجع إذن الإشعارات وتنبيهات الصلاة وإعدادات البطارية في النظام. قد تتأثر مواعيد التنبيه بقيود الجهاز؛ الإذن وحده لا يضمن وصولها.")
-                    Faq("أين تُحفظ بياناتي؟", "الملف والسجلات والمفضلة والمسودات محفوظة محليًا. لا توجد مزامنة سحابية أو مصادقة عامة حاليًا. الوسائط والخرائط تستخدم خدمات خارجية عند فتحها.")
-                    Faq("لماذا لا يعمل بعض الصوت أو الفيديو؟", "تتوفر الوسائط بحسب المصدر والاتصال وحقوق الاستخدام. عند تعذر التضمين يمكنك فتح المصدر الرسمي. لا يُعد فتح صفحة الفيديو تأكيدًا لإكمال الدرس.")
+                    IhsanSectionHeader(stringResource(R.string.ui_support_screen_90b224ff))
+                    Faq(stringResource(R.string.ui_support_screen_8c9bebcf), stringResource(R.string.ui_support_screen_139c569f))
+                    Faq(stringResource(R.string.ui_support_screen_d6393f05), stringResource(R.string.ui_support_screen_d327bf1c))
+                    Faq(stringResource(R.string.ui_support_screen_43b3eed9), stringResource(R.string.ui_support_screen_2dde69b5))
+                    Faq(stringResource(R.string.ui_support_screen_90a981ee), stringResource(R.string.ui_support_screen_ff3cf6ba))
                 }
             }
             item(key = "support_feedback") {
                 IhsanContentCard {
-                    IhsanSectionHeader("اقتراح أو مشكلة")
+                    IhsanSectionHeader(stringResource(R.string.ui_support_screen_b290bce7))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        FilterChip(!suggestion, { suggestion = false; copied = false }, label = { Text("مشكلة") })
-                        FilterChip(suggestion, { suggestion = true; copied = false }, label = { Text("اقتراح") })
+                        FilterChip(!suggestion, { suggestion = false; copied = false }, label = { Text(stringResource(R.string.ui_support_screen_f0527174)) })
+                        FilterChip(suggestion, { suggestion = true; copied = false }, label = { Text(stringResource(R.string.ui_support_screen_6b28d31d)) })
                     }
                     OutlinedTextField(message, { message = it.take(3000); copied = false }, Modifier.fillMaxWidth(),
-                        label = { Text("اكتب التفاصيل") }, minLines = 4, shape = MaterialTheme.shapes.medium)
-                    Text("لا تُرفق بيانات شخصية أو سجلات خاصة. لا تُرسل هذه المسودة تلقائيًا.",
+                        label = { Text(stringResource(R.string.ui_support_screen_a1d1f2dd)) }, minLines = 4, shape = MaterialTheme.shapes.medium)
+                    Text(stringResource(R.string.ui_support_screen_d2832826),
                         style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
                     IhsanSecondaryButton({
                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(subject, body))
@@ -80,7 +82,7 @@ fun SupportScreen(onBack: () -> Unit, approvedEmail: String? = IhsanPublicSuppor
                     if (contact != null) IhsanPrimaryButton({
                         openExternalActivity(context, Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", contact, null))
                             .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body))
-                    }, enabled = message.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("فتح تطبيق البريد") }
+                    }, enabled = message.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_support_screen_a8bdbf58)) }
                     else Surface(
                         shape = MaterialTheme.shapes.small,
                         color = IhsanTheme.colors.surfaceMint,
@@ -97,10 +99,10 @@ fun SupportScreen(onBack: () -> Unit, approvedEmail: String? = IhsanPublicSuppor
             }
             item(key = "support_about") {
                 IhsanContentCard {
-                    IhsanSectionHeader("حول إحسان")
-                    Text("إحسان رفيق يومي يجمع القرآن والأذكار والأدعية ومواقيت الصلاة والقبلة، مع أدوات للقراءة والتعلم والتقويم وسجلات عبادة يدوِّنها المستخدم. يتيح تنظيم عروض الخير وطلبات المساعدة على هذا الجهاز.")
-                    Text("المجتمع العام والنشر والمزامنة تحتاج خدمات خادم في مرحلة لاحقة. المحتوى غير المتاح وحقوق الوسائط موضّحة في مكانها.")
-                    Text("الإصدار $version", style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
+                    IhsanSectionHeader(stringResource(R.string.ui_support_screen_0fcf465b))
+                    Text(stringResource(R.string.ui_support_screen_892a6a39))
+                    Text(stringResource(R.string.ui_support_screen_c90ff765))
+                    Text(stringResource(R.string.ui_support_screen_26c90bd3, version), style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
                 }
             }
         }

@@ -29,9 +29,17 @@ class AdhanPrayerCalculator : PrayerCalculator {
     ): PrayerDay {
         val coordinates = Coordinates(location.latitude, location.longitude)
         val dateComponents = DateComponents(date.year, date.monthValue, date.dayOfMonth)
-        val method = mapMethod(settings.method)
+        val resolved = com.example.feature.prayer.domain.calculator.RegionalPrayerMethod.resolve(
+            settings.method, location.latitude, location.longitude
+        )
+        val method = mapMethod(resolved)
         val madhab = mapMadhab(settings.madhhab)
-        val params = method.parameters.copy(madhab = madhab)
+        val base = method.parameters.copy(madhab = madhab)
+        // Umm al-Qura sets Isha 90 minutes after Maghrib, and 120 minutes during Ramadan.
+        // The library leaves the Ramadan rule to the caller (HijrahDate is the Umm al-Qura calendar).
+        val params = if (resolved == PrayerCalculationMethod.UMM_AL_QURA && isRamadan(date)) {
+            base.copy(ishaInterval = 120)
+        } else base
         val prayerTimes = PrayerTimes(coordinates, dateComponents, params)
 
         val instants = listOf(
@@ -59,7 +67,12 @@ class AdhanPrayerCalculator : PrayerCalculator {
     }
 
     companion object {
+        fun isRamadan(date: LocalDate): Boolean = runCatching {
+            java.time.chrono.HijrahDate.from(date).get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == 9
+        }.getOrDefault(false)
+
         fun mapMethod(method: PrayerCalculationMethod): CalculationMethod = when (method) {
+            PrayerCalculationMethod.AUTO -> CalculationMethod.MUSLIM_WORLD_LEAGUE // only reached if unresolved
             PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE -> CalculationMethod.MUSLIM_WORLD_LEAGUE
             PrayerCalculationMethod.EGYPTIAN -> CalculationMethod.EGYPTIAN
             PrayerCalculationMethod.KARACHI -> CalculationMethod.KARACHI
@@ -70,6 +83,7 @@ class AdhanPrayerCalculator : PrayerCalculator {
             PrayerCalculationMethod.KUWAIT -> CalculationMethod.KUWAIT
             PrayerCalculationMethod.QATAR -> CalculationMethod.QATAR
             PrayerCalculationMethod.SINGAPORE -> CalculationMethod.SINGAPORE
+            PrayerCalculationMethod.TURKEY -> CalculationMethod.TURKEY
             PrayerCalculationMethod.OTHER -> CalculationMethod.OTHER
         }
 

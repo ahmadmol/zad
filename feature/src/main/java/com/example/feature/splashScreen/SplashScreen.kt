@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun SplashScreen(onNavigateToOnboarding: () -> Unit, onNavigateToMain: () -> Unit,
@@ -41,128 +43,108 @@ fun SplashScreen(onNavigateToOnboarding: () -> Unit, onNavigateToMain: () -> Uni
                 null -> Unit
             }
         }
+        // The system splash waits for this signal; without it an error would never be drawn.
+        if (state.error != null) onStartupResolved()
     }
-    if (state.error != null) IhsanErrorState(title = "تعذر بدء التطبيق", message = state.error,
-        onRetry = viewModel::retry, modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding())
+    if (state.error != null) IhsanErrorState(title = stringResource(R.string.ui_splash_screen_31c9bbe0), message = state.error,
+        retryLabel = "إعادة المحاولة", onRetry = viewModel::retry, modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding())
     else SplashScreenContent(IhsanTheme.isDark)
 }
 
+
+/**
+ * Continues the system splash without a visible jump: the same background and logo, then a short
+ * fade-and-rise entrance, the tagline under a gold ornament, and a slim progress bar. No full-screen
+ * bitmap is decoded at launch.
+ */
 @Composable
 fun SplashScreenContent(isDark: Boolean) {
     val colors = IhsanTheme.colors
-    val textColor = if (isDark) Color(0xFFE2EBE5) else Color(0xFF1B3B34)
-    val goldColor = Color(0xFFC7A35C)
+    // Must equal app/res/values{,-night}/startup_colors.xml ihsan_startup_surface, or launch flashes.
+    val background = if (isDark) Color(0xFF0B1210) else Color(0xFFF5F1E8)
+    val goldColor = colors.goldAccent
+    val motion = com.example.designsystem.theme.rememberIhsanMotionEnabled()
+    var entered by remember { mutableStateOf(!motion) }
+    LaunchedEffect(Unit) { entered = true }
+    val reveal by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(if (motion) 520 else 0),
+        label = "splashReveal"
+    )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) Color(0xFF111315) else Color(0xFFFAF8F3))
+            .background(background)
+            .background(
+                Brush.radialGradient(
+                    listOf(colors.accentContent.copy(alpha = if (isDark) .14f else .08f), Color.Transparent),
+                    radius = 900f
+                )
+            ),
+        contentAlignment = Alignment.Center
     ) {
-        // Full screen background with Dome of the Rock, sky, and golden arch
-        Image(
-            painter = painterResource(id = R.drawable.ihsan_splash_background),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        // Subtle dark scrim for dark theme readability
-        if (isDark) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0x73111816))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                alpha = reveal
+                translationY = (1f - reveal) * 24.dp.toPx()
+                val s = 0.94f + 0.06f * reveal
+                scaleX = s; scaleY = s
+            }
+        ) {
+            IhsanTextWithKaabaIcon("إحسان", colors.accentContent, logoHeight = 96.dp)
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = stringResource(R.string.ui_splash_screen_b988ecf7),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                color = colors.textSecondary
             )
+            GoldRosetteDivider(goldColor, Modifier.padding(top = 14.dp))
         }
 
-        // Top Brand & Slogan area positioned inside the golden arch
         Column(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(top = 80.dp, start = 24.dp, end = 24.dp),
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 48.dp)
+                .graphicsLayer { alpha = reveal },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IhsanTextWithKaabaIcon("إحسان", colors.accentContent, logoHeight = 92.dp)
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = "رفيقك للعبادة والخير كل يوم",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                color = textColor
+            LinearProgressIndicator(
+                modifier = Modifier.width(120.dp).height(3.dp),
+                color = colors.accentContent,
+                trackColor = colors.accentContent.copy(alpha = .15f),
+                strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
             )
-
-            // Golden Islamic Rosette Divider
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(top = 14.dp)
-            ) {
-                Box(
-                    Modifier
-                        .width(48.dp)
-                        .height(1.dp)
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, goldColor)))
-                )
-                Spacer(Modifier.width(8.dp))
-                Canvas(Modifier.size(16.dp)) {
-                    val cx = size.width / 2f
-                    val cy = size.height / 2f
-                    val r = size.minDimension / 2f
-                    val star = Path().apply {
-                        moveTo(cx, cy - r)
-                        lineTo(cx + r, cy)
-                        lineTo(cx, cy + r)
-                        lineTo(cx - r, cy)
-                        close()
-                    }
-                    drawPath(star, goldColor)
-                    rotate(45f, Offset(cx, cy)) {
-                        drawPath(star, goldColor)
-                    }
-                    drawCircle(Color.White.copy(alpha = 0.7f), r * 0.28f, Offset(cx, cy))
-                }
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    Modifier
-                        .width(48.dp)
-                        .height(1.dp)
-                        .background(Brush.horizontalGradient(listOf(goldColor, Color.Transparent)))
-                )
-            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.ui_splash_screen_817e053e),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textSecondary
+            )
         }
+    }
+}
 
-        // Curved cream bottom container with loading indicator and preparation status
-        Surface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(160.dp),
-            shape = RoundedCornerShape(topStart = 160.dp, topEnd = 160.dp),
-            color = if (isDark) Color(0xF0182420) else Color(0xF5F6F0E6)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(bottom = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(36.dp),
-                    strokeWidth = 3.5.dp,
-                    color = if (isDark) Color(0xFF33C6AE) else Color(0xFF086B56),
-                    trackColor = (if (isDark) Color(0xFF33C6AE) else Color(0xFF086B56)).copy(alpha = 0.18f)
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "جاري التحضير...",
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                    color = textColor
-                )
+@Composable
+private fun GoldRosetteDivider(goldColor: Color, modifier: Modifier = Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = modifier) {
+        Box(Modifier.width(48.dp).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, goldColor))))
+        Spacer(Modifier.width(8.dp))
+        Canvas(Modifier.size(14.dp)) {
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val r = size.minDimension / 2f
+            val star = Path().apply {
+                moveTo(cx, cy - r); lineTo(cx + r, cy); lineTo(cx, cy + r); lineTo(cx - r, cy); close()
             }
+            drawPath(star, goldColor)
+            rotate(45f, Offset(cx, cy)) { drawPath(star, goldColor) }
+            drawCircle(Color.White.copy(alpha = 0.7f), r * 0.28f, Offset(cx, cy))
         }
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.width(48.dp).height(1.dp).background(Brush.horizontalGradient(listOf(goldColor, Color.Transparent))))
     }
 }
 

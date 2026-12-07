@@ -130,7 +130,7 @@ fun AddEhsanScreen(
     LaunchedEffect(uiState.submissionSuccess) {
         if (uiState.submissionSuccess) {
             viewModel.consumeSuccess()
-            UserMessageNotifier.notify(context, "حُفظ السجل على هذا الجهاز فقط؛ لم يُنشر للعامة")
+            UserMessageNotifier.notify(context, context.getString(R.string.ui_add_ehsan_screen_75025224))
             title = ""
             description = ""
             categoryKey = DonationOfferCategories.first().key
@@ -143,7 +143,7 @@ fun AddEhsanScreen(
     val colors = IhsanTheme.colors
 
     val titleError = if (title.isBlank() && uiState.submitAttempted) "الرجاء إدخال عنوان العرض" else null
-    val cityError = if (city.isBlank() && uiState.submitAttempted) "الرجاء اختيار المدينة" else null
+    val cityError = if (city.isBlank() && uiState.submitAttempted) stringResource(R.string.ui_add_ehsan_screen_b16f91ca) else null
     val descriptionError = if (description.isBlank() && uiState.submitAttempted) "الرجاء إدخال وصف العرض" else null
 
     Scaffold(
@@ -159,8 +159,8 @@ fun AddEhsanScreen(
         ) {
             // 1. Hero Banner Header
             EhsanHeroHeader(
-                title = "إضافة عرض تبرع",
-                subtitle = "مسودة محلية خاصة على هذا الجهاز",
+                title = stringResource(R.string.ui_add_ehsan_screen_811125c9),
+                subtitle = stringResource(R.string.ui_add_ehsan_screen_fa3ed48a),
                 cityName = city.ifBlank { "حلب" },
                 islamicDate = com.example.feature.core.util.currentHijriDateText(),
                 logoPainter = painterResource(R.drawable.splash_ihsan_logo_transparent),
@@ -206,7 +206,7 @@ fun AddEhsanScreen(
                         // Section: نوع التبرع (Category Cards Grid)
                         Column(Modifier.fillMaxWidth()) {
                             EhsanSectionHeader(
-                                title = "نوع التبرع"
+                                title = stringResource(R.string.ui_add_ehsan_screen_1381afb5)
                             )
                             Spacer(Modifier.height(12.dp))
                             EhsanCategoryGrid(
@@ -224,8 +224,8 @@ fun AddEhsanScreen(
                             EhsanTextField(
                                 value = title,
                                 onValueChange = { title = it.take(120) },
-                                label = "العنوان",
-                                placeholder = "أدخل عنوان العرض",
+                                label = stringResource(R.string.ui_donation_history_screen_baffa49c),
+                                placeholder = stringResource(R.string.ui_add_ehsan_screen_a3fd7507),
                                 leadingIcon = Icons.Default.LocationOn,
                                 errorText = titleError,
                                 imeAction = ImeAction.Next
@@ -237,8 +237,8 @@ fun AddEhsanScreen(
                             Box {
                                 EhsanSelectorField(
                                     value = subCategory.ifBlank { categoryKey },
-                                    label = "التصنيف",
-                                    placeholder = "اختر التصنيف",
+                                    label = stringResource(R.string.ui_ehsan_advanced_filters_7c75fec5),
+                                    placeholder = stringResource(R.string.ui_add_ehsan_screen_ecb32efc),
                                     onClick = { showCategoryDropdown = true }
                                 )
 
@@ -263,7 +263,7 @@ fun AddEhsanScreen(
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
 
                             EhsanTextField(value = description, onValueChange = { description = it.take(3000) },
-                                label = "الوصف", placeholder = "اكتب وصفًا مختصرًا ومفيدًا…", errorText = descriptionError,
+                                label = stringResource(R.string.ui_donation_history_screen_a9965b94), placeholder = stringResource(R.string.ui_add_ehsan_screen_77264f12), errorText = descriptionError,
                                 singleLine = false, minLines = 2, maxLines = 4)
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
                             // المدينة
@@ -271,7 +271,7 @@ fun AddEhsanScreen(
                                 EhsanSelectorField(
                                     value = city,
                                     label = "المدينة",
-                                    placeholder = "اختر المدينة",
+                                    placeholder = stringResource(R.string.ui_add_ehsan_screen_c5cf4811),
                                     onClick = { showCityDropdown = true },
                                     leadingIcon = Icons.Default.LocationOn,
                                     errorText = cityError
@@ -298,7 +298,7 @@ fun AddEhsanScreen(
                         // Section: وسيلة التواصل
                         Column(Modifier.fillMaxWidth()) {
                             EhsanSectionHeader(
-                                title = "وسيلة التواصل"
+                                title = stringResource(R.string.ui_add_ehsan_screen_c10737ce)
                             )
                             Spacer(Modifier.height(12.dp))
                             EhsanContactMethodSelector(
@@ -314,7 +314,7 @@ fun AddEhsanScreen(
                                 if (title.isNotBlank() && city.isNotBlank()) {
                                     currentStep = 2
                                 } else {
-                                    UserMessageNotifier.notify(context, "يرجى إكمال الحقول المطلوبة")
+                                    UserMessageNotifier.notify(context, context.getString(R.string.ui_add_ehsan_screen_c25f84ed))
                                 }
                             }
                         )
@@ -326,8 +326,8 @@ fun AddEhsanScreen(
 
                         EhsanFormCard {
                             EhsanSectionHeader(
-                                title = "الوصف والتفاصيل",
-                                description = "اكتب وصفاً دقيقاً ومفيداً للعنصر المتبرع به"
+                                title = stringResource(R.string.ui_add_ehsan_screen_6738cb4c),
+                                description = stringResource(R.string.ui_add_ehsan_screen_d073c4ad)
                             )
 
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
@@ -335,8 +335,8 @@ fun AddEhsanScreen(
                             EhsanTextField(
                                 value = description,
                                 onValueChange = { description = it.take(3000) },
-                                label = "الوصف",
-                                placeholder = "اكتب وصفاً مختصراً ومفيداً...",
+                                label = stringResource(R.string.ui_donation_history_screen_a9965b94),
+                                placeholder = stringResource(R.string.ui_add_ehsan_screen_8a05332c),
                                 leadingIcon = Icons.Default.Edit,
                                 errorText = descriptionError,
                                 singleLine = false,
@@ -386,7 +386,7 @@ fun AddEhsanScreen(
 
                         // Final Publish CTA -> create OFFER
                         EhsanPrimaryAction(
-                            text = "حفظ العرض محليًا",
+                            text = stringResource(R.string.ui_add_ehsan_screen_004640c0),
                             onClick = {
                                 viewModel.submitRequest(
                                     title = title,

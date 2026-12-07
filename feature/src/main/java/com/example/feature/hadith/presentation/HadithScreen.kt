@@ -65,7 +65,7 @@ fun HadithScreen(
                 IhsanTopBar(
                     title = "الأحاديث النبوية",
                     onNavigateBack = onBack,
-                    style = IhsanTopBarStyle.Hero, backgroundImageRes = com.example.feature.R.drawable.ihsan_home_hero_background
+                    style = IhsanTopBarStyle.Surface
                 )
             }
         ) { padding ->
@@ -78,7 +78,7 @@ fun HadithScreen(
                 IhsanSearchBar(
                     query = query,
                     onQueryChange = { viewModel.onAction(HadithAction.OnSearchQueryChanged(it)) },
-                    placeholder = "بحث في الأحاديث...",
+                    placeholder = stringResource(R.string.ui_hadith_screen_2e39d57b),
                     modifier = Modifier.padding(16.dp)
                 )
 
@@ -91,7 +91,7 @@ fun HadithScreen(
                     Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
                 }
                 if (uiState.error != null) {
-                    com.example.designsystem.component.IhsanErrorState("تعذر تحميل الأحاديث", message = uiState.error,
+                    com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_hadith_screen_a5e65fe0), message = uiState.error,
                         retryLabel = "إعادة المحاولة", onRetry = { viewModel.onAction(HadithAction.Retry) })
                     return@Column
                 }
@@ -102,13 +102,14 @@ fun HadithScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceWarm)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = stringResource(R.string.ui_hadith_screen_e5b85666), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(text = stringResource(R.string.ui_hadith_screen_e5b85666), fontWeight = FontWeight.Bold, color = IhsanTheme.colors.goldContent)
                             Spacer(Modifier.height(8.dp))
-                            Text(text = "« ${today.text} »", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(text = "« ${today.text} »", color = IhsanTheme.colors.textPrimary,
+                                style = IhsanTheme.readingTypography.devotional, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -146,6 +147,7 @@ fun HadithScreen(
 
 @Composable
 private fun HadithShimmerList() {
+    com.example.designsystem.component.IhsanSkeleton {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -160,6 +162,7 @@ private fun HadithShimmerList() {
                     .shimmerEffect()
             )
         }
+    }
     }
 }
 
@@ -181,10 +184,12 @@ fun CategoryChips(
                 selected = isSelected,
                 onClick = { onCategorySelected(if (category == "الكل") null else category) },
                 label = { Text(category) },
-                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(50),
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = IhsanTheme.colors.surfaceElevated,
+                    selectedContainerColor = IhsanTheme.colors.brand,
+                    selectedLabelColor = IhsanTheme.colors.onBrand
                 )
             )
         }
@@ -195,9 +200,10 @@ fun CategoryChips(
 fun HadithCard(hadith: Hadith, onToggleFavorite: () -> Unit, onOpenDetails: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpenDetails() },
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = androidx.compose.foundation.BorderStroke(1.dp, IhsanTheme.colors.borderSubtle),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -231,11 +237,7 @@ fun HadithCard(hadith: Hadith, onToggleFavorite: () -> Unit, onOpenDetails: () -
 
             Text(
                 text = "« ${hadith.text} »",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 16.sp, lineHeight = 24.sp,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium
-                ),
+                style = IhsanTheme.readingTypography.devotional.copy(textAlign = TextAlign.Start),
                 modifier = Modifier.fillMaxWidth(), maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
 
@@ -252,7 +254,7 @@ fun HadithCard(hadith: Hadith, onToggleFavorite: () -> Unit, onOpenDetails: () -
             ) {
                 Column {
                     Text(
-                        text = "الراوي: ${hadith.narrator}",
+                        text = stringResource(R.string.ui_hadith_details_bottom_sheet_03289ffc, hadith.narrator),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

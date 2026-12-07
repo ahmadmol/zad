@@ -52,12 +52,12 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
         anchor?.let { provider.month(it.get(ChronoField.YEAR),it.get(ChronoField.MONTH_OF_YEAR),state.offset) }.orEmpty()
     }.getOrDefault(emptyList()) }
     val canEdit=state.dataReady && !state.busy
-    Scaffold(topBar={IhsanTopBar("سجل الصيام",onNavigateBack=onBack)}) { padding ->
+    Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_fasting_screen_d581a16e),onNavigateBack=onBack)}) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),state=listState,contentPadding=PaddingValues(16.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item { Text(stringResource(R.string.ui_fasting_screen_0201260c)) }
             if(state.loading) item { IhsanLoadingState() }
-            state.error?.let { item { IhsanErrorState("تعذر تحديث سجل الصيام",message=it,onRetry=viewModel::reload) } }
+            state.error?.let { item { IhsanErrorState(stringResource(R.string.ui_fasting_screen_3f1088da),message=it,onRetry=viewModel::reload) } }
             if(!state.loading && state.error==null && days.isNotEmpty() && anchor!=null) {
                 item { IhsanContentCard {
                     Text("${HijriDateProvider.months[anchor.get(ChronoField.MONTH_OF_YEAR)-1]} ${anchor.get(ChronoField.YEAR)}",style=MaterialTheme.typography.titleLarge)
@@ -72,14 +72,14 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
                     HijriMonthGrid(days,today,selectedDay,
                         annotations=state.records.associate { it.date.toEpochDay() to it.label },
                         isDayEnabled={it<=today}) { selectedDay=it }
-                    Text("تاريخ هجري حسابي بتعديل ${state.offset} يوم؛ قد يختلف عن الرؤية الرسمية. التعديل يغيّر العرض ولا يغيّر تاريخ أي سجل.",style=MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.ui_fasting_screen_c141910e, state.offset),style=MaterialTheme.typography.bodySmall)
                     IhsanSecondaryButton(onClick=onCalendar) { Text(stringResource(R.string.ui_fasting_screen_19fbcf22)) }
                 } }
                 item { IhsanContentCard {
-                    Text("اليوم المحدد: $selectedDate ميلادي",style=MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ui_fasting_screen_075869a9, selectedDate),style=MaterialTheme.typography.titleMedium)
                     Text(runCatching { HijriDateProvider.format(provider.date(selectedDate,state.offset)) }.getOrDefault("التاريخ الهجري غير متاح"))
                     Text(selected?.label ?: "غير مسجل")
-                    selected?.typeLabel?.takeIf { it.isNotBlank() }?.let { Text("وصفك الشخصي: $it") }
+                    selected?.typeLabel?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.ui_fasting_screen_c241fb1b, it)) }
                     IhsanButton(onClick={editDay=selectedDay;draftType=selected?.typeLabel.orEmpty();
                         draftStatus=selected?.status?.name ?: FastingStatus.FASTED.name;dialog="edit"},enabled=canEdit) {
                         Text(if(selected==null) "تسجيل هذا اليوم بتأكيدك" else "تعديل التسجيل")
@@ -89,14 +89,14 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
                 item { IhsanContentCard {
                     val stats=FastingStats.calculate(state.records,days.first().civil,days.last().civil,today)
                     Text(stringResource(R.string.ui_fasting_screen_e52331f7),style=MaterialTheme.typography.titleMedium)
-                    Text("${stats.fasted} صمت • ${stats.notFasted} لم أصم بتسجيلك • ${stats.unrecorded} غير مسجلة")
-                    if(stats.unknown>0) Text("${stats.unknown} تسجيلات بحالة غير معروفة؛ لا تُحتسب صيامًا.")
+                    Text(stringResource(R.string.ui_fasting_screen_81cb9bfc, stats.fasted, stats.notFasted, stats.unrecorded))
+                    if(stats.unknown>0) Text(stringResource(R.string.ui_fasting_screen_2ef03a7f, stats.unknown))
                     Text(stringResource(R.string.ui_fasting_screen_a867cdff),style=MaterialTheme.typography.bodySmall)
                 } }
             }
             if(!state.loading && state.error==null) item { IhsanContentCard {
                 if(state.records.isEmpty()) Text(stringResource(R.string.ui_fasting_screen_b2366164))
-                Text("كل السجلات: ${state.records.count {it.date<=today && it.status==FastingStatus.FASTED}} أيام سجّلت فيها «صمت»")
+                Text(stringResource(R.string.ui_fasting_screen_c0793ec4, state.records.count {it.date<=today && it.status==FastingStatus.FASTED}))
                 Text(stringResource(R.string.ui_fasting_screen_22b18071),style=MaterialTheme.typography.bodySmall)
                 IhsanSecondaryButton(onClick={dialog="clear"},enabled=canEdit && state.records.isNotEmpty()) { Text(stringResource(R.string.ui_fasting_screen_5eee8567)) }
             } }
@@ -104,11 +104,11 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
         }
     }
     dialog?.let { mode -> AlertDialog(onDismissRequest={if(!state.busy) dialog=null},
-        title={Text(when(mode){"edit"->"تأكيد تسجيل ${LocalDate.ofEpochDay(editDay)}";"delete"->"حذف تسجيل اليوم";else->"مسح سجل الصيام فقط"})},
+        title={Text(when(mode){"edit"->"تأكيد تسجيل ${LocalDate.ofEpochDay(editDay)}";"delete"->"حذف تسجيل اليوم";else->stringResource(R.string.ui_fasting_screen_5eee8567)})},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             when(mode) {
                 "edit" -> {
-                    Text("التاريخ الميلادي: ${LocalDate.ofEpochDay(editDay)}. اختر الحالة التي تؤكدها بنفسك.")
+                    Text(stringResource(R.string.ui_fasting_screen_384df462, LocalDate.ofEpochDay(editDay)))
                     FastingStatus.entries.forEach { status ->
                         Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(
                             selected=draftStatus==status.name,role=Role.RadioButton,enabled=!state.busy,
@@ -122,8 +122,8 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
                         enabled=!state.busy,modifier=Modifier.fillMaxWidth())
                     Text(stringResource(R.string.ui_fasting_screen_ae679111),style=MaterialTheme.typography.bodySmall)
                 }
-                "delete" -> Text("سيُحذف تسجيل ${LocalDate.ofEpochDay(editDay)}، ويصبح اليوم «غير مسجل». بقية الأيام لا تتغير.")
-                else -> Text("سيُمسح سجل الصيام كله (${state.records.size} يومًا) من هذا الجهاز. لا يمكن التراجع. لن يُمس سجل الصلاة أو الختمة أو الحفظ أو الملاحظات أو الملف الشخصي.")
+                "delete" -> Text(stringResource(R.string.ui_fasting_screen_10a24c8c, LocalDate.ofEpochDay(editDay)))
+                else -> Text(stringResource(R.string.ui_fasting_screen_299b9ae2, state.records.size))
             }
             state.error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             if(state.busy) CircularProgressIndicator(Modifier.size(24.dp))
@@ -134,7 +134,7 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
                 "delete" -> viewModel.delete(LocalDate.ofEpochDay(editDay))
                 else -> viewModel.clearFastingOnly()
             }
-        }) {Text(if(mode=="edit") "أؤكد التسجيل" else if(mode=="clear") "أؤكد مسح الصيام فقط" else "تأكيد الحذف")}},
+        }) {Text(if(mode=="edit") stringResource(R.string.ui_fasting_screen_822230a3) else if(mode=="clear") stringResource(R.string.ui_fasting_screen_f3bb66db) else "تأكيد الحذف")}},
         dismissButton={TextButton(colors=ihsanTextButtonColors(),onClick={dialog=null},enabled=!state.busy){Text(stringResource(R.string.common_cancel))}})
     }
 }

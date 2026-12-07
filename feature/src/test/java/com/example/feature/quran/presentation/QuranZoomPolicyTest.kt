@@ -29,11 +29,11 @@ class QuranZoomPolicyTest {
 }
 
 class OfficialRecitationLinkTest {
-    @Test fun `external verse link addresses the exact surah and ayah and playback stays off`() {
+    @Test fun `external verse link addresses the exact surah and ayah and in-app playback is enabled`() {
         assertEquals("https://quran.com/4/50", OfficialRecitationLink.quranComVerse(4, 50))
         assertNull(OfficialRecitationLink.quranComVerse(0, 50))
         assertNull(OfficialRecitationLink.quranComVerse(4, 0))
-        assertFalse(RecitationAvailability.RECORDINGS_APPROVED)
+        assertTrue(RecitationAvailability.RECORDINGS_APPROVED)
         assertTrue(OfficialRecitationLink.OWNER_APPROVAL.isNotBlank())
     }
 }

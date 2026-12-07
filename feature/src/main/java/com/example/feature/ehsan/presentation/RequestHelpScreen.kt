@@ -66,6 +66,7 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 import com.example.feature.core.notification.UserMessageNotifier
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 
 /**
  * RequestHelpScreen — "طلب مساعدة"
@@ -130,7 +131,7 @@ fun RequestHelpScreen(
     LaunchedEffect(uiState.submissionSuccess) {
         if (uiState.submissionSuccess) {
             viewModel.consumeSuccess()
-            UserMessageNotifier.notify(context, "حُفظ السجل على هذا الجهاز فقط؛ لم يُنشر للعامة")
+            UserMessageNotifier.notify(context, context.getString(R.string.ui_add_ehsan_screen_75025224))
             title = ""
             details = ""
             selectedCategoryKey = RequestHelpCategories.first().key
@@ -143,8 +144,8 @@ fun RequestHelpScreen(
     val colors = IhsanTheme.colors
 
     val titleError = if (title.isBlank() && uiState.submitAttempted) "الرجاء إدخال عنوان الطلب" else null
-    val cityError = if (selectedCity.isBlank() && uiState.submitAttempted) "الرجاء اختيار المدينة" else null
-    val detailsError = if (details.isBlank() && uiState.submitAttempted) "الرجاء إدخال تفاصيل الحاجة" else null
+    val cityError = if (selectedCity.isBlank() && uiState.submitAttempted) stringResource(R.string.ui_add_ehsan_screen_b16f91ca) else null
+    val detailsError = if (details.isBlank() && uiState.submitAttempted) stringResource(R.string.ui_request_help_screen_a8087927) else null
 
     Scaffold(
         containerColor = colors.surfaceBase,
@@ -159,8 +160,8 @@ fun RequestHelpScreen(
         ) {
             // 1. Hero Banner Header
             EhsanHeroHeader(
-                title = "طلب مساعدة",
-                subtitle = "طلب محلي خاص على هذا الجهاز",
+                title = stringResource(R.string.ehsan_request_label),
+                subtitle = stringResource(R.string.ui_request_help_screen_2fd52348),
                 cityName = selectedCity.ifBlank { "حلب" },
                 islamicDate = com.example.feature.core.util.currentHijriDateText(),
                 logoPainter = painterResource(R.drawable.splash_ihsan_logo_transparent),
@@ -180,14 +181,14 @@ fun RequestHelpScreen(
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(EhsanFormSpacing.SectionGap)
             ) {
-                Text("الحفظ محلي فقط. لا نشر عام ولا تحقق من ملكية الهاتف. الصور اختيارية؛ تجنب إرفاق بيانات حساسة.", color = colors.textSecondary)
+                Text(stringResource(R.string.ui_add_ehsan_screen_0b18a5a6), color = colors.textSecondary)
 
                 // 2. 3-Step Progress Indicator
                 EhsanStepIndicator(
                     steps = listOf(
                         StepItem(1, "المعلومات"),
                         StepItem(2, "التفاصيل"),
-                        StepItem(3, "التواصل")
+                        StepItem(3, stringResource(R.string.ui_request_help_screen_b9dc844d))
                     ),
                     currentStep = currentStep,
                     onStepClick = { targetStep ->
@@ -206,7 +207,7 @@ fun RequestHelpScreen(
                         // Section: نوع المساعدة (Category Cards Grid)
                         Column(Modifier.fillMaxWidth()) {
                             EhsanSectionHeader(
-                                title = "نوع المساعدة"
+                                title = stringResource(R.string.ui_request_help_screen_5322188e)
                             )
                             Spacer(Modifier.height(12.dp))
                             EhsanCategoryGrid(
@@ -224,8 +225,8 @@ fun RequestHelpScreen(
                             EhsanTextField(
                                 value = title,
                                 onValueChange = { title = it.take(120) },
-                                label = "العنوان",
-                                placeholder = "أدخل عنوان الطلب",
+                                label = stringResource(R.string.ui_donation_history_screen_baffa49c),
+                                placeholder = stringResource(R.string.ui_request_help_screen_159bec89),
                                 leadingIcon = Icons.Default.LocationOn,
                                 errorText = titleError,
                                 imeAction = ImeAction.Next
@@ -237,8 +238,8 @@ fun RequestHelpScreen(
                             Box {
                                 EhsanSelectorField(
                                     value = subCategory.ifBlank { selectedCategoryKey },
-                                    label = "الفئة",
-                                    placeholder = "اختر الفئة",
+                                    label = stringResource(R.string.ui_donation_history_screen_59de6a8f),
+                                    placeholder = stringResource(R.string.ui_request_help_screen_907df2dd),
                                     onClick = { showCategoryDropdown = true }
                                 )
 
@@ -263,7 +264,7 @@ fun RequestHelpScreen(
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
 
                             EhsanTextField(value = details, onValueChange = { details = it.take(3000) },
-                                label = "الوصف", placeholder = "اكتب وصفًا مختصرًا ومفيدًا…", errorText = detailsError,
+                                label = stringResource(R.string.ui_donation_history_screen_a9965b94), placeholder = stringResource(R.string.ui_add_ehsan_screen_77264f12), errorText = detailsError,
                                 singleLine = false, minLines = 2, maxLines = 4)
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
                             // المدينة
@@ -271,7 +272,7 @@ fun RequestHelpScreen(
                                 EhsanSelectorField(
                                     value = selectedCity,
                                     label = "المدينة",
-                                    placeholder = "اختر المدينة",
+                                    placeholder = stringResource(R.string.ui_add_ehsan_screen_c5cf4811),
                                     onClick = { showCityDropdown = true },
                                     leadingIcon = Icons.Default.LocationOn,
                                     errorText = cityError
@@ -298,8 +299,8 @@ fun RequestHelpScreen(
                         // Section: وسيلة التواصل
                         Column(Modifier.fillMaxWidth()) {
                             EhsanSectionHeader(
-                                title = "وسيلة التواصل المفضلة",
-                                description = "حدد كيف تود أن يتواصل معك المتبرعون"
+                                title = stringResource(R.string.ui_request_help_screen_6245ec6a),
+                                description = stringResource(R.string.ui_request_help_screen_bba40a77)
                             )
                             Spacer(Modifier.height(12.dp))
                             EhsanContactMethodSelector(
@@ -315,7 +316,7 @@ fun RequestHelpScreen(
                                 if (title.isNotBlank() && selectedCity.isNotBlank()) {
                                     currentStep = 2
                                 } else {
-                                    UserMessageNotifier.notify(context, "يرجى إكمال الحقول المطلوبة")
+                                    UserMessageNotifier.notify(context, context.getString(R.string.ui_add_ehsan_screen_c25f84ed))
                                 }
                             }
                         )
@@ -327,8 +328,8 @@ fun RequestHelpScreen(
 
                         EhsanFormCard {
                             EhsanSectionHeader(
-                                title = "تفاصيل الحاجة",
-                                description = "اشرح حاجتك باختصار ووضوح لمساعدة الآخرين في فهم الحالة"
+                                title = stringResource(R.string.ui_request_help_screen_fa609c9b),
+                                description = stringResource(R.string.ui_request_help_screen_e9fc0bf4)
                             )
 
                             Spacer(Modifier.height(EhsanFormSpacing.FieldGap))
@@ -336,8 +337,8 @@ fun RequestHelpScreen(
                             EhsanTextField(
                                 value = details,
                                 onValueChange = { details = it.take(3000) },
-                                label = "تفاصيل الطلب",
-                                placeholder = "اشرح حاجتك باختصار ووضوح...",
+                                label = stringResource(R.string.ui_request_help_screen_52ab7789),
+                                placeholder = stringResource(R.string.ui_request_help_screen_8cbc9e5c),
                                 leadingIcon = Icons.Default.Edit,
                                 errorText = detailsError,
                                 singleLine = false,
@@ -352,9 +353,9 @@ fun RequestHelpScreen(
                                 imageUri = imageUri,
                                 onPick = { launcher.launch(arrayOf("image/*")) },
                                 onClear = { imageUri = null },
-                                label = "صورة توضيحية أو إثبات",
-                                emptyTitle = "أرفق صورة توضح الحالة أو الحاجة",
-                                emptyHint = "اختياري — JPEG/PNG/WebP/GIF حتى 8 ميغابايت. تُحفظ الصورة محليًا فقط",
+                                label = stringResource(R.string.ui_request_help_screen_86791f66),
+                                emptyTitle = stringResource(R.string.ui_request_help_screen_1326480d),
+                                emptyHint = stringResource(R.string.ui_request_help_screen_b24075d6),
                                 imageContent = {
                                     AsyncImage(
                                         model = imageUri,
@@ -373,7 +374,7 @@ fun RequestHelpScreen(
                                 if (details.isNotBlank()) {
                                     currentStep = 3
                                 } else {
-                                    UserMessageNotifier.notify(context, "يرجى إدخال تفاصيل الحاجة")
+                                    UserMessageNotifier.notify(context, context.getString(R.string.ui_request_help_screen_4cefb1a7))
                                 }
                             }
                         )
@@ -399,7 +400,7 @@ fun RequestHelpScreen(
 
                         // Final Submit CTA -> create REQUEST
                         EhsanPrimaryAction(
-                            text = "حفظ الطلب محليًا",
+                            text = stringResource(R.string.ui_request_help_screen_5489a1e0),
                             onClick = {
                                 viewModel.submitRequest(
                                     title = title,

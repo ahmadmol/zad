@@ -100,7 +100,7 @@ fun EhsanContactCard(
             Spacer(Modifier.height(10.dp))
             ReadOnlyRow(label = "الاسم", value = name)
             Spacer(Modifier.height(6.dp))
-            ReadOnlyRow(label = "الجوال", value = phone, forceLtr = true)
+            ReadOnlyRow(label = stringResource(R.string.ui_ehsan_form_contact_8db966b3), value = phone, forceLtr = true)
         }
     }
 }
@@ -141,7 +141,7 @@ fun EhsanContactMethodSelector(
     val colors = IhsanTheme.colors
 
     val options = listOf(
-        Triple("WHATSAPP", "واتساب", Icons.AutoMirrored.Filled.Comment),
+        Triple("WHATSAPP", stringResource(R.string.ui_ehsan_form_contact_7b5629bc), Icons.AutoMirrored.Filled.Comment),
         Triple("PHONE", "اتصال هاتفي", Icons.Default.Phone)
     )
 

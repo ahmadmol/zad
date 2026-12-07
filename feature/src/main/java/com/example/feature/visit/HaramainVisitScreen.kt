@@ -27,7 +27,7 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     fun open(url: String) { openExternalActivity(context, Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     Column(Modifier.fillMaxSize()) {
-        IhsanTopBar("زيارة الحرمين الشريفين", onNavigateBack = onBack)
+        IhsanTopBar(stringResource(R.string.ui_haramain_visit_screen_ba851221), onNavigateBack = onBack)
         LazyColumn(
             Modifier.weight(1f).navigationBarsPadding(),
             contentPadding = PaddingValues(20.dp),
@@ -53,8 +53,8 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
                         color = IhsanTheme.colors.textSecondary
                     )
                     IhsanActionCard(
-                        "مكة والعمرة",
-                        "استكشف رحلة العمرة وإرشاداتها لدى نسك",
+                        stringResource(R.string.ui_haramain_visit_screen_0e6207b2),
+                        stringResource(R.string.ui_haramain_visit_screen_75d5a26b),
                         Icons.Outlined.Mosque,
                         { open(HaramainOfficialSources.NUSUK) }
                     )
@@ -70,8 +70,8 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
                         color = IhsanTheme.colors.textSecondary
                     )
                     IhsanActionCard(
-                        "المدينة والمسجد النبوي",
-                        "معلومات الزائر واكتشاف الحرمين في المصدر الرسمي",
+                        stringResource(R.string.ui_haramain_visit_screen_0bdb44d5),
+                        stringResource(R.string.ui_haramain_visit_screen_fdd3781b),
                         Icons.Outlined.LocationCity,
                         { open(HaramainOfficialSources.NUSUK) }
                     )
@@ -79,8 +79,8 @@ fun HaramainVisitScreen(onBack: () -> Unit) {
             }
             item(key = "visit_rawdah") {
                 IhsanActionCard(
-                    "الروضة الشريفة",
-                    "راجع الخدمة وشروطها ومواعيدها لدى نسك",
+                    stringResource(R.string.ui_haramain_visit_screen_6b4b0721),
+                    stringResource(R.string.ui_haramain_visit_screen_2f0427b7),
                     Icons.Outlined.EventAvailable,
                     { open(HaramainOfficialSources.SERVICES) }
                 )

@@ -25,6 +25,8 @@ import com.example.designsystem.component.IhsanButton
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.core.notification.UserMessageNotifier
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,14 +118,14 @@ fun LoginContent(
     val colors = IhsanTheme.colors
 
     Text(
-        text = "الوصول إلى ملفك الشخصي",
+        text = stringResource(R.string.ui_auth_bottom_sheet_1891eb58),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         color = colors.brand,
         modifier = Modifier.padding(top = 8.dp)
     )
     Text(
-        text = "البيانات تُحفظ على جهازك فقط — لا يوجد تسجيل دخول عبر الإنترنت حالياً",
+        text = stringResource(R.string.ui_auth_bottom_sheet_4fac76de),
         style = MaterialTheme.typography.bodyMedium,
         color = colors.textSecondary,
         textAlign = TextAlign.Center,
@@ -133,7 +135,7 @@ fun LoginContent(
     AuthTextField(
         value = phone,
         onValueChange = { phone = it },
-        placeholder = "رقم الهاتف",
+        placeholder = stringResource(R.string.ui_auth_bottom_sheet_211cce4c),
         leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = colors.textSecondary) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
     )
@@ -146,7 +148,7 @@ fun LoginContent(
         containerColor = colors.brand,
         enabled = phone.isNotBlank()
     ) {
-        Text("فتح الملف الشخصي", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text(stringResource(R.string.ui_auth_bottom_sheet_0e6999ee), fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -159,7 +161,7 @@ fun LoginContent(
     ) {
         Text("ليس لديك ملف؟ ", color = colors.textSecondary)
         Text(
-            "إنشاء ملف شخصي",
+            stringResource(R.string.ui_auth_bottom_sheet_0bd19af9),
             color = colors.brand,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.clickable { onSignUpClick() }
@@ -179,14 +181,14 @@ fun SignUpContent(
     val colors = IhsanTheme.colors
 
     Text(
-        text = "إنشاء ملف شخصي محلي",
+        text = stringResource(R.string.ui_auth_bottom_sheet_dc1acb1d),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         color = colors.brand,
         modifier = Modifier.padding(top = 8.dp)
     )
     Text(
-        text = "احفظ اسمك ورقم هاتفك على الجهاز لمتابعة التبرع أو طلب المساعدة. لا يتم إرسال البيانات إلى خادم حالياً",
+        text = stringResource(R.string.ui_auth_bottom_sheet_bdd8f3c5),
         style = MaterialTheme.typography.bodyMedium,
         color = colors.textSecondary,
         textAlign = TextAlign.Center,
@@ -196,21 +198,21 @@ fun SignUpContent(
     AuthTextField(
         value = firstName,
         onValueChange = { firstName = it },
-        placeholder = "الاسم الأول",
+        placeholder = stringResource(R.string.ui_auth_bottom_sheet_81f6a915),
         leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = colors.textSecondary) }
     )
     Spacer(modifier = Modifier.height(16.dp))
     AuthTextField(
         value = lastName,
         onValueChange = { lastName = it },
-        placeholder = "الكنية",
+        placeholder = stringResource(R.string.ui_auth_bottom_sheet_b4be39e0),
         leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = colors.textSecondary) }
     )
     Spacer(modifier = Modifier.height(16.dp))
     AuthTextField(
         value = phone,
         onValueChange = { phone = it },
-        placeholder = "رقم الهاتف",
+        placeholder = stringResource(R.string.ui_auth_bottom_sheet_211cce4c),
         leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = colors.textSecondary) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
     )
@@ -223,7 +225,7 @@ fun SignUpContent(
         containerColor = colors.brand,
         enabled = firstName.isNotBlank() && lastName.isNotBlank() && phone.isNotBlank()
     ) {
-        Text("حفظ الملف الشخصي", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text(stringResource(R.string.ui_auth_bottom_sheet_d30ea10b), fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -236,7 +238,7 @@ fun SignUpContent(
     ) {
         Text("لديك ملف بالفعل؟ ", color = colors.textSecondary)
         Text(
-            "فتح الملف الشخصي",
+            stringResource(R.string.ui_auth_bottom_sheet_0e6999ee),
             color = colors.brand,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.clickable { onLoginClick() }

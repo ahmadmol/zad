@@ -46,34 +46,34 @@ fun IhsanDetailsScreen(id: Long, onBack: () -> Unit, viewModel: IhsanDetailsView
             .onFailure { UserMessageNotifier.notify(context, "تعذر المشاركة") }
     }
     Scaffold(containerColor = colors.surfaceBase, contentWindowInsets = WindowInsets(0,0,0,0),
-        topBar = { IhsanTopBar(if (state.item?.type == "REQUEST") "تفاصيل طلب المساعدة" else "تفاصيل عرض التبرع",
+        topBar = { IhsanTopBar(if (state.item?.type == "REQUEST") stringResource(R.string.ui_ihsan_details_screen_8b9924d9) else "تفاصيل عرض التبرع",
             style = IhsanTopBarStyle.CompactSkyline, onNavigateBack = onBack,
             actions = { IconButton(onClick = { share() }, enabled = state.item != null) {
                 Icon(Icons.Default.Share, "مشاركة", tint = colors.accentContent)
             } }) }) { padding ->
         when {
             state.isLoading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                IhsanLoadingState(message = "جارٍ تحميل التفاصيل")
+                IhsanLoadingState(message = stringResource(R.string.ui_ihsan_details_screen_c2421ddd))
             }
             state.item == null -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                IhsanErrorState("تعذر تحميل التفاصيل", message = state.errorMessage,
+                IhsanErrorState(stringResource(R.string.ui_ihsan_details_screen_9fa8f790), message = state.errorMessage,
                     retryLabel = "إعادة المحاولة", onRetry = { viewModel.loadItem(id) })
             }
             else -> {
                 val item = state.item!!
                 val offer = item.type == "OFFER"
                 val status = when (DonationStatus.fromStorage(item.status)) {
-                    DonationStatus.ACTIVE -> "نشط"
-                    DonationStatus.COORDINATING -> "جارٍ التنسيق"
+                    DonationStatus.ACTIVE -> stringResource(R.string.ui_ihsan_details_screen_41b05461)
+                    DonationStatus.COORDINATING -> stringResource(R.string.ui_ihsan_details_screen_a2cd775f)
                     DonationStatus.FULFILLED -> "مكتمل"
                     DonationStatus.CANCELLED -> "ملغى"
-                    DonationStatus.EXPIRED -> "منتهي"
+                    DonationStatus.EXPIRED -> stringResource(R.string.ui_ihsan_details_screen_a6ed2a71)
                 }
                 Column(Modifier.padding(padding).fillMaxSize().navigationBarsPadding()
                     .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(when (item.origin) { "DEMO" -> "مثال DEMO خيالي؛ ليس إعلانًا منشورًا"; "USER" -> "سجل محلي على هذا الجهاز؛ لم يُنشر للعامة"; else -> "سجل قديم؛ لا تثبت ملكيته أو نشره" }, color = colors.textSecondary)
                     IhsanImageGallery(item.imageUrl, item.title, store)
-                    IhsanStatusChip(if (offer) "عرض تبرع" else "طلب مساعدة",
+                    IhsanStatusChip(if (offer) "عرض تبرع" else stringResource(R.string.ehsan_request_label),
                         container = if (offer) colors.charityOfferContainer else colors.charityRequestContainer,
                         content = if (offer) colors.charityOffer else colors.charityRequest)
                     Text(item.title, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = colors.accentContent)
@@ -83,11 +83,11 @@ fun IhsanDetailsScreen(id: Long, onBack: () -> Unit, viewModel: IhsanDetailsView
                         Column(Modifier.weight(1f)) {
                             Text(item.location, fontSize = 12.sp, color = colors.textSecondary)
                             if (item.createdAt > 0) Text(DateFormat.getDateInstance(DateFormat.MEDIUM, java.util.Locale.forLanguageTag("ar")).format(Date(item.createdAt)),
-                                fontSize = 11.sp, color = colors.textSecondary)
+                                fontSize = 12.sp, color = colors.textSecondary)
                         }
                     }
-                    DetailSection(if (offer) "عن هذا العرض" else "تفاصيل المساعدة المطلوبة", item.description)
-                    DetailSection("معلومات التواصل", listOf(item.donorName, item.category).filter { it.isNotBlank() }.joinToString(" • "))
+                    DetailSection(if (offer) "عن هذا العرض" else stringResource(R.string.ui_ihsan_details_screen_d7bd8774), item.description)
+                    DetailSection(stringResource(R.string.ui_ihsan_details_screen_097a8791), listOf(item.donorName, item.category).filter { it.isNotBlank() }.joinToString(" • "))
                     val contactDestination = if (item.origin == "DEMO") null else donationContactDestination(item.phoneNumber, item.contactMethod)
                     Button(onClick = {
                         contactDestination?.let { destination ->

@@ -57,6 +57,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /**
  * Enhanced, stable Quran Reader Screen.
@@ -253,11 +255,12 @@ fun QuranReaderScreen(
     }
 
     val isDark = IhsanTheme.isDark
-    val bgCanvas = if (isDark) IhsanTheme.colors.surfaceBase else Color(0xFFFAF8F5)
-    val topBarTitleColor = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1C5242)
-    val topBarChipBg = if (isDark) IhsanTheme.colors.selectedContainer else Color(0xFFE5F0EB)
-    val topBarChipText = if (isDark) IhsanTheme.colors.selectedContent else Color(0xFF1C5242)
-    val topBarIconTint = if (isDark) IhsanTheme.colors.selectedContent else Color(0xFF1C5242)
+    val colors = IhsanTheme.colors
+    val bgCanvas = colors.readingPaper
+    val topBarTitleColor = colors.textPrimary
+    val topBarChipBg = colors.surfaceMint
+    val topBarChipText = colors.accentContent
+    val topBarIconTint = colors.textPrimary
 
     val activeSurahOnPage = currentPage?.verses?.firstOrNull {
         it.surahId == (state.currentReadingSurahId ?: selectedSurah?.id)
@@ -274,7 +277,6 @@ fun QuranReaderScreen(
             containerColor = bgCanvas,
             topBar = {
                 AnimatedVisibility(visible = chromeVisible, enter = slideInVertically { -it }, exit = slideOutVertically { -it }) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -290,7 +292,7 @@ fun QuranReaderScreen(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF0EAE1))
+                                .background(colors.borderSubtle)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -343,7 +345,7 @@ fun QuranReaderScreen(
                             }
                         }
 
-                        // Right: Reading Mode Toggle, Bookmark, Reciter, Font Sizing
+                        // End (left in RTL): reading mode, bookmark, reciter, font size — matching every other screen.
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -398,7 +400,7 @@ fun QuranReaderScreen(
                             ) {
                                 Icon(
                                     imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                    contentDescription = if (isBookmarked) "إزالة العلامة" else "حفظ علامة مرجعية",
+                                    contentDescription = if (isBookmarked) stringResource(R.string.ui_quran_reader_screen_6b637801) else "حفظ علامة مرجعية",
                                     tint = topBarIconTint,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -432,7 +434,6 @@ fun QuranReaderScreen(
                         }
                     }
                 }
-                }
             },
             bottomBar = {
                 AnimatedVisibility(visible = chromeVisible, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
@@ -440,16 +441,16 @@ fun QuranReaderScreen(
                     AnimatedVisibility(visible = showFontSettings) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            color = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFFAF4EB),
+                            color = colors.surfaceElevated,
                             shadowElevation = 8.dp,
-                            border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE8E0D5))
+                            border = BorderStroke(1.dp, colors.borderSubtle)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (state.readingMode == QuranReadingMode.Mushaf) "تكبير المصحف" else "حجم الخط",
+                                    text = if (state.readingMode == QuranReadingMode.Mushaf) stringResource(R.string.ui_quran_reader_screen_c0c916df) else stringResource(R.string.font_size_label),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = topBarIconTint
@@ -478,7 +479,7 @@ fun QuranReaderScreen(
                                         onClick = { onUpdateFontSize(28f) },
                                         colors = com.example.designsystem.theme.ihsanTextButtonColors()
                                     ) {
-                                        Text("إعادة ضبط")
+                                        Text(stringResource(R.string.settings_clear_data_confirm_btn))
                                     }
                                 }
                             }
@@ -508,8 +509,8 @@ fun QuranReaderScreen(
                             )
                         } else {
                             Surface(
-                                color = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF7F3EB),
-                                border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFEFE8DD))
+                                color = IhsanTheme.colors.surfaceElevated,
+                                border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -521,7 +522,7 @@ fun QuranReaderScreen(
                                     IconButton(onClick = onTogglePlay) {
                                         Icon(
                                             imageVector = if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                            contentDescription = if (state.isPlaying) "إيقاف مؤقت" else "تشغيل",
+                                            contentDescription = if (state.isPlaying) stringResource(R.string.ui_quran_reader_screen_1e5093f2) else "تشغيل",
                                             tint = topBarIconTint
                                         )
                                     }
@@ -544,11 +545,13 @@ fun QuranReaderScreen(
                 }
                 }
             }
-        ) { padding ->
+        ) { _ ->
             Column(
                 modifier = Modifier
-                    .padding(padding)
-                    .then(if (chromeVisible) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
+                    // Constant page size: the reader bars float over the page instead of resizing it, so toggling
+                    // them never re-fits and re-wraps the Quran text (it used to jump on every tap).
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .fillMaxSize()
                     .background(bgCanvas)
             ) {
@@ -573,7 +576,7 @@ fun QuranReaderScreen(
                             onClick = onTogglePlay,
                             colors = com.example.designsystem.theme.ihsanTextButtonColors()
                         ) {
-                            Text("إعادة التشغيل")
+                            Text(stringResource(R.string.ui_quran_reader_screen_01f24559))
                         }
                     }
                 }
@@ -639,7 +642,6 @@ fun QuranReaderScreen(
                                         state = pager,
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .padding(horizontal = 8.dp, vertical = 4.dp)
                                             .alpha(if (isWaitingForInitialLanding) 0f else 1f),
                                         userScrollEnabled = state.fontSize <= 28.5f,
                                         key = { it },
@@ -675,7 +677,7 @@ fun QuranReaderScreen(
                                         Surface(
                                             onClick = { onUpdateFontSize(28f) },
                                             shape = RoundedCornerShape(20.dp),
-                                            color = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF7F3EB),
+                                            color = IhsanTheme.colors.surfaceElevated,
                                             border = BorderStroke(1.dp, topBarIconTint.copy(alpha = 0.3f)),
                                             shadowElevation = 6.dp,
                                             modifier = Modifier
@@ -696,7 +698,7 @@ fun QuranReaderScreen(
                                                     tint = topBarIconTint
                                                 )
                                                 Text(
-                                                    text = "إعادة ضبط التكبير (١٠٠٪)",
+                                                    text = stringResource(R.string.ui_quran_reader_screen_dde32537),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
                                                     color = topBarIconTint
@@ -725,6 +727,7 @@ fun QuranReaderScreen(
                 VerseQuickActionSheet(
                     verse = actionVerse,
                     surahName = currentPage?.names?.get(verse.surahId) ?: displayedSurahName,
+                    pageNumber = if (pages.isNotEmpty()) pages.pageFor(verse.surahId, verse.verseNumber) + 1 else null,
                     contentReady = selectedSurah?.id == verse.surahId && loadedVerse != null,
                     isBookmarked = state.bookmarks.any { it.surahId == verse.surahId && it.verseNumber == verse.verseNumber },
                     onBookmarkToggle = {
@@ -757,7 +760,7 @@ private fun QuranDownloadStatusPanel(
 ) {
     val label = when {
         state.isSurahDownloaded -> "تم تنزيل السورة وأصبحت متاحة دون اتصال"
-        state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Enqueued -> "التنزيل في الانتظار وسيبدأ عند توفر الشبكة"
+        state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Enqueued -> stringResource(R.string.ui_quran_reader_screen_714a8579)
         state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Running -> "جارٍ تنزيل السورة: ${state.downloadProgress}%"
         state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Succeeded -> "اكتمل العمل، جارٍ التحقق من الملفات المنزلة"
         state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Failed ->
@@ -771,7 +774,7 @@ private fun QuranDownloadStatusPanel(
         color = if (state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Failed) {
             MaterialTheme.colorScheme.errorContainer
         } else {
-            if (IhsanTheme.isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFE8F2EC)
+            if (IhsanTheme.isDark) IhsanTheme.colors.surfaceMuted else IhsanTheme.colors.surfaceMint
         }
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -789,7 +792,7 @@ private fun QuranDownloadStatusPanel(
                     } else if (IhsanTheme.isDark) {
                         IhsanTheme.colors.textBody
                     } else {
-                        Color(0xFF1C5242)
+                        IhsanTheme.colors.accentContent
                     }
                 )
                 if (state.downloadStatus == com.example.feature.quran.domain.usecase.QuranDownloadStatus.Failed ||
@@ -813,6 +816,7 @@ private fun QuranDownloadStatusPanel(
 private fun VerseQuickActionSheet(
     verse: Verse,
     surahName: String,
+    pageNumber: Int?,
     contentReady: Boolean,
     isBookmarked: Boolean,
     onBookmarkToggle: () -> Unit,
@@ -824,8 +828,8 @@ private fun VerseQuickActionSheet(
     val context = LocalContext.current
     val shareText = "${verse.text}\n\nسورة $surahName (${verse.surahId}:${verse.verseNumber})\nالمصدر: Tanzil Project — Uthmani 1.1، CC BY 3.0، النص دون تعديل\nhttps://tanzil.net"
     val isDark = IhsanTheme.isDark
-    val sheetBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFFCF8F5)
-    val titleColor = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1C5242)
+    val sheetBg = IhsanTheme.colors.surfaceElevated
+    val titleColor = if (isDark) IhsanTheme.colors.textPrimary else IhsanTheme.colors.accentContent
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -838,10 +842,21 @@ private fun VerseQuickActionSheet(
                 .padding(20.dp)
         ) {
             Text(
-                text = "الآية ${toArabicNumerals(verse.verseNumber)}",
+                text = "سورة $surahName • الآية ${toArabicNumerals(verse.verseNumber)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = titleColor
+            )
+            // Reference line: where this ayah sits in the 604-page Madinah mushaf.
+            Text(
+                text = buildString {
+                    append(stringResource(R.string.ui_quran_reader_screen_8ff6ed44, verse.surahId, verse.verseNumber))
+                    pageNumber?.let { append(" • الصفحة ${toArabicNumerals(it)}") }
+                    append(" • الجزء ${toArabicNumerals(juzFor(verse.surahId, verse.verseNumber))}")
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = IhsanTheme.colors.textSecondary,
+                modifier = Modifier.padding(top = 2.dp)
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(
@@ -870,14 +885,18 @@ private fun VerseQuickActionSheet(
                     }
                 }
                 Button(
-                    onClick = onTafsirClick,
-                    enabled = contentReady && !verse.tafsir.isNullOrBlank(),
+                    onClick = {
+                        if (!verse.tafsir.isNullOrBlank()) onTafsirClick()
+                        else com.example.feature.quran.util.OfficialRecitationLink.quranComTafsir(verse.surahId, verse.verseNumber)?.let { url ->
+                            com.example.feature.core.util.openExternalActivity(context, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                        }
+                    },
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null)
-                        Text("التفسير", fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_tafsir_bottom_sheet_7f07413a), fontSize = 12.sp)
                     }
                 }
             }
@@ -887,12 +906,12 @@ private fun VerseQuickActionSheet(
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                Text("إضافة ملاحظة شخصية للآية")
+                Text(stringResource(R.string.ui_quran_reader_screen_8ab15291))
             }
             if (!com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED) {
                 val officialUrl = com.example.feature.quran.util.OfficialRecitationLink.quranComVerse(verse.surahId, verse.verseNumber)
                 Text(
-                    text = "التلاوة داخل التطبيق غير مفعّلة حتى اعتماد ترخيص التسجيلات. يمكن فتح الآية نفسها في Quran.com.",
+                    text = stringResource(R.string.ui_quran_reader_screen_b6725103),
                     style = MaterialTheme.typography.bodySmall,
                     color = IhsanTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = 8.dp)
@@ -903,16 +922,16 @@ private fun VerseQuickActionSheet(
                             runCatching {
                                 context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(officialUrl)))
                             }.onFailure {
-                                com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح صفحة التلاوة")
+                                com.example.feature.core.notification.UserMessageNotifier.notify(context, context.getString(R.string.ui_quran_reader_screen_ec08563e))
                             }
                         },
                         colors = com.example.designsystem.theme.ihsanTextButtonColors()
-                    ) { Text("فتح الآية في Quran.com") }
+                    ) { Text(stringResource(R.string.ui_quran_reader_screen_a73ac753)) }
                 }
             }
             if (verse.tafsir.isNullOrBlank()) {
                 Text(
-                    text = "التفسير غير متاح في هذه النسخة؛ يلزم مصدر موثق وترخيص.",
+                    text = stringResource(R.string.ui_quran_reader_screen_bd3de9f0),
                     style = MaterialTheme.typography.bodySmall,
                     color = IhsanTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = 8.dp)
@@ -930,7 +949,7 @@ private fun VerseQuickActionSheet(
                         com.example.feature.core.notification.UserMessageNotifier.notify(context, "نُسخت الآية مع مرجعها")
                     }
                 ) {
-                    Text("نسخ الآية")
+                    Text(stringResource(R.string.ui_quran_reader_screen_6ef466d2))
                 }
                 TextButton(
                     colors = com.example.designsystem.theme.ihsanTextButtonColors(),
@@ -950,7 +969,7 @@ private fun VerseQuickActionSheet(
                         }
                     }
                 ) {
-                    Text("مشاركة الآية")
+                    Text(stringResource(R.string.ui_quran_reader_screen_c4eab754))
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -975,17 +994,14 @@ fun AudioBar(
 ) {
     val isDark = IhsanTheme.isDark
     val isApproved = com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED
-    val barBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFFAF9F6)
-    val barBorder = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFEFE8DD)
-    val primaryText = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1C5242)
-    val subtext = IhsanTheme.colors.textSecondary
-    val accentColor = if (isDark) IhsanTheme.colors.accentContent else Color(0xFF1C5242)
-    val playContainer = if (!isApproved) {
-        if (isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFE0E0E0)
-    } else if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF1C5242)
-    val playIconTint = if (!isApproved) {
-        if (isDark) IhsanTheme.colors.textDisabled else Color(0xFF8E8E93)
-    } else if (isDark) IhsanTheme.colors.selectedContent else Color.White
+    val colors = IhsanTheme.colors
+    val barBg = colors.surfaceElevated
+    val barBorder = colors.borderSubtle
+    val primaryText = colors.textPrimary
+    val subtext = colors.textSecondary
+    val accentColor = colors.accentContent
+    val playContainer = if (isApproved) colors.primaryAction else colors.surfaceMuted
+    val playIconTint = if (isApproved) colors.onPrimaryAction else colors.textSecondary
     val controlTint = if (isApproved) primaryText else subtext.copy(alpha = 0.4f)
 
     val durationMs = playbackDuration.coerceAtLeast(1L)
@@ -993,9 +1009,11 @@ fun AudioBar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         color = barBg,
-        shadowElevation = 8.dp,
+        shape = MaterialTheme.shapes.large,
+        shadowElevation = if (isDark) 0.dp else 4.dp,
         border = BorderStroke(1.dp, barBorder)
     ) {
         Column(
@@ -1016,11 +1034,11 @@ fun AudioBar(
                     IconButton(
                         onClick = onPrevious,
                         enabled = isApproved,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = "السابق",
+                            contentDescription = stringResource(R.string.ui_islamic_calendar_screen_f533ebab),
                             tint = controlTint
                         )
                     }
@@ -1028,8 +1046,9 @@ fun AudioBar(
                     IconButton(
                         onClick = onTogglePlay,
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(playContainer, CircleShape)
+                            .size(48.dp) // 48dp touch target, 44dp visible disc
+                            .padding(2.dp)
+                            .background(playContainer, com.example.designsystem.component.ihsanArchShape(24.dp))
                     ) {
                         if (isBuffering) {
                             CircularProgressIndicator(
@@ -1040,7 +1059,7 @@ fun AudioBar(
                         } else {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
+                                contentDescription = if (isPlaying) stringResource(R.string.ui_quran_reader_screen_1e5093f2) else "تشغيل",
                                 tint = playIconTint,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -1050,7 +1069,7 @@ fun AudioBar(
                     IconButton(
                         onClick = onNext,
                         enabled = isApproved,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipNext,
@@ -1101,7 +1120,7 @@ fun AudioBar(
             // Time Slider & Duration Text
             if (!isApproved) {
                 Text(
-                    text = "التشغيل والتنزيل غير متاحين حتى اعتماد ترخيص التسجيلات.",
+                    text = stringResource(R.string.ui_quran_reader_screen_ebbe5f30),
                     style = MaterialTheme.typography.bodySmall,
                     color = subtext,
                     modifier = Modifier
@@ -1131,13 +1150,13 @@ fun AudioBar(
                             text = formatTime(playbackPosition),
                             style = MaterialTheme.typography.labelSmall,
                             color = subtext,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                         Text(
                             text = if (playbackDuration > 0) formatTime(playbackDuration) else "--:--",
                             style = MaterialTheme.typography.labelSmall,
                             color = subtext,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -1155,9 +1174,9 @@ private fun ReaderPickerSheet(
     onDismiss: () -> Unit
 ) {
     val isDark = IhsanTheme.isDark
-    val sheetBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFFCF8F5)
-    val primaryText = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1C5242)
-    val accentColor = if (isDark) IhsanTheme.colors.accentContent else Color(0xFF1C5242)
+    val sheetBg = IhsanTheme.colors.surfaceElevated
+    val primaryText = if (isDark) IhsanTheme.colors.textPrimary else IhsanTheme.colors.accentContent
+    val accentColor = IhsanTheme.colors.accentContent
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1173,13 +1192,13 @@ private fun ReaderPickerSheet(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "القارئ المفضل يُحفظ على جهازك. تشغيل التسجيلات وتنزيلها معلّقان لحين اعتماد الترخيص (PENDING_LICENSE).",
+                text = stringResource(R.string.ui_quran_reader_screen_056eb098),
                 style = MaterialTheme.typography.bodySmall,
                 color = IhsanTheme.colors.textSecondary,
                 modifier = Modifier.padding(bottom = 10.dp)
             )
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(readers) { reader ->
+                items(readers, key = { it.id }) { reader ->
                     val isSelected = reader.id == selected?.id
                     Surface(
                         onClick = { onSelect(reader) },
@@ -1187,11 +1206,11 @@ private fun ReaderPickerSheet(
                         color = if (isSelected) {
                             accentColor.copy(alpha = 0.15f)
                         } else {
-                            if (isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFFAF4EB)
+                            if (isDark) IhsanTheme.colors.surfaceMuted else IhsanTheme.colors.surfaceBase
                         },
                         border = BorderStroke(
                             width = 1.dp,
-                            color = if (isSelected) accentColor else (if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE8E0D5))
+                            color = if (isSelected) accentColor else IhsanTheme.colors.borderSubtle
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1205,7 +1224,7 @@ private fun ReaderPickerSheet(
                             Text(
                                 text = reader.name,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) accentColor else (if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1B1B1E))
+                                color = if (isSelected) accentColor else IhsanTheme.colors.textPrimary
                             )
                             if (isSelected) {
                                 Icon(

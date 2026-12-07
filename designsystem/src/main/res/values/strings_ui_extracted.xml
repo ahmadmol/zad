@@ -9,4 +9,20 @@
     <string name="ui_ihsan_premium_preview_e822237b">ابدأ الآن</string>
     <string name="ui_last_read_card_b1f6bc26">متابعة</string>
     <string name="ui_last_read_card_723cdb37">آخر قراءة</string>
+    <string name="ui_daily_activity_card_afb391de">النشاط اليومي</string>
+    <string name="ui_ehsan_form_contact_8db966b3">الجوال</string>
+    <string name="ui_ehsan_form_contact_7b5629bc">واتساب</string>
+    <string name="ui_ehsan_form_media_b6e93e6c">إزالة الصورة</string>
+    <string name="ui_ehsan_form_wizard_e20a9fff">مراجعة التفاصيل</string>
+    <string name="ui_ehsan_form_wizard_8c4d9faf">تأكد من صحة البيانات قبل الحفظ على جهازك فقط</string>
+    <string name="ui_ehsan_form_wizard_baffa49c">العنوان</string>
+    <string name="ui_ehsan_form_wizard_7c75fec5">التصنيف</string>
+    <string name="ui_ehsan_form_wizard_0e222d59">رقم التواصل</string>
+    <string name="ui_ehsan_form_wizard_a9965b94">الوصف</string>
+    <string name="ui_ihsan_offline_state_16dff8fc">يمكنك قراءة المحتوى المحلي. يتطلب تشغيل الفيديو اتصالًا بالإنترنت.</string>
+    <string name="ui_ihsan_premium_components_340d0832">مواقيت اليوم</string>
+    <string name="ui_ihsan_search_bar_2d8ed610">مسح البحث</string>
+    <string name="ui_ihsan_search_bar_9ece42b9">تصفية</string>
+    <string name="ui_last_read_card_92c999b4">الآية %1$s</string>
+    <string name="ui_daily_activity_card_4e96bef4">ابدأ يومك</string>
 </resources>

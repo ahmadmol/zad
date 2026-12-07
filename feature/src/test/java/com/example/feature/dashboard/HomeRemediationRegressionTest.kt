@@ -100,7 +100,7 @@ class HomeRemediationRegressionTest {
         assertTrue("Must accept onNavigateBack", tasbihCode.contains("onNavigateBack: () -> Unit"))
         assertTrue("Must accept onNavigateHome", tasbihCode.contains("onNavigateHome: () -> Unit"))
         assertTrue("Top header must use onNavigateBack", tasbihCode.contains("onNavigateBack = onNavigateBack"))
-        assertTrue("Bottom bar must use onNavigateHome", tasbihCode.contains("onHomeClick = onNavigateHome"))
+        assertTrue("Home action must use onNavigateHome", tasbihCode.contains("IhsanSecondaryButton(onNavigateHome"))
     }
 
     @Test

@@ -19,9 +19,9 @@ fun LearningSettingsScreen(title: String, onBack: () -> Unit, modifier: Modifier
         topBar = { IhsanTopBar(title, style = IhsanTopBarStyle.CompactSkyline, onNavigateBack = onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DisabledLearningSetting("جودة الفيديو", "تُضبط من أدوات مشغل YouTube")
-            DisabledLearningSetting("التحميل عبر Wi-Fi فقط", "تنزيل فيديوهات هذا القسم غير متاح حاليًا")
-            DisabledLearningSetting("إشعارات الحلقات الجديدة", "لا توجد خدمة إشعارات للحلقات حاليًا")
+            DisabledLearningSetting(stringResource(R.string.ui_learning_settings_screen_771021c5), stringResource(R.string.ui_learning_settings_screen_e7dfad47))
+            DisabledLearningSetting(stringResource(R.string.ui_learning_settings_screen_5272722b), stringResource(R.string.ui_learning_settings_screen_881d22ff))
+            DisabledLearningSetting(stringResource(R.string.ui_learning_settings_screen_adc7c01f), stringResource(R.string.ui_learning_settings_screen_6ecee466))
             Text(stringResource(R.string.ui_learning_settings_screen_6329ffae),
                 style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
             onGeneralSettings?.let { navigate -> Button(onClick = navigate) { Text(stringResource(R.string.ui_learning_settings_screen_1e081b1c)) } }

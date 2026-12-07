@@ -26,12 +26,12 @@ enum class HistoryFilterTab(val label: String) { ALL("الكل"), OFFERS("عرو
 
 @Composable
 fun DonationHistoryScreen(onBack: () -> Unit, onItemClick: (Long) -> Unit, viewModel: ProfileViewModel = koinViewModel()) {
-    OwnedListingsContent("سجل المساهمات المحلية", null, false, onBack, onItemClick, viewModel)
+    OwnedListingsContent(stringResource(R.string.ui_donation_history_screen_a651b6f2), null, false, onBack, onItemClick, viewModel)
 }
 
 @Composable
 fun ManageListingsScreen(type: String, onBack: () -> Unit, onItemClick: (Long) -> Unit, viewModel: ProfileViewModel = koinViewModel()) {
-    OwnedListingsContent(if (type == "REQUEST") "طلباتي" else "عروضي", type, true, onBack, onItemClick, viewModel)
+    OwnedListingsContent(if (type == "REQUEST") stringResource(R.string.ui_profile_screen_00246e91) else stringResource(R.string.ui_profile_screen_3225f28f), type, true, onBack, onItemClick, viewModel)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -50,17 +50,32 @@ private fun OwnedListingsContent(title: String, type: String?, manage: Boolean, 
             Text(stringResource(R.string.ui_donation_history_screen_5aeb8a51),
                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
             if (type == null) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HistoryFilterTab.entries.forEachIndexed { index, item -> FilterChip(selected = tab == index, onClick = { tab = index }, label = { Text(item.label) }) }
+                HistoryFilterTab.entries.forEachIndexed { index, item -> com.example.designsystem.component.IhsanFilterChip(item.label, selected = tab == index, onClick = { tab = index }) }
             }
-            state.managementError?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+            state.managementError?.takeIf { rows.isNotEmpty() }?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = vm::retry, enabled = !state.isManaging) { Text(stringResource(R.string.ui_donation_history_screen_d3846f15)) } }
             when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    IhsanEmptyState(title = if (state.managementError != null) "تعذر تحميل السجلات" else if (state.isUserLoggedIn) "لا توجد سجلات لك بعد" else "افتح ملفك المحلي أولًا",
-                        message = "ستظهر هنا العروض والطلبات التي تحفظها من هذا الملف الشخصي. أمثلة DEMO ليست مساهماتك.", primaryActionLabel = "رجوع", onPrimaryAction = onBack)
+                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { com.example.designsystem.component.IhsanLoadingState() }
+                rows.isEmpty() && state.managementError != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    com.example.designsystem.component.IhsanErrorState(title = stringResource(R.string.ui_donation_history_screen_f6991186), message = state.managementError,
+                        onRetry = vm::retry)
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    IhsanEmptyState(title = if (state.isUserLoggedIn) stringResource(R.string.ui_donation_history_screen_3eff3213) else "افتح ملفك المحلي أولًا",
+                        message = stringResource(R.string.ui_donation_history_screen_5224c85c), primaryActionLabel = "رجوع", onPrimaryAction = onBack)
+                }
+                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 0.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!manage) item(key = "contributions_summary") {
+                        IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 28.dp) {
+                            Text(stringResource(R.string.ui_donation_history_screen_0f373df6), style = MaterialTheme.typography.titleMedium, color = IhsanTheme.colors.goldOnBrand)
+                            Text(state.myDonations.size.toString(), style = MaterialTheme.typography.displayMedium)
+                            Text(
+                                "عروض التبرع " + state.myDonations.count { it.type == "OFFER" } +
+                                    " · طلبات المساعدة " + state.myDonations.count { it.type == "REQUEST" },
+                                style = MaterialTheme.typography.bodyMedium, color = IhsanTheme.colors.onBrandMuted
+                            )
+                        }
+                    }
                     items(rows, key = { it.id }) { row ->
                         Card(colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceElevated)) {
                             IhsanActionCard(title = row.title, subtitle = "${row.location} • ${statusLabel(row.status)} • ${if (row.type == "OFFER") "عرض" else "طلب"}",
@@ -78,7 +93,7 @@ private fun OwnedListingsContent(title: String, type: String?, manage: Boolean, 
     }
     editing?.let { row -> EditListingDialog(row, state.isManaging, state.managementError, { editingId = null }) { edited, images -> vm.editListing(edited, images) { editingId = null } } }
     deleting?.let { row -> AlertDialog(onDismissRequest = { if (!state.isManaging) deletingId = null }, title = { Text(stringResource(R.string.ui_donation_history_screen_c4c14199)) },
-        text = { Text("سيحذف «${row.title}» وصوره الخاصة غير المشتركة من هذا الجهاز. لا يمكن التراجع.") },
+        text = { Text(stringResource(R.string.ui_donation_history_screen_bcfdf6c9, row.title)) },
         confirmButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { vm.deleteDonation(row) { deletingId = null } }, enabled = !state.isManaging) { Text(stringResource(R.string.common_delete)) } },
         dismissButton = { TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { deletingId = null }) { Text(stringResource(R.string.common_cancel)) } }) }
 }
@@ -112,7 +127,7 @@ private fun EditListingDialog(row: Donation, saving: Boolean, error: String?, on
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val references = selectedImages ?: imageStore.imageReferences(row.imageUrl)
                 references.take(3).forEach { reference ->
-                    coil.compose.AsyncImage(model = imageStore.resolve(reference), contentDescription = "صورة السجل",
+                    coil.compose.AsyncImage(model = imageStore.resolve(reference), contentDescription = stringResource(R.string.ui_donation_history_screen_afec418d),
                         modifier = Modifier.size(64.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 }
             }

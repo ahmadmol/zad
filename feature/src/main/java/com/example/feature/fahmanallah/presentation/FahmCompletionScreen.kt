@@ -55,10 +55,10 @@ fun FahmCompletionScreen(
             when {
                 state.isLoading -> IhsanLoadingState()
                 state.error != null || state.episode == null -> com.example.designsystem.component.IhsanErrorState(
-                    title="تعذر قراءة حالة الدرس",message=state.error ?: "الدرس غير موجود",
+                    title=stringResource(R.string.ui_fahm_completion_screen_6fece561),message=state.error ?: "الدرس غير موجود",
                     onRetry={viewModel.loadEpisodeDetail(episodeId)})
                 else -> com.example.designsystem.component.IhsanEmptyState(
-                    title="لم تسجل إتمام هذا الدرس",message="يمكنك العودة إلى الدرس ثم تأكيد إتمامه بنفسك.",
+                    title="لم تسجل إتمام هذا الدرس",message=stringResource(R.string.ui_fahm_completion_screen_3862338d),
                     primaryActionLabel="فتح الدرس",onPrimaryAction={onNavigateToDetail(episodeId)})
             }
         }

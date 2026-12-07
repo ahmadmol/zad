@@ -30,7 +30,7 @@ fun IhsanPlusPrayerAssistHeader(
         )
         Spacer(modifier = Modifier.height(IhsanTheme.spacing.extraSmall))
         Text(
-            text = "الموقع: $location",
+            text = stringResource(R.string.ui_ihsan_plus_prayer_assist_header_bbc895cf, location),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary
         )
@@ -39,7 +39,7 @@ fun IhsanPlusPrayerAssistHeader(
             horizontalArrangement = Arrangement.spacedBy(IhsanTheme.spacing.small)
         ) {
             Text(
-                text = "طريقة الحساب: $method",
+                text = stringResource(R.string.ui_ihsan_plus_prayer_assist_header_a84e82f3, method),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -49,7 +49,7 @@ fun IhsanPlusPrayerAssistHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "المذهب: $madhab",
+                text = stringResource(R.string.ui_ihsan_plus_prayer_assist_header_9fbbe351, madhab),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

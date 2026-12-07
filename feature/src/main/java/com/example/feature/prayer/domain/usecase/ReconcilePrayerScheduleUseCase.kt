@@ -44,7 +44,8 @@ class ReconcilePrayerScheduleUseCase(
         reconciliation.withLock {
             try { reconcile(reason) }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (_: Exception) {
+            catch (error: Exception) {
+                runCatching { android.util.Log.w("PrayerReconcile", "reconciliation_failed", error) }
                 systemStatusStore.update(systemStatusStore.current().copy(
                     lastReconciliationEpochMillis = clock.nowEpochMillis(),
                     lastReconciliationSuccess = false,
@@ -67,6 +68,7 @@ class ReconcilePrayerScheduleUseCase(
 
         val locationState = locationRepository.observeLocation().first()
         val settings = settingsRepository.observeSettings().first()
+        alarmGateway.refreshPermissionState()
         val permission = alarmGateway.observePermissionState().first()
 
         if (locationState !is PrayerLocationState.Available) {
@@ -127,12 +129,17 @@ class ReconcilePrayerScheduleUseCase(
             return result
         }
 
-        val zone = clock.zoneId().id
+        val prayerZone = clock.zoneFor(locationState)
+        val zone = prayerZone.id
+        val localToday = clock.today(prayerZone)
         val today = calculator.calculate(
-            clock.today(), locationState.location, settings, zone, now
+            localToday, locationState.location, settings, zone, now
         )
         val tomorrow = calculator.calculate(
-            clock.today().plusDays(1), locationState.location, settings, zone, now
+            localToday.plusDays(1), locationState.location, settings, zone, now
+        )
+        val dayAfterTomorrow = calculator.calculate(
+            localToday.plusDays(2), locationState.location, settings, zone, now
         )
         val policy = PrayerSchedulePolicy(
             includeSunrise = true,
@@ -150,6 +157,7 @@ class ReconcilePrayerScheduleUseCase(
         val schedule = PrayerScheduleBuilder.build(
             today = today,
             tomorrow = tomorrow,
+            laterDays = listOf(dayAfterTomorrow),
             location = locationState.location,
             policy = policy,
             nowEpochMillis = now,

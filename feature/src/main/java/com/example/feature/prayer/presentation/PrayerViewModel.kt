@@ -14,6 +14,7 @@ import com.example.feature.prayer.domain.model.PrayerLocationUnavailableReason
 import com.example.feature.prayer.domain.model.PrayerMadhhab
 import com.example.feature.prayer.domain.model.PrayerReconciliationReason
 import com.example.feature.prayer.domain.repository.PrayerSettingsRepository
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,8 +34,17 @@ class PrayerViewModel(
     private val _uiState = MutableStateFlow(PrayerUiState())
     val uiState: StateFlow<PrayerUiState> = _uiState.asStateFlow()
 
-    private val dateFormat = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("ar"))
+    private val dateFormat = SimpleDateFormat("EEEE، d MMMM yyyy", Locale.forLanguageTag("ar"))
     private var observation: kotlinx.coroutines.Job? = null
+
+    /**
+     * Serializes writes instead of dropping them: a setting changed during a slow location refresh
+     * must still be saved. An identical action already queued or running is a double tap and is ignored.
+     * Declared before `init`: init launches on Main.immediate, which runs before later initializers.
+     */
+    private val actionMutex = kotlinx.coroutines.sync.Mutex()
+    private var pendingActions = 0
+    private val inFlightKeys = mutableSetOf<Any>()
 
     init {
         observePrayerState()
@@ -76,7 +86,7 @@ class PrayerViewModel(
                         nameAr = instant.name.arabic,
                         nameEn = instant.name.english,
                         time = com.example.feature.prayer.presentation.PrayerTimeFormatter.format(
-                            instant.epochMillis, java.time.ZoneId.of(day.timeZoneId), Locale("ar")
+                            instant.epochMillis, java.time.ZoneId.of(day.timeZoneId), Locale.forLanguageTag("ar")
                         ),
                         timestamp = instant.epochMillis,
                         isPast = now > instant.epochMillis && !isActive,
@@ -108,7 +118,7 @@ class PrayerViewModel(
                         locationUnavailable = location is PrayerLocationState.Unavailable,
                         locationUnavailableMessage = (location as? PrayerLocationState.Unavailable)
                             ?.let { unavailableMessage(it.reason) },
-                        calculationMethodName = methodLabel(settings.method),
+                        calculationMethodName = methodLabel(settings.method, location),
                         madhhabName = madhhabLabel(settings.madhhab),
                         prePrayerReminderMinutes = settings.prePrayerNotificationMinutes,
                         adhanEnabled = settings.notificationsEnabled,
@@ -120,15 +130,21 @@ class PrayerViewModel(
 
     }
 
-    private fun perform(action: suspend () -> Unit) {
-        if (_uiState.value.isUpdating) return
+    private fun perform(key: Any? = null, action: suspend () -> Unit) {
+        if (key != null && !inFlightKeys.add(key)) return
+        pendingActions++
         _uiState.update { it.copy(isUpdating = true, error = null) }
         viewModelScope.launch {
-            try { action() }
+            try { actionMutex.withLock { action() } }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (_: Exception) {
+            catch (error: Exception) {
+                runCatching { android.util.Log.w("PrayerViewModel", "prayer_action_failed", error) }
                 _uiState.update { it.copy(isLoading = false, error = "تعذر تحديث الصلاة أو حفظ إعدادها؛ أعد المحاولة") }
-            } finally { _uiState.update { it.copy(isUpdating = false) } }
+            } finally {
+                if (key != null) inFlightKeys.remove(key)
+                pendingActions--
+                if (pendingActions == 0) _uiState.update { it.copy(isUpdating = false) }
+            }
         }
     }
 
@@ -137,7 +153,7 @@ class PrayerViewModel(
             PrayerAction.OnRefresh -> {
                 if (_uiState.value.isUpdating) return
                 observePrayerState()
-                perform {
+                perform(action) {
                     facade.refreshLocation()
                     facade.reconcileSchedule(PrayerReconciliationReason.ManualRetry)
                 }
@@ -152,44 +168,44 @@ class PrayerViewModel(
                 _uiState.update { it.copy(showCalendarBottomSheet = action.show) }
             }
             is PrayerAction.OnUpdateCalculationMethod -> {
-                perform {
+                perform(action) {
                     val methodEnum = AdhanPrayerCalculator.parseMethod(action.methodStr)
                     settingsRepository?.updateCalculationMethod(methodEnum)
                     facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
                 }
             }
-            is PrayerAction.OnUpdateMadhhab -> perform {
+            is PrayerAction.OnUpdateMadhhab -> perform(action) {
                 val madhhab = runCatching { PrayerMadhhab.valueOf(action.madhhab) }
                     .getOrDefault(PrayerMadhhab.SHAFI)
                 settingsRepository?.updateMadhhab(madhhab)
                 facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
             }
-            is PrayerAction.OnUpdateLocationMode -> perform {
+            is PrayerAction.OnUpdateLocationMode -> perform(action) {
                 settingsRepository?.updateUseAutoLocation(action.enabled)
                 facade.refreshLocation()
                 facade.reconcileSchedule(PrayerReconciliationReason.LocationChanged)
             }
-            is PrayerAction.OnUpdateManualLocation -> perform {
+            is PrayerAction.OnUpdateManualLocation -> perform(action) {
                 settingsRepository?.updateManualLocation(action.city, action.latitude, action.longitude)
                 facade.refreshLocation()
                 facade.reconcileSchedule(PrayerReconciliationReason.LocationChanged)
             }
-            is PrayerAction.OnUpdateSound -> perform {
+            is PrayerAction.OnUpdateSound -> perform(action) {
                 settingsRepository?.updateNotificationSoundType(action.soundType)
                 facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
             }
             is PrayerAction.OnUpdatePrePrayerMinutes -> {
-                perform {
+                perform(action) {
                     settingsRepository?.updatePrePrayerMinutes(action.minutes)
                     facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
                 }
             }
-            is PrayerAction.OnUpdateIqamahMinutes -> perform {
+            is PrayerAction.OnUpdateIqamahMinutes -> perform(action) {
                 settingsRepository?.updateIqamahMinutes(action.minutes)
                 facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
             }
             is PrayerAction.OnToggleAdhan -> {
-                perform {
+                perform(action) {
                     settingsRepository?.updateNotificationsEnabled(action.enabled)
                     facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)
                 }
@@ -197,7 +213,18 @@ class PrayerViewModel(
         }
     }
 
+    private fun methodLabel(method: PrayerCalculationMethod, location: PrayerLocationState): String {
+        if (method != PrayerCalculationMethod.AUTO) return methodLabel(method)
+        val available = location as? PrayerLocationState.Available ?: return "تلقائي حسب المنطقة"
+        val resolved = com.example.feature.prayer.domain.calculator.RegionalPrayerMethod.recommend(
+            available.location.latitude, available.location.longitude
+        )
+        return "تلقائي: ${methodLabel(resolved)}"
+    }
+
     private fun methodLabel(method: PrayerCalculationMethod): String = when (method) {
+        PrayerCalculationMethod.AUTO -> "تلقائي حسب المنطقة"
+        PrayerCalculationMethod.TURKEY -> "رئاسة الشؤون الدينية (تركيا)"
         PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE -> "رابطة العالم الإسلامي"
         PrayerCalculationMethod.EGYPTIAN -> "الهيئة المصرية العامة للمساحة"
         PrayerCalculationMethod.KARACHI -> "جامعة العلوم الإسلامية بكراتشي"

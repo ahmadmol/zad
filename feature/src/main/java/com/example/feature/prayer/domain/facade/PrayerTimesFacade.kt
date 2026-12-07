@@ -112,10 +112,21 @@ class DefaultPrayerTimesFacade(
     private fun startTicker() {
         tickerJob?.cancel()
         tickerJob = scope.launch {
+            // The timetable is built in the location's zone (a manual city may differ from the
+            // device), so the day rollover must be detected there too. Cached per location.
+            var zoneLocation: PrayerLocationState? = null
+            var zoneDevice: java.time.ZoneId? = null
+            var prayerZone = clock.zoneId()
             while (isActive) {
               try {
-                val today = clock.today()
+                val location = _locationState.value
                 val zone = clock.zoneId()
+                if (location !== zoneLocation || zone != zoneDevice) {
+                    zoneLocation = location
+                    zoneDevice = zone
+                    prayerZone = if (location is PrayerLocationState.Available) clock.zoneFor(location) else zone
+                }
+                val today = clock.today(prayerZone)
                 if (lastDate != null && (lastDate != today || lastZone != zone)) {
                     val loc = _locationState.value
                     val settings = settingsRepository.observeSettings().first()
@@ -147,11 +158,13 @@ class DefaultPrayerTimesFacade(
         withContext(Dispatchers.Default) {
             when (loc) {
                 is PrayerLocationState.Available -> {
-                    val zone = clock.zoneId().id
+                    val prayerZone = clock.zoneFor(loc)
+                    val zone = prayerZone.id
                     val now = clock.nowEpochMillis()
-                    val today = calculator.calculate(clock.today(), loc.location, settings, zone, now)
+                    val localToday = clock.today(prayerZone)
+                    val today = calculator.calculate(localToday, loc.location, settings, zone, now)
                     val tomorrow = calculator.calculate(
-                        clock.today().plusDays(1), loc.location, settings, zone, now
+                        localToday.plusDays(1), loc.location, settings, zone, now
                     )
                     _prayerDay.value = today
                     _nextPrayer.value = NextPrayerSelector.select(today, tomorrow, now)

@@ -34,6 +34,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.sanhya.presentation.components.StoryEpisodeCard
 import com.example.feature.sanhya.presentation.components.StoryLessonCard
 import com.example.feature.sanhya.presentation.components.StorySectionHeader
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaEpisodesScreen(
@@ -57,12 +59,12 @@ fun SanhyaEpisodesScreen(
     ) {
         // Top Bar
         com.example.designsystem.component.IhsanTopBar(
-            title = "حلقات هذه القصة", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_sanhya_episodes_screen_36e0e52b), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (story == null) {
             com.example.feature.learning.presentation.components.LearningReadState(detailState.isLoading,
-                detailState.errorMessage ?: if (!detailState.isLoading) "القصة غير متاحة" else null) { viewModel.loadStoryDetails(storyId) }
+                detailState.errorMessage ?: if (!detailState.isLoading) stringResource(R.string.ui_sanhya_episodes_screen_7fa6c23c) else null) { viewModel.loadStoryDetails(storyId) }
             return@Column
         }
 
@@ -85,7 +87,7 @@ fun SanhyaEpisodesScreen(
 
             // "ماذا نتعلم؟" Section
             if (story.lessons.isNotEmpty()) {
-                StorySectionHeader(title = "ماذا نتعلم؟")
+                StorySectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_5fc8ca61))
                 story.lessons.forEach { lesson ->
                     StoryLessonCard(lesson = lesson)
                 }

@@ -128,15 +128,15 @@ fun GlobalSearchScreen(
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
-            containerColor = if (isDark) IhsanTheme.colors.surfaceBase else Color(0xFFF9FBFB),
+            containerColor = IhsanTheme.colors.surfaceBase,
             topBar = {
                 com.example.designsystem.component.IhsanTopBar(
-                    title = "البحث", subtitle = "ابحث في مكتبتك وخدمات إحسان",
+                    title = "البحث", subtitle = stringResource(R.string.ui_global_search_screen_a2d5d7c5),
                     style = com.example.designsystem.component.IhsanTopBarStyle.Hero,
                     onNavigateBack = onBack,
                     bottomContent = {
                         com.example.designsystem.component.IhsanSearchBar(
-                            query = query, onQueryChange = { query = it }, placeholder = "ابحث في كل محتويات إحسان",
+                            query = query, onQueryChange = { query = it }, placeholder = stringResource(R.string.ui_global_search_screen_f93512ec),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }))
                     })
@@ -181,8 +181,9 @@ fun GlobalSearchScreen(
                                 onClick = { selectedCategoryFilter = null },
                                 label = { Text(stringResource(R.string.category_all)) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = if (isDark) IhsanTheme.colors.selectedContainer else DeepTeal,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = IhsanTheme.colors.selectedContainer,
+                                    selectedLabelColor = IhsanTheme.colors.selectedContent,
+                                    selectedLeadingIconColor = IhsanTheme.colors.selectedContent
                                 )
                             )
                         }
@@ -198,8 +199,9 @@ fun GlobalSearchScreen(
                                 },
                                 label = { Text(category.title) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = if (isDark) IhsanTheme.colors.selectedContainer else DeepTeal,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = IhsanTheme.colors.selectedContainer,
+                                    selectedLabelColor = IhsanTheme.colors.selectedContent,
+                                    selectedLeadingIconColor = IhsanTheme.colors.selectedContent
                                 )
                             )
                         }
@@ -209,18 +211,23 @@ fun GlobalSearchScreen(
                     val filter = selectedCategoryFilter
                     // Each repository emits independently. Never count an unfiltered or stale
                     // library as a result while its new query is still being processed.
-                    val quranResults = quranState.searchResults.takeIf { quranState.searchQuery == query && !quranState.isSearching }.orEmpty()
-                    val duaResults = duaState.duas.takeIf { duaState.searchQuery == query }.orEmpty()
-                    val hadithResults = if (hadithState.searchQuery == query && hadithState.error == null) hadithState.hadiths else emptyList()
-                    val asmaResults = asmaState.searchResults.takeIf { asmaState.searchQuery == query }.orEmpty()
-                    val communityResults = ehsanState.filteredDonations.filter {
-                        com.example.feature.core.search.ArabicSearch.matches(it.title + " " + it.description, query)
+                    val quranResults = quranState.searchResults.takeIf { quranState.searchQuery == query && !quranState.isSearching }.orEmpty().distinctBy { it.surahId to it.verseNumber }
+                    val duaResults = duaState.duas.takeIf { duaState.searchQuery == query }.orEmpty().distinctBy { it.id }
+                    val hadithResults = if (hadithState.searchQuery == query && hadithState.error == null) hadithState.hadiths.distinctBy { it.id } else emptyList()
+                    val asmaResults = asmaState.searchResults.takeIf { asmaState.searchQuery == query }.orEmpty().distinctBy { it.id }
+                    // Arabic normalization over every row is not free; only redo it when its inputs change.
+                    val communityResults = remember(ehsanState.filteredDonations, query) {
+                        ehsanState.filteredDonations.filter {
+                            com.example.feature.core.search.ArabicSearch.matches(it.title + " " + it.description, query)
+                        }.distinctBy { it.id }
                     }
-                    val visibleAzkar = azkarState.azkarList.filter {
-                        (filter != SearchCategory.TASBIH || it.category == "تسبيح") &&
-                            com.example.feature.core.search.ArabicSearch.matches(it.category + " " + it.text, query)
+                    val visibleAzkar = remember(azkarState.azkarList, query, filter) {
+                        azkarState.azkarList.filter {
+                            (filter != SearchCategory.TASBIH || it.category == "تسبيح") &&
+                                com.example.feature.core.search.ArabicSearch.matches(it.category + " " + it.text, query)
+                        }.distinctBy { it.id }
                     }
-                    val learningResults = learningHits.filter { it.query == query.trim() }
+                    val learningResults = learningHits.filter { it.query == query.trim() }.distinctBy { it.kind to it.id }
                     val showLearning = (filter == null || filter == SearchCategory.VIDEOS) && learningResults.isNotEmpty()
                     val showQuran = (filter == null || filter == SearchCategory.QURAN) && quranResults.isNotEmpty()
                     val showDua = (filter == null || filter == SearchCategory.DUA) && duaResults.isNotEmpty()
@@ -275,7 +282,7 @@ fun GlobalSearchScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = if (errors.isNotEmpty() || learningState.failedSources.isNotEmpty()) "لا نتائج من المصادر المتاحة؛ بعض المصادر تعذرت قراءتها" else if (learningState.isLoading) "البحث قيد التحميل" else "لا توجد نتائج مطابقة للكلمات المدخلة",
+                                text = if (errors.isNotEmpty() || learningState.failedSources.isNotEmpty()) stringResource(R.string.ui_global_search_screen_576648b1) else if (learningState.isLoading) "البحث قيد التحميل" else "لا توجد نتائج مطابقة للكلمات المدخلة",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isDark) IhsanTheme.colors.textPrimary else DeepTeal
@@ -290,12 +297,12 @@ fun GlobalSearchScreen(
                         }
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 16.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             if (showQuran) {
                                 item { SearchCategoryHeader("القرآن الكريم", R.drawable.ic_search_quran, isDark) }
-                                items(quranResults) { verse ->
+                                items(quranResults, key = { "quran_${it.surahId}_${it.verseNumber}" }) { verse ->
                                     val chapter = quranState.surahs.firstOrNull { it.id == verse.surahId }
                                     val isChapterHit = verse.verseNumber == 1 && chapter != null &&
                                         com.example.feature.quran.domain.model.QuranSearch.matchesSurah(chapter.name, query)
@@ -312,7 +319,7 @@ fun GlobalSearchScreen(
 
                             if (showDua) {
                                 item { SearchCategoryHeader("الأدعية المأثورة", R.drawable.ic_search_dua, isDark) }
-                                items(duaResults) { dua ->
+                                items(duaResults, key = { "dua_${it.id}" }) { dua ->
                                     SearchResultCard(
                                         tag = "دعاء",
                                         title = dua.title,
@@ -325,8 +332,8 @@ fun GlobalSearchScreen(
                             }
 
                             if (showAzkar) {
-                                item { SearchCategoryHeader("الأذكار والتسابيح", R.drawable.ic_search_azkar, isDark) }
-                                items(visibleAzkar) { zikr ->
+                                item { SearchCategoryHeader(stringResource(R.string.ui_global_search_screen_7d194f12), R.drawable.ic_search_azkar, isDark) }
+                                items(visibleAzkar, key = { "zikr_${it.id}" }) { zikr ->
                                     SearchResultCard(
                                         tag = "ذكر",
                                         title = zikr.category,
@@ -340,7 +347,7 @@ fun GlobalSearchScreen(
 
                             if (showHadith) {
                                 item { SearchCategoryHeader("الأحاديث النبوية", R.drawable.ic_search_hadith, isDark) }
-                                items(hadithResults) { hadith ->
+                                items(hadithResults, key = { "hadith_${it.id}" }) { hadith ->
                                     SearchResultCard(
                                         tag = "حديث نبوي",
                                         title = hadith.text,
@@ -353,8 +360,8 @@ fun GlobalSearchScreen(
                             }
 
                             if (showAsma) {
-                                item { SearchCategoryHeader("أسماء الله الحسنى", R.drawable.ic_search_asma, isDark) }
-                                items(asmaResults) { allahName ->
+                                item { SearchCategoryHeader(stringResource(R.string.asma_hero_title), R.drawable.ic_search_asma, isDark) }
+                                items(asmaResults, key = { "asma_${it.id}" }) { allahName ->
                                     SearchResultCard(
                                         tag = "اسم من أسماء الله الحسنى",
                                         title = allahName.name,
@@ -367,17 +374,17 @@ fun GlobalSearchScreen(
                             }
 
                             if (showLearning) {
-                                item { SearchCategoryHeader("الدروس والفيديو", android.R.drawable.ic_media_play, isDark) }
-                                items(learningResults) { hit -> SearchResultCard(tag = hit.source, title = hit.title,
-                                    subtitle = "محتوى من الناشر — يتطلب الإنترنت للتشغيل", iconRes = android.R.drawable.ic_media_play,
+                                item { SearchCategoryHeader(stringResource(R.string.ui_global_search_screen_b4529d65), android.R.drawable.ic_media_play, isDark) }
+                                items(learningResults, key = { "learn_${it.kind}_${it.id}" }) { hit -> SearchResultCard(tag = hit.source, title = hit.title,
+                                    subtitle = stringResource(R.string.ui_global_search_screen_35e00631), iconRes = android.R.drawable.ic_media_play,
                                     isDark = isDark, onClick = { onOpenResult(hit.kind, hit.id) }) }
                             }
 
                             if (showEhsan) {
-                                item { SearchCategoryHeader("مشروعات ومبادرات إحسان", R.drawable.ic_search_ehsan, isDark) }
-                                items(communityResults) { donation ->
+                                item { SearchCategoryHeader(stringResource(R.string.ui_global_search_screen_ac6d9d80), R.drawable.ic_search_ehsan, isDark) }
+                                items(communityResults, key = { "ehsan_${it.id}" }) { donation ->
                                     SearchResultCard(
-                                        tag = if (donation.origin == "DEMO") "مثال DEMO" else "سجل محلي",
+                                        tag = if (donation.origin == "DEMO") stringResource(R.string.ui_global_search_screen_bf788061) else "سجل محلي",
                                         title = donation.title,
                                         subtitle = donation.description,
                                         iconRes = R.drawable.ic_search_ehsan,

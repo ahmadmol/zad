@@ -96,6 +96,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
+import androidx.compose.ui.res.stringResource
 
 private enum class LivePlaybackMode {
     Hls,
@@ -233,7 +234,7 @@ fun LiveStreamScreen(
                 // Top Navigation Header Row
                 IhsanTopBar(
                     title = "البث المباشر",
-                    subtitle = "من الحرم المكي والنبوي الشريف",
+                    subtitle = stringResource(R.string.ui_live_stream_screen_7828e8d2),
                     style = IhsanTopBarStyle.Hero, backgroundImageRes = com.example.feature.R.drawable.ihsan_home_hero_background,
                     onNavigateBack = onBack
                 )
@@ -293,7 +294,7 @@ fun LiveStreamScreen(
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            text = "جارٍ العرض بالشاشة الكاملة",
+                                            text = stringResource(R.string.ui_live_stream_screen_bef35cca),
                                             color = Color.White.copy(alpha = 0.8f),
                                             fontSize = 13.sp
                                         )
@@ -336,7 +337,7 @@ fun LiveStreamScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     ActionCard(
-                        title = "شاشة كاملة",
+                        title = stringResource(R.string.ui_live_stream_screen_3a25cfdc),
                         icon = Icons.Default.Fullscreen,
                         onClick = { isFullscreen = true },
                         modifier = Modifier.weight(1f)
@@ -369,11 +370,11 @@ fun LiveStreamScreen(
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LiveStreamSources.OFFICIAL_LIVE_PORTAL)))
                         }.onFailure {
-                            com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح المصدر في المتصفح")
+                            com.example.feature.core.notification.UserMessageNotifier.notify(context, context.getString(R.string.ui_content_attributions_dialog_1724e53c))
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("فتح البث في بوابة الحرمين الرسمية") }
+                ) { Text(stringResource(R.string.ui_live_stream_screen_641dc897)) }
 
                 // 6. Alternate Sources Section ("مصادر أخرى")
                 val alternateSource = if (activeSource == LiveSourceType.HARAM) LiveSourceType.NABAWI else LiveSourceType.HARAM
@@ -383,7 +384,7 @@ fun LiveStreamScreen(
                         .padding(horizontal = 12.dp)
                 ) {
                     Text(
-                        text = "مصادر أخرى",
+                        text = stringResource(R.string.ui_live_stream_screen_7f2ff0db),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -428,7 +429,7 @@ fun LiveStreamScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.FullscreenExit,
-                                contentDescription = "إغلاق الشاشة الكاملة",
+                                contentDescription = stringResource(R.string.ui_live_stream_screen_d77632fa),
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -654,7 +655,7 @@ private fun LiveStatusBadge(isPlaying: Boolean) {
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = if (isPlaying) "مباشر" else "البث المباشر",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -683,7 +684,7 @@ private fun ActionCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant
-            else Color(0xFFF0F7F7)
+            else IhsanTheme.colors.surfaceMint
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(
@@ -707,7 +708,7 @@ private fun ActionCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = title,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -777,7 +778,7 @@ private fun AlternateChannelCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = source.description,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = Color.White.copy(alpha = 0.85f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

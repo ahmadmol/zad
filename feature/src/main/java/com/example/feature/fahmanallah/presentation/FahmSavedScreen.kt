@@ -121,7 +121,7 @@ fun FahmSavedScreen(
 
         if(state.isLoading) { com.example.designsystem.component.IhsanLoadingState(); return@Column }
         if(state.error != null) {
-            com.example.designsystem.component.IhsanErrorState("تعذر قراءة المحفوظات",message=state.error!!,onRetry=viewModel::reload)
+            com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_fahm_saved_screen_b44d0f46),message=state.error!!,onRetry=viewModel::reload)
             return@Column
         }
         val currentList = if (state.selectedTab == 0) state.favoriteEpisodes else state.watchLaterEpisodes
@@ -132,15 +132,15 @@ fun FahmSavedScreen(
                 contentAlignment = Alignment.Center
             ) {
                 IhsanEmptyState(
-                    title = if (state.selectedTab == 0) "لا توجد دروس محفوظة" else "قائمة المشاهدة لاحقًا فارغة",
-                    message = "احفظ الدروس أثناء المتابعة للرجوع إليها بسهولة"
+                    title = if (state.selectedTab == 0) "لا توجد دروس محفوظة" else stringResource(R.string.ui_fahm_saved_screen_9730e6eb),
+                    message = stringResource(R.string.ui_fahm_saved_screen_a14bef1e)
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .fillMaxSize(),
+                    contentPadding = com.example.designsystem.component.ihsanListContentPadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(

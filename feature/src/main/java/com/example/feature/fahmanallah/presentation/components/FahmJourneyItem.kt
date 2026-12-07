@@ -91,7 +91,7 @@ fun FahmJourneyItem(
                 } else if (isInProgress) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "في التقدم",
+                        contentDescription = stringResource(R.string.ui_fahm_journey_item_9ce71537),
                         tint = IhsanTheme.colors.accentContent,
                         modifier = Modifier.size(20.dp)
                     )
@@ -122,7 +122,7 @@ fun FahmJourneyItem(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = episode.subtitle,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
                         color = IhsanTheme.colors.textSecondaryMuted,
                         maxLines = 1,
@@ -141,7 +141,7 @@ fun FahmJourneyItem(
                     Text(
                         text = stringResource(R.string.tasbih_stat_current),
                         color = Color.White,
-                        fontSize = 10.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }

@@ -95,9 +95,18 @@ class SettingsViewModel(
                 settingsManager.setManualLocation(action.city, action.lat, action.lng)
             }
             is SettingsAction.SetMorningReminder -> change {
-                settingsManager.setMorningReminder(action.enabled, 7, 0)
-                settingsManager.setEveningReminder(action.enabled, 17, 0)
-                reminderCoordinator?.reconcileAll()
+                // Keep the times chosen in the Reminders screen; this switch only turns both reminders on or off.
+                settingsManager.setMorningReminder(
+                    action.enabled,
+                    settingsManager.morningReminderHourFlow.first(),
+                    settingsManager.morningReminderMinuteFlow.first()
+                )
+                settingsManager.setEveningReminder(
+                    action.enabled,
+                    settingsManager.eveningReminderHourFlow.first(),
+                    settingsManager.eveningReminderMinuteFlow.first()
+                )
+                reminderCoordinator?.reconcileAll(force = true)
             }
         }
     }

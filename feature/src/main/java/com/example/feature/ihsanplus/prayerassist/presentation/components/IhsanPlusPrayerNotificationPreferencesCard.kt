@@ -31,9 +31,9 @@ fun IhsanPlusPrayerNotificationPreferencesCard(
                 fontWeight = FontWeight.Bold
             )
             
-            PreferenceRow(label = "الأذان (المنبه الرئيسي)", isEnabled = preferences.adhanEnabled)
-            PreferenceRow(label = "تنبيه قبل الصلاة (${preferences.prePrayerReminderMinutes} د)", isEnabled = preferences.prePrayerReminderEnabled)
-            PreferenceRow(label = "تنبيه الإقامة (${preferences.iqamaReminderMinutes} د)", isEnabled = preferences.iqamaReminderEnabled)
+            PreferenceRow(label = stringResource(R.string.ui_ihsan_plus_prayer_notification_preferences_card_437ffafc), isEnabled = preferences.adhanEnabled)
+            PreferenceRow(label = stringResource(R.string.ui_ihsan_plus_prayer_notification_preferences_card_69643f10, preferences.prePrayerReminderMinutes), isEnabled = preferences.prePrayerReminderEnabled)
+            PreferenceRow(label = stringResource(R.string.ui_ihsan_plus_prayer_notification_preferences_card_d205765a, preferences.iqamaReminderMinutes), isEnabled = preferences.iqamaReminderEnabled)
             
             HorizontalDivider(modifier = Modifier.padding(vertical = IhsanTheme.spacing.extraSmall))
             

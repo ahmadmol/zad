@@ -23,7 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -90,7 +90,7 @@ fun PrayerScreen(
                     com.example.designsystem.component.IhsanTopBar("الصلاة", onNavigateBack = onNavigateBack,
                         subtitle = uiState.locationName, actions = {
                             IconButton({ viewModel.onAction(PrayerAction.OnToggleSettingsSheet(true)) }) {
-                                Icon(Icons.Default.Settings, "إعدادات الصلاة", tint = colors.accentContent)
+                                Icon(Icons.Default.Settings, stringResource(R.string.settings_prayer_title), tint = colors.accentContent)
                             }
                         })
                     Text(com.example.feature.core.util.currentHijriDateText(), Modifier.padding(horizontal = 20.dp),
@@ -109,7 +109,7 @@ fun PrayerScreen(
                 item { Box(Modifier.padding(horizontal = 16.dp)) { QuranVerseCard() } }
                 uiState.error?.let { message -> item {
                     com.example.designsystem.component.IhsanErrorState(
-                        title = "تعذر تحديث الصلاة", message = message,
+                        title = stringResource(R.string.ui_prayer_screen_cad288d8), message = message,
                         onRetry = { viewModel.onAction(PrayerAction.OnRefresh) },
                         modifier = Modifier.padding(horizontal = 16.dp))
                 } }
@@ -121,12 +121,12 @@ fun PrayerScreen(
                 } }
                 if (uiState.locationUnavailable) item {
                     com.example.designsystem.component.IhsanCapabilityState(
-                        title = "المواقيت غير متاحة", body = uiState.locationUnavailableMessage ?: "حدد موقعك أو اختر مدينة لعرض المواقيت",
-                        primaryActionLabel = "اختيار المدينة", onPrimaryAction = { showCitySelection = true },
+                        title = stringResource(R.string.ui_prayer_screen_a3b81a24), body = uiState.locationUnavailableMessage ?: "حدد موقعك أو اختر مدينة لعرض المواقيت",
+                        primaryActionLabel = stringResource(R.string.ui_prayer_screen_c37ac6f2), onPrimaryAction = { showCitySelection = true },
                         secondaryActionLabel = "إعادة المحاولة", onSecondaryAction = { viewModel.onAction(PrayerAction.OnRefresh) })
                 }
                 item { com.example.designsystem.component.IhsanSecondaryButton(onClick = onOpenJournal,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { Text("سجل الصلاة اليدوي والإحصائيات") } }
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { Text(stringResource(R.string.ui_prayer_screen_89e546ad)) } }
                 item { Box(Modifier.padding(horizontal = 16.dp)) {
                     PrayerTimesHeader(onOpenCalendar)
                 } }
@@ -230,13 +230,13 @@ fun PrayerHeroSection(
     com.example.designsystem.component.IhsanGlassCard(Modifier.fillMaxWidth()) {
         com.example.designsystem.component.IhsanIllustration(com.example.designsystem.component.IhsanScene.PRAYER,
             Modifier.fillMaxWidth().height(160.dp))
-        Text("الصلاة القادمة", style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
+        Text(stringResource(R.string.home_hero_next_prayer), style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
         Text(nextPrayerName.ifBlank { "حدد موقعك أولًا" }, style = MaterialTheme.typography.headlineLarge)
         Text(countdown.ifBlank { "المواقيت غير متاحة" }, style = MaterialTheme.typography.headlineMedium,
             color = IhsanTheme.colors.textPrimary)
         com.example.designsystem.component.IhsanSecondaryButton(onQiblaClick, Modifier.fillMaxWidth()) {
             Icon(Icons.Default.Explore, null, Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp)); Text("اتجاه القبلة")
+            Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_hero_qibla_btn))
         }
     }
 }
@@ -295,9 +295,9 @@ fun PrayerArcCanvas(
 fun QuranVerseCard() {
     val isDark = IhsanTheme.isDark
     val cardBg = if (isDark) IhsanTheme.colors.surfaceElevated else MaterialTheme.colorScheme.surface
-    val titleText = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF1B3B32)
-    val bodyText = if (isDark) IhsanTheme.colors.textBody else Color(0xFF112A23)
-    val subText = if (isDark) IhsanTheme.colors.textSecondary else Color(0xFF4A6D63)
+    val titleText = IhsanTheme.colors.textPrimary
+    val bodyText = IhsanTheme.colors.textBody
+    val subText = IhsanTheme.colors.textSecondary
 
     Card(
         modifier = Modifier
@@ -331,7 +331,7 @@ fun QuranVerseCard() {
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                    text = stringResource(R.string.ui_prayer_screen_b350df0d),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = titleText,
@@ -340,7 +340,7 @@ fun QuranVerseCard() {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "أَقِمِ ٱلصَّلَوٰةَ إِنَّ ٱلصَّلَوٰةَ تَنْهَىٰ عَنِ ٱلْفَحْشَاءِ وَٱلْمُنكَرِ ۗ",
+                    text = stringResource(R.string.ui_prayer_screen_207c7b05),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = bodyText,
@@ -350,10 +350,10 @@ fun QuranVerseCard() {
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "(العنكبوت ٤٥)",
+                    text = stringResource(R.string.ui_prayer_screen_af2df628),
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = subText,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 )
             }
@@ -379,7 +379,7 @@ fun PrayerTimesHeader(onShowCalendar: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "مواقيت الصلاة",
+                text = stringResource(R.string.home_prayer_times_title),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
@@ -403,7 +403,7 @@ fun PrayerTimesHeader(onShowCalendar: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "عرض التقويم",
+                text = stringResource(R.string.ui_prayer_screen_767230f7),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = IhsanTheme.colors.textSecondary,
                     fontSize = 13.sp
@@ -423,11 +423,11 @@ fun PrayerTimeRow(
     val isDark = IhsanTheme.isDark
     val colors = IhsanTheme.colors
 
-    val containerColor = if (isNext) (if (isDark) IhsanTheme.colors.selectedContainer else Color(0xFFD8EFEB)) else colors.surfaceElevated
-    val borderColor = if (isNext) (if (isDark) IhsanTheme.colors.selectedContent.copy(alpha = 0.4f) else Color(0xFFAADCD5)) else colors.borderSubtle
-    val contentColor = if (isNext) (if (isDark) IhsanTheme.colors.selectedContent else Color(0xFF0D4E4A)) else MaterialTheme.colorScheme.onSurface
-    val badgeBg = if (isDark) IhsanTheme.colors.selectedContent.copy(alpha = 0.2f) else Color(0xFF2C7A75)
-    val badgeFg = if (isDark) IhsanTheme.colors.selectedContent else Color.White
+    val containerColor = if (isNext) (if (isDark) colors.selectedContainer else colors.surfaceMint) else colors.surfaceElevated
+    val borderColor = if (isNext) colors.accentContent.copy(alpha = 0.4f) else colors.borderSubtle
+    val contentColor = if (isNext) (if (isDark) colors.selectedContent else colors.brand) else MaterialTheme.colorScheme.onSurface
+    val badgeBg = if (isDark) colors.selectedContent.copy(alpha = 0.2f) else colors.brand
+    val badgeFg = if (isDark) colors.selectedContent else colors.onBrand
 
     Surface(
         onClick = onClick,
@@ -485,11 +485,11 @@ fun PrayerTimeRow(
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = "القادمة",
+                                    text = stringResource(R.string.ui_prayer_screen_cb3adff8),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = badgeFg,
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 )
@@ -552,7 +552,7 @@ fun PrayerSettingsSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "إعدادات الصلاة",
+                text = stringResource(R.string.settings_prayer_title),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
@@ -589,7 +589,7 @@ fun PrayerSettingsSection(
                     )
                     Column {
                         Text(
-                            text = "طريقة الحساب",
+                            text = stringResource(R.string.ui_prayer_screen_7358ee1c),
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
@@ -601,7 +601,7 @@ fun PrayerSettingsSection(
                             text = "${uiState.calculationMethodName} >",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 color = colors.textSecondary,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             ),
                             maxLines = 3,
                             overflow = TextOverflow.Clip
@@ -634,7 +634,7 @@ fun PrayerSettingsSection(
                     )
                     Column {
                         Text(
-                            text = "التنبيه قبل الصلاة",
+                            text = stringResource(R.string.ui_prayer_screen_403990bc),
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
@@ -651,7 +651,7 @@ fun PrayerSettingsSection(
                             text = reminderText,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 color = colors.textSecondary,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             )
                         )
                     }
@@ -670,6 +670,12 @@ fun PrayerSettingsSection(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // The whole tile is the switch: a large target, and TalkBack reads "الأذان, switch, on/off".
+                        .toggleable(
+                            value = uiState.adhanEnabled,
+                            role = androidx.compose.ui.semantics.Role.Switch,
+                            onValueChange = { onAction(PrayerAction.OnToggleAdhan(it)) }
+                        )
                         .padding(10.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -689,10 +695,9 @@ fun PrayerSettingsSection(
                             )
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Switch(
+                        com.example.designsystem.component.IhsanSwitch(
                             checked = uiState.adhanEnabled,
-                            onCheckedChange = { onAction(PrayerAction.OnToggleAdhan(it)) },
-                            modifier = Modifier.scale(0.8f)
+                            onCheckedChange = null
                         )
                     }
                 }

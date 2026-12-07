@@ -33,6 +33,7 @@ private const val DEFAULT_ASMA_NAME = "الرَّحْمَنُ"
 private const val DEFAULT_ASMA_TRANSLIT = "Ar-Rahman"
 private const val DEFAULT_ASMA_MEANING = "The Entirely Merciful"
 private const val DEFAULT_ZIKR_TITLE = "الورد اليومي"
+private const val TASBIH_CATEGORY = "تسبيح"
 
 class ObserveHomeProfileSummaryUseCase(
     private val userPreferences: UserPreferences
@@ -61,6 +62,8 @@ class ObserveHomePrayerSummaryUseCase(
             prayerFacade.prayerDay,
             prayerFacade.locationState
         ) { next, day, location ->
+            // Show times in the prayer day's zone (the chosen city's local time), same as the Prayer screen.
+            val zone = day?.timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
             val now = System.currentTimeMillis()
             val prayers = day?.instants?.map { instant ->
                 val isActive = PrayerActivityWindow.isActive(instant.epochMillis, now)
@@ -68,7 +71,7 @@ class ObserveHomePrayerSummaryUseCase(
                     nameAr = instant.name.arabic,
                     nameEn = instant.name.english,
                     timeLabel = com.example.feature.dashboard.presentation.ArabicClockFormatter
-                        .format(Date(instant.epochMillis)),
+                        .format(Date(instant.epochMillis), zone = zone),
                     timestamp = instant.epochMillis,
                     isPast = now > instant.epochMillis && !isActive,
                     isActive = isActive
@@ -111,7 +114,7 @@ class ObserveHomePrayerSummaryUseCase(
                     prayers = prayers,
                     isLocationUnavailable = location is PrayerLocationState.Unavailable,
                     nextPrayerEpochMillis = next?.epochMillis,
-                    nextPrayerTimeLabel = next?.let { com.example.feature.dashboard.presentation.ArabicClockFormatter.format(Date(it.epochMillis)) }.orEmpty()
+                    nextPrayerTimeLabel = next?.let { com.example.feature.dashboard.presentation.ArabicClockFormatter.format(Date(it.epochMillis), zone = zone) }.orEmpty()
                 )
             )
         }.catch { emit(HomeSectionState.Error(canRetry = true)) }
@@ -161,9 +164,12 @@ class ObserveHomeDhikrSummaryUseCase(
                     HomeSectionState.Empty()
                 } else {
                     val dailyZikr = azkar.firstOrNull { it.category == "أذكار الصباح" } ?: azkar.first()
-                    val totalProgress = azkar.map {
-                        if (it.targetCount > 0) it.currentCount.toFloat() / it.targetCount else 0f
-                    }.average().toFloat().coerceIn(0f, 1f)
+                    // Only daily azkar with a target count: free tasbih (target 0) would cap the
+                    // average below 100%, and the tasbih category keeps its count across days.
+                    val daily = azkar.filter { it.targetCount > 0 && it.category != TASBIH_CATEGORY }
+                    val totalProgress = if (daily.isEmpty()) 0f else daily.map {
+                        (it.currentCount.toFloat() / it.targetCount).coerceIn(0f, 1f)
+                    }.average().toFloat()
                     HomeSectionState.Content(
                         HomeDhikrSummary(
                             title = dailyZikr.text.ifBlank { DEFAULT_ZIKR_TITLE },

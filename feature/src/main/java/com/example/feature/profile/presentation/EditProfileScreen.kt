@@ -86,7 +86,7 @@ fun EditProfileScreen(
         Scaffold(
             topBar = {
                 IhsanTopBar(
-                    title = "تعديل الملف الشخصي",
+                    title = stringResource(R.string.profile_edit_title),
                     style = IhsanTopBarStyle.CompactSkyline,
                     backgroundImageRes = R.drawable.ihsan_mosque_sunrise_landscape,
                     onNavigateBack = onBack
@@ -129,7 +129,7 @@ fun EditProfileScreen(
                             if (resolvedAvatarModel != null) {
                                 AsyncImage(
                                     model = resolvedAvatarModel,
-                                    contentDescription = "صورة الملف الشخصي",
+                                    contentDescription = stringResource(R.string.polish_avatar_description),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -138,7 +138,7 @@ fun EditProfileScreen(
                             } else {
                                 Image(
                                     painter = painterResource(id = R.drawable.polish_avatar_placeholder),
-                                    contentDescription = "صورة الملف الشخصي",
+                                    contentDescription = stringResource(R.string.polish_avatar_description),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -166,7 +166,7 @@ fun EditProfileScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.CameraAlt,
-                                contentDescription = "تغيير الصورة",
+                                contentDescription = stringResource(R.string.ui_edit_profile_screen_f12384b9),
                                 modifier = Modifier.size(18.dp),
                                 tint = Color.White
                             )
@@ -238,7 +238,7 @@ fun EditProfileScreen(
                             },
                             trailingIcon = {
                                 IconButton(onClick = { isCityDropdownExpanded = !isCityDropdownExpanded }) {
-                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = darkTealColor)
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.ui_edit_profile_screen_137f5966), tint = darkTealColor)
                                 }
                             },
                             modifier = Modifier
@@ -305,7 +305,7 @@ fun EditProfileScreen(
                             Text(
                                 text = "${uiState.bio.length}/200",
                                 fontSize = 12.sp,
-                                color = if (isDark) colors.textSecondary else Color(0xFF8A9A97),
+                                color = colors.textSecondary,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -369,7 +369,7 @@ fun EditProfileScreen(
     }
     if (showAvatarPreview) AlertDialog(onDismissRequest = { showAvatarPreview = false },
         title = { Text(stringResource(R.string.ui_edit_profile_screen_60d324cd)) }, text = {
-            AsyncImage(resolvedAvatarModel, "معاينة الصورة", Modifier.fillMaxWidth().aspectRatio(1f), contentScale = ContentScale.Fit)
+            AsyncImage(resolvedAvatarModel, stringResource(R.string.ui_edit_profile_screen_48c3d90f), Modifier.fillMaxWidth().aspectRatio(1f), contentScale = ContentScale.Fit)
         }, confirmButton = { TextButton({ showAvatarPreview = false }) { Text(stringResource(R.string.common_close)) } })
     if (confirmRemoveAvatar) AlertDialog(onDismissRequest = { confirmRemoveAvatar = false },
         title = { Text(stringResource(R.string.ui_edit_profile_screen_7ab6d291)) }, text = { Text(stringResource(R.string.ui_edit_profile_screen_c0066cfd)) },

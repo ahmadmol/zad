@@ -94,9 +94,9 @@ fun EhsanScreen(
     }
 
     if (showDemoReset) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { showDemoReset = false }, title = { Text("إعادة أمثلة DEMO؟") },
-        text = { Text("يعاد إنشاء الأمثلة الخيالية فقط. تبقى سجلاتك وصورك وملفك والقرآن والأذكار والإعدادات محفوظة.") },
-        confirmButton = { androidx.compose.material3.TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { showDemoReset = false; viewModel.resetDemoOnly() }) { Text("إعادة أمثلة DEMO") } },
+        onDismissRequest = { showDemoReset = false }, title = { Text(stringResource(R.string.ui_ehsan_screen_ad0fe781)) },
+        text = { Text(stringResource(R.string.ui_ehsan_screen_190f94bd)) },
+        confirmButton = { androidx.compose.material3.TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { showDemoReset = false; viewModel.resetDemoOnly() }) { Text(stringResource(R.string.ui_ehsan_screen_48708e20)) } },
         dismissButton = { androidx.compose.material3.TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { showDemoReset = false }) { Text("إلغاء") } })
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -176,7 +176,7 @@ fun EhsanScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
-                                text = "${uiState.filteredDonations.size} نتيجة",
+                                text = stringResource(R.string.ui_ehsan_screen_547f7390, uiState.filteredDonations.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = IhsanTheme.colors.textSecondary,
                                 modifier = Modifier.padding(start = 8.dp)
@@ -213,7 +213,7 @@ fun EhsanScreen(
                             onClick = { showDemoReset = true },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
-                            Text("إعادة أمثلة DEMO فقط", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.ui_ehsan_screen_8ad6121a), style = MaterialTheme.typography.labelMedium)
                         }
                         LocalBoardNoticeCard()
                     }

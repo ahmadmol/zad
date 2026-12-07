@@ -43,11 +43,11 @@ fun IhsanPlusQiblaAssistCard(
                 )
             }
             Spacer(modifier = Modifier.height(IhsanTheme.spacing.small))
-            AssistRow(label = "اتجاه القبلة:", value = assist.qiblaDirectionLabel)
-            AssistRow(label = "دقة البوصلة:", value = assist.compassAccuracyLabel)
-            AssistRow(label = "دعم الجهاز:", value = assist.deviceSupportLabel)
-            AssistRow(label = "حالة الاتصال:", value = assist.offlineStatusLabel)
-            AssistRow(label = "آخر موقع معروف:", value = assist.lastKnownLocationLabel)
+            AssistRow(label = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_767320db), value = assist.qiblaDirectionLabel)
+            AssistRow(label = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_7d3ac51a), value = assist.compassAccuracyLabel)
+            AssistRow(label = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_bc691edf), value = assist.deviceSupportLabel)
+            AssistRow(label = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_9c7a32db), value = assist.offlineStatusLabel)
+            AssistRow(label = stringResource(R.string.ui_ihsan_plus_qibla_assist_card_10244f49), value = assist.lastKnownLocationLabel)
         }
     }
 }

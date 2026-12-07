@@ -218,7 +218,7 @@ private fun DailyActivitiesContent(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "أعمال صغيرة .. لقلب أقرب إلى الله",
+                            text = stringResource(R.string.ui_daily_activities_screen_3594952c),
                             style = MaterialTheme.typography.bodySmall,
                             color = IhsanTheme.colors.textSecondary
                         )
@@ -228,7 +228,7 @@ private fun DailyActivitiesContent(
                         text = "عرض الكل  ›",
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
                         fontWeight = FontWeight.SemiBold,
-                        color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else Color(0xFF007A6E),
+                        color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else IhsanTheme.colors.accentContent,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onActivityOpenRoute("services") }

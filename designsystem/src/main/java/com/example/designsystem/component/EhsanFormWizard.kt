@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.R
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
 
 /**
  * Unified Hero Banner Header for Ehsan Create flows (Offer / Request).
@@ -234,18 +235,18 @@ fun EhsanReviewSummaryCard(
 ) {
     EhsanFormCard(modifier = modifier) {
         EhsanSectionHeader(
-            title = "مراجعة التفاصيل",
-            description = "تأكد من صحة البيانات قبل الحفظ على جهازك فقط"
+            title = stringResource(R.string.ui_ehsan_form_wizard_e20a9fff),
+            description = stringResource(R.string.ui_ehsan_form_wizard_8c4d9faf)
         )
         Spacer(Modifier.height(14.dp))
-        ReadOnlyRow(label = "العنوان", value = title)
+        ReadOnlyRow(label = stringResource(R.string.ui_ehsan_form_wizard_baffa49c), value = title)
         Spacer(Modifier.height(8.dp))
-        ReadOnlyRow(label = "التصنيف", value = category)
+        ReadOnlyRow(label = stringResource(R.string.ui_ehsan_form_wizard_7c75fec5), value = category)
         Spacer(Modifier.height(8.dp))
         ReadOnlyRow(label = "المدينة", value = city)
         Spacer(Modifier.height(8.dp))
-        ReadOnlyRow(label = "رقم التواصل", value = contactPhone)
+        ReadOnlyRow(label = stringResource(R.string.ui_ehsan_form_wizard_0e222d59), value = contactPhone)
         Spacer(Modifier.height(8.dp))
-        ReadOnlyRow(label = "الوصف", value = description)
+        ReadOnlyRow(label = stringResource(R.string.ui_ehsan_form_wizard_a9965b94), value = description)
     }
 }

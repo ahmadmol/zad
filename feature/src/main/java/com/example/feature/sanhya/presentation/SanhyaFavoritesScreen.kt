@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.feature.sanhya.presentation.components.QuranStoryCard
 import com.example.feature.sanhya.presentation.components.StoryEmptyState
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaFavoritesScreen(
@@ -51,7 +53,7 @@ fun SanhyaFavoritesScreen(
     ) {
         // Top Bar
         com.example.designsystem.component.IhsanTopBar(
-            title = "قصصي المفضلة", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_sanhya_favorites_screen_9103fb4e), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
@@ -60,12 +62,12 @@ fun SanhyaFavoritesScreen(
 
         if (favorites.isEmpty()) {
             StoryEmptyState(
-                title = "لا توجد قصص مفضلة بعد",
-                message = "اضغط على أيقونة القلب في أي قصة لإضافتها إلى قائمة مفضلتك بسهولة."
+                title = stringResource(R.string.ui_sanhya_favorites_screen_7d82f3f2),
+                message = stringResource(R.string.ui_sanhya_favorites_screen_9a634404)
             )
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {

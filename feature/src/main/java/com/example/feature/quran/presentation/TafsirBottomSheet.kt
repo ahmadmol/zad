@@ -31,7 +31,7 @@ fun TafsirBottomSheet(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "$surahName - آية ${verse.verseNumber}",
+                text = stringResource(R.string.ui_quran_list_screen_4bc66af5, surahName, verse.verseNumber),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else MaterialTheme.colorScheme.primary,

@@ -58,7 +58,8 @@ fun HomeQuranContinueCard(
     onRetry: () -> Unit = {}
 ) {
     val isDark = IhsanTheme.isDark
-    val darkTealColor = if (isDark) Color(0xFFE2EBE5) else Color(0xFF1B3B34)
+    val colors = IhsanTheme.colors
+    val darkTealColor = colors.textPrimary
 
     when (quranState) {
         is HomeSectionState.Loading -> {
@@ -70,9 +71,9 @@ fun HomeQuranContinueCard(
                     },
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF9F7F2)
+                    containerColor = colors.surfaceElevated
                 ),
-                border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE8E3D7)),
+                border = BorderStroke(1.dp, colors.borderSubtle),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Box(
@@ -110,11 +111,11 @@ fun HomeQuranContinueCard(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
-                            color = if (isDark) Color(0xFF6ED9C5) else Color(0xFF15487B),
+                            color = colors.progressActive,
                             strokeWidth = 2.5.dp
                         )
                         Text(
-                            text = "جارٍ استرجاع موضع القراءة...",
+                            text = stringResource(R.string.ui_home_quran_continue_card_f1917a5e),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                             color = darkTealColor.copy(alpha = 0.88f)
                         )
@@ -133,9 +134,9 @@ fun HomeQuranContinueCard(
                     .clickable(onClick = onRetry),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF9F7F2)
+                    containerColor = colors.surfaceElevated
                 ),
-                border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE8E3D7)),
+                border = BorderStroke(1.dp, colors.borderSubtle),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Box(
@@ -172,7 +173,7 @@ fun HomeQuranContinueCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "تعذر استرجاع آخر موضع قراءة",
+                            text = stringResource(R.string.ui_home_quran_continue_card_22a6d06f),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = darkTealColor
                         )
@@ -184,10 +185,10 @@ fun HomeQuranContinueCard(
                             ),
                             shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDark) Color(0xFF1B4E7A) else Color(0xFF15487B),
-                                contentColor = Color.White
+                                containerColor = colors.primaryAction,
+                                contentColor = colors.onPrimaryAction
                             ),
-                            modifier = Modifier.heightIn(min = 36.dp)
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -197,13 +198,13 @@ fun HomeQuranContinueCard(
                                     imageVector = Icons.Outlined.Refresh,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Color.White
+                                    tint = colors.onPrimaryAction
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "إعادة المحاولة",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
+                                    color = colors.onPrimaryAction
                                 )
                             }
                         }
@@ -245,9 +246,9 @@ fun HomeQuranContinueCard(
                     .clickable(onClick = handleClick),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFF9F7F2)
+                    containerColor = colors.surfaceElevated
                 ),
-                border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE8E3D7)),
+                border = BorderStroke(1.dp, colors.borderSubtle),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Box(
@@ -320,10 +321,10 @@ fun HomeQuranContinueCard(
                             ),
                             shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDark) Color(0xFF1B4E7A) else Color(0xFF15487B),
-                                contentColor = Color.White
+                                containerColor = colors.primaryAction,
+                                contentColor = colors.onPrimaryAction
                             ),
-                            modifier = Modifier.heightIn(min = 40.dp)
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -333,13 +334,13 @@ fun HomeQuranContinueCard(
                                     imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Color.White
+                                    tint = colors.onPrimaryAction
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = buttonText,
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
+                                    color = colors.onPrimaryAction
                                 )
                             }
                         }

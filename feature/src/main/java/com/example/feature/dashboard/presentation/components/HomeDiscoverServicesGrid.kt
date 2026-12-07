@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.designsystem.component.*
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 /** Public service keys are presentation keys; stored learning IDs and routes stay intact. */
 @androidx.compose.runtime.Immutable
@@ -29,7 +33,7 @@ val ihsanServices = listOf(
     ServiceItemData("مواقيت الصلاة", Icons.Outlined.Mosque, "prayer"),
     ServiceItemData("التسبيح", Icons.Outlined.TouchApp, "tasbih"),
     ServiceItemData("الأحاديث", Icons.Outlined.AutoStories, "hadith"),
-    ServiceItemData("سجل الصلاة", Icons.Outlined.FactCheck, "prayer_journal"),
+    ServiceItemData("سجل الصلاة", Icons.AutoMirrored.Outlined.FactCheck, "prayer_journal"),
     ServiceItemData("سجل الصيام", Icons.Outlined.EventAvailable, "fasting"),
     ServiceItemData("مركز رمضان", Icons.Outlined.NightsStay, "ramadan"),
     ServiceItemData("الحفظ والمراجعة", Icons.Outlined.BookmarkBorder, "memorization"),
@@ -47,7 +51,7 @@ val ihsanServices = listOf(
     ServiceItemData("التذكيرات", Icons.Outlined.Notifications, "reminders", "يومك وإحسانك"),
     ServiceItemData("البحث", Icons.Outlined.Search, "search", "يومك وإحسانك"),
     ServiceItemData("الإعدادات", Icons.Outlined.Settings, "settings", "يومك وإحسانك"),
-    ServiceItemData("الدعم والمساعدة", Icons.Outlined.HelpOutline, "support", "يومك وإحسانك")
+    ServiceItemData("الدعم والمساعدة", Icons.AutoMirrored.Outlined.HelpOutline, "support", "يومك وإحسانك")
 )
 
 @Composable
@@ -55,7 +59,7 @@ fun HomeDiscoverServicesGrid(onServiceClick: (String) -> Unit, modifier: Modifie
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = serviceGridColumns(maxWidth.value, LocalDensity.current.fontScale)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            IhsanSectionHeader("في متناولك", "مساحة لعبادتك كل يوم", "عرض الكل", onViewAll)
+            IhsanSectionHeader(stringResource(R.string.ui_home_discover_services_grid_b155f9a0), stringResource(R.string.ui_home_discover_services_grid_a4c8bd24), "عرض الكل", onViewAll)
             ihsanServices.take(6).chunked(columns).forEach { services ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     services.forEach { service ->
@@ -74,11 +78,11 @@ fun AllServicesScreen(onServiceClick: (String) -> Unit, onBack: () -> Unit) {
     var liveChooser by rememberSaveable { mutableStateOf(false) }
     val visible = remember(query) { ihsanServices.filter { it.title.contains(query.trim(), ignoreCase = true) } }
     Column(Modifier.fillMaxSize()) {
-        IhsanTopBar("كل خدمات إحسان", onNavigateBack = onBack)
+        IhsanTopBar(stringResource(R.string.ui_home_discover_services_grid_adb3c9ce), onNavigateBack = onBack)
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).testTag("service_search"),
-            label = { Text("ابحث في الخدمات") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true,
+            label = { Text(stringResource(R.string.ui_home_discover_services_grid_f3f70c95)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true,
             shape = MaterialTheme.shapes.large)
-        if (visible.isEmpty()) IhsanEmptyState(title = "لا توجد نتائج", message = "جرّب اسم خدمة أخرى")
+        if (visible.isEmpty()) IhsanEmptyState(title = "لا توجد نتائج", message = stringResource(R.string.ui_home_discover_services_grid_e171f75c))
         else LazyVerticalGrid(GridCells.Adaptive((104 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp),
             state = rememberLazyGridState(), modifier = Modifier.weight(1f).navigationBarsPadding(),
             contentPadding = PaddingValues(20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -92,10 +96,10 @@ fun AllServicesScreen(onServiceClick: (String) -> Unit, onBack: () -> Unit) {
             }
         }
     }
-    if (liveChooser) AlertDialog(onDismissRequest = { liveChooser = false }, title = { Text("البث من الحرمين") },
-        text = { Text("اختر المصدر الرسمي. يعتمد التشغيل على توفر البث وسياسة الناشر.") },
-        confirmButton = { TextButton({ liveChooser = false; onServiceClick("haram") }) { Text("المسجد الحرام") } },
-        dismissButton = { TextButton({ liveChooser = false; onServiceClick("nabawi") }) { Text("المسجد النبوي") } })
+    if (liveChooser) AlertDialog(onDismissRequest = { liveChooser = false }, title = { Text(stringResource(R.string.ui_home_discover_services_grid_d230c454)) },
+        text = { Text(stringResource(R.string.ui_home_discover_services_grid_2e515a8f)) },
+        confirmButton = { TextButton({ liveChooser = false; onServiceClick("haram") }) { Text(stringResource(R.string.ui_home_discover_services_grid_7a2f6492)) } },
+        dismissButton = { TextButton({ liveChooser = false; onServiceClick("nabawi") }) { Text(stringResource(R.string.home_live_nabawi)) } })
 }
 
 internal fun serviceGridColumns(widthDp: Float, fontScale: Float): Int =

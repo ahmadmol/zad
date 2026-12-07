@@ -245,7 +245,7 @@ fun FahmAboutScreen(
 
                             Text(
                                 text = stringResource(R.string.ui_fahm_about_screen_48b390cc),
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = IhsanTheme.colors.textSecondaryMuted
                             )

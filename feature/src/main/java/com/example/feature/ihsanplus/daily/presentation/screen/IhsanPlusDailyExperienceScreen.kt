@@ -1,5 +1,6 @@
 package com.example.feature.ihsanplus.daily.presentation.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -23,7 +24,7 @@ import com.example.feature.R
 fun IhsanPlusDailyExperienceScreen(
     viewModel: IhsanPlusDailyViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(

@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.daily.domain.model.IhsanPlusPrayerSummary
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrayerSummaryCard(
@@ -36,7 +38,7 @@ fun IhsanPlusPrayerSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "الصلاة القادمة: ${summary.prayerName}",
+                    text = stringResource(R.string.ui_ihsan_plus_prayer_summary_card_468fea58, summary.prayerName),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer

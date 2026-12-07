@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.R
 import com.example.designsystem.theme.IhsanTheme
+import androidx.compose.ui.res.stringResource
 
 /**
  * Image picker — calm, premium, with two states.
@@ -179,7 +180,7 @@ fun EhsanImagePicker(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "إزالة الصورة",
+                            contentDescription = stringResource(R.string.ui_ehsan_form_media_b6e93e6c),
                             tint = colors.textPrimary,
                             modifier = Modifier.size(18.dp)
                         )

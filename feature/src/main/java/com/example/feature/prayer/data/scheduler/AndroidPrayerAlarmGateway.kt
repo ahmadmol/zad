@@ -39,7 +39,7 @@ class AndroidPrayerAlarmGateway(
 
     override fun observePermissionState(): Flow<PrayerAlarmPermissionState> = permissionState.asStateFlow()
 
-    fun refreshPermissionState() {
+    override fun refreshPermissionState() {
         permissionState.value = readPermissionState()
     }
 
@@ -53,7 +53,8 @@ class AndroidPrayerAlarmGateway(
         }
 
         // Equal counts/IDs do not imply equal trigger times after offsets, clock or policy changes.
-        val fingerprint = schedule.toString()
+        // Include the grant: alarms set while only inexact delivery was allowed must be re-armed as exact.
+        val fingerprint = "$schedule|$permission"
         if (fingerprint == lastFingerprint && schedule.alarms.map { it.stableId }.toSet() == lastAlarmIds) {
             return PrayerScheduleResult.Scheduled(
                 scheduledCount = schedule.alarms.size,
@@ -75,7 +76,10 @@ class AndroidPrayerAlarmGateway(
         storeAlarmIds(lastAlarmIds)
 
         schedule.alarms.forEach { alarm ->
-            val ok = scheduleAlarm(alarm.stableId, alarm.triggerEpochMillis, alarm.title, alarm.message)
+            val ok = scheduleAlarm(
+                alarm.stableId, alarm.triggerEpochMillis, alarm.title, alarm.message,
+                useAlarmClock = alarm.kind == com.example.feature.prayer.domain.model.PrayerAlarmKind.EXACT
+            )
             if (ok.scheduled) {
                 scheduled++
                 newIds += alarm.stableId
@@ -130,12 +134,19 @@ class AndroidPrayerAlarmGateway(
     /** Puts the same alarm id back when a broadcast arrived early. Does not add another id. */
     fun rearmFutureAlarm(id: Int, triggerTime: Long, title: String, message: String): Boolean {
         if (id == 0 || triggerTime <= System.currentTimeMillis()) return false
-        return scheduleAlarm(id, triggerTime, title, message).scheduled
+        return scheduleAlarm(id, triggerTime, title, message, useAlarmClock = true).scheduled
     }
 
     private data class ScheduleOutcome(val scheduled: Boolean, val inexact: Boolean)
 
-    private fun scheduleAlarm(id: Int, triggerTime: Long, title: String, message: String): ScheduleOutcome {
+    /**
+     * The adhan itself uses setAlarmClock: it is never deferred or rate-limited by Doze, so it fires on
+     * the minute. setExactAndAllowWhileIdle is quota-limited while idle and can slip an adhan that
+     * follows a pre-prayer reminder by a few minutes; reminders keep it.
+     */
+    private fun scheduleAlarm(
+        id: Int, triggerTime: Long, title: String, message: String, useAlarmClock: Boolean = false
+    ): ScheduleOutcome {
         val intent = Intent(context, PrayerNotificationReceiver::class.java).apply {
             putExtra("title", title)
             putExtra("message", message)
@@ -156,7 +167,12 @@ class AndroidPrayerAlarmGateway(
                 true
             }
             if (canExact) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (useAlarmClock) {
+                    val show = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
+                        PendingIntent.getActivity(context, id, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    }
+                    alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerTime, show), pendingIntent)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
                 } else {
                     @Suppress("DEPRECATION")

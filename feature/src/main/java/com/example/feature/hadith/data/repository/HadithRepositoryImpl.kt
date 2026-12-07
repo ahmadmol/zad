@@ -17,13 +17,14 @@ import kotlinx.serialization.json.Json
 class HadithRepositoryImpl(private val dao: HadithDao, private val context: Context) : HadithRepository {
     private val lock = Mutex()
     private var populated = false
-    private val canonicalIds by lazy { corpus().records.map { OFFSET + it.id.toLong() }.toSet() }
-    private val edition by lazy { Json { ignoreUnknownKeys = true }.decodeFromString<Corpus>(
+    private val edition by lazy { LenientJson.decodeFromString<Corpus>(
         context.assets.open("hadeethenc_ar_v1.7.0.json").bufferedReader().use { it.readText() }) }
     private fun corpus() = edition
 
     override fun getAllHadiths(): Flow<List<Hadith>> = dao.getAllHadiths().map { rows ->
-        withContext(Dispatchers.IO) { rows.filter { it.id in canonicalIds }.map { it.toDomain() } }
+        // Licensed-edition rows are exactly the ids at or above OFFSET (legacy excerpts sit below it), so the
+        // 11 MB source file no longer has to be parsed just to filter what is shown.
+        withContext(Dispatchers.Default) { rows.filter { it.id >= OFFSET }.map { it.toDomain() } }
     }
     override fun getHadithsByCategory(category: String) = getAllHadiths().map { rows -> rows.filter { it.category == category } }
     override fun getRandomHadith() = getAllHadiths().map { it.randomOrNull() }
@@ -34,6 +35,8 @@ class HadithRepositoryImpl(private val dao: HadithDao, private val context: Cont
         if (populated) return@withLock
         withContext(Dispatchers.IO) {
             val existing = dao.getAllHadiths().first().associateBy { it.id }
+            // Already imported on an earlier launch: skip re-parsing and re-writing 3,582 rows.
+            if (existing.keys.count { it >= OFFSET } == EDITION_SIZE) { populated = true; return@withContext }
             val legacyFavorites = mapOf(
                 "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى" to 4560L,
                 "خيركم من تعلم القرآن وعلمه" to 5913L,
@@ -48,7 +51,7 @@ class HadithRepositoryImpl(private val dao: HadithDao, private val context: Cont
                     category="موسوعة الأحاديث", isFavorite=existing[id]?.isFavorite ?: (r.id.toLong() in legacyFavorites),
                     explanation="${r.title}\n\n${r.explanation}\n\nمعاني الكلمات\n${r.word_meanings}\n\nالفوائد\n${r.benefits}\n\n${corpus().publisher_notice}")
             }
-            require(rows.size == 3582 && rows.map { it.id }.toSet().size == rows.size)
+            require(rows.size == EDITION_SIZE && rows.map { it.id }.toSet().size == rows.size)
             dao.insertHadiths(rows)
             // Legacy excerpts remain stored for safe rollback; only the licensed edition is displayed.
             populated = true
@@ -58,5 +61,11 @@ class HadithRepositoryImpl(private val dao: HadithDao, private val context: Cont
     @Serializable private data class Record(val id: String, val title: String, val hadith_text: String,
         val explanation: String, val word_meanings: String, val benefits: String, val grade: String,
         val takhrij: String, val link: String)
-    companion object { const val OFFSET = 100_000_000L }
+    companion object {
+        const val OFFSET = 100_000_000L
+        const val EDITION_SIZE = 3582
+    }
 }
+
+/** One shared configuration: kotlinx.serialization caches per-instance, so never rebuild it per call. */
+private val LenientJson = Json { ignoreUnknownKeys = true }

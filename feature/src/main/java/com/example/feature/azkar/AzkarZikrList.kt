@@ -159,6 +159,7 @@ internal fun AzkarList(
 internal fun ZikrCard(zikr: Zikr, fontSize: Float, onAction: (AzkarAction) -> Unit) {
     val haptic = LocalHapticFeedback.current
     val colors = IhsanTheme.colors
+    val motion = com.example.designsystem.theme.rememberIhsanMotionEnabled()
     val counterDescription = if (zikr.targetCount > 0) {
         stringResource(R.string.azkar_counter_description, zikr.currentCount, zikr.targetCount)
     } else {
@@ -170,10 +171,10 @@ internal fun ZikrCard(zikr: Zikr, fontSize: Float, onAction: (AzkarAction) -> Un
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(),
-        shape = RoundedCornerShape(18.dp),
+            .then(if (motion) Modifier.animateContentSize() else Modifier),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = if (zikr.isCompleted) colors.selectedContainer.copy(alpha = 0.45f)
+            containerColor = if (zikr.isCompleted) colors.surfaceMint
             else colors.surfaceElevated
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -214,8 +215,8 @@ internal fun ZikrCard(zikr: Zikr, fontSize: Float, onAction: (AzkarAction) -> Un
 
             Text(
                 text = zikr.text,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    lineHeight = (fontSize * 1.5f).sp,
+                style = IhsanTheme.readingTypography.devotional.copy(
+                    lineHeight = (fontSize * 1.9f).sp,
                     textAlign = TextAlign.Center,
                     fontSize = fontSize.sp
                 ),
@@ -275,11 +276,11 @@ internal fun ZikrCard(zikr: Zikr, fontSize: Float, onAction: (AzkarAction) -> Un
                             }
                         },
                         enabled = !zikr.isCompleted,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(20.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.selectedContainer,
-                            contentColor = colors.selectedContent,
+                            containerColor = colors.primaryAction,
+                            contentColor = colors.onPrimaryAction,
                             disabledContainerColor = colors.surfaceMuted,
                             disabledContentColor = colors.textSecondary
                         ),

@@ -47,7 +47,8 @@ class MainActivity : ComponentActivity() {
             }
         }
         maybeTriggerDebugAdhanTest(intent)
-        readWidgetIntent(intent)
+        // After process death the system redelivers the launch intent; the restored back stack already holds it.
+        if (savedInstanceState == null) readWidgetIntent(intent)
         setContent {
             val settingsViewModel: SettingsViewModel = koinViewModel()
             val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()

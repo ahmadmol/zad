@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusBeneficiaryPrivacyGuideline
 import com.example.feature.ihsanplus.charitytrust.domain.model.IhsanPlusContactSafetyGuideline
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun IhsanPlusPrivacySafetyCards(
@@ -26,7 +28,7 @@ fun IhsanPlusPrivacySafetyCards(
             .padding(IhsanTheme.spacing.medium)
     ) {
         // Privacy Section
-        SectionHeader(title = "خصوصية المستفيدين", icon = Icons.Default.Lock)
+        SectionHeader(title = stringResource(R.string.ui_ihsan_plus_privacy_safety_cards_d56665b7), icon = Icons.Default.Lock)
         privacyGuidelines.forEach { guideline ->
             GuidelineItem(title = guideline.title, description = guideline.description)
         }
@@ -34,7 +36,7 @@ fun IhsanPlusPrivacySafetyCards(
         Spacer(modifier = Modifier.height(IhsanTheme.spacing.medium))
         
         // Safety Section
-        SectionHeader(title = "أمان التواصل", icon = Icons.Default.Security)
+        SectionHeader(title = stringResource(R.string.ui_ihsan_plus_privacy_safety_cards_6b05044f), icon = Icons.Default.Security)
         safetyGuidelines.forEach { guideline ->
             GuidelineItem(title = guideline.title, description = guideline.description)
         }

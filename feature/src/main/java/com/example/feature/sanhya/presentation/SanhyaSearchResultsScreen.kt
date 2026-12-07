@@ -34,6 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.feature.sanhya.presentation.components.QuranStoryCard
 import com.example.feature.sanhya.presentation.components.StoryEmptyState
 import com.example.feature.sanhya.presentation.components.StorySearchBar
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun SanhyaSearchResultsScreen(
@@ -64,7 +66,7 @@ fun SanhyaSearchResultsScreen(
             onNavigateBack = onNavigateBack)
         com.example.designsystem.component.IhsanSearchBar(
             query=uiState.searchQuery,onQueryChange=viewModel::onSearchQueryChanged,
-            placeholder="ابحث في القصص",modifier=Modifier.padding(horizontal=16.dp,vertical=8.dp))
+            placeholder=stringResource(R.string.ui_sanhya_search_results_screen_6e69209c),modifier=Modifier.padding(horizontal=16.dp,vertical=8.dp))
 
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
         com.example.feature.learning.presentation.components.LearningActionError(writeError, viewModel::retry)
@@ -73,7 +75,7 @@ fun SanhyaSearchResultsScreen(
         if (uiState.filteredStories.isEmpty()) {
             StoryEmptyState(
                 title = "لا توجد نتائج",
-                message = "لم نجد أي قصص مطابقة لبحثك حاول استخدام كلمات أخرى",
+                message = stringResource(R.string.ui_sanhya_search_results_screen_5e093055),
                 onRetryClick = { viewModel.onSearchQueryChanged("") }
             )
         } else {

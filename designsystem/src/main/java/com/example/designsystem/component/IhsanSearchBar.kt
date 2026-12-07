@@ -7,8 +7,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,10 +16,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.designsystem.theme.IhsanTheme
+import com.example.designsystem.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun IhsanSearchBar(modifier: Modifier = Modifier, query: String, onQueryChange: (String) -> Unit,
@@ -29,8 +30,11 @@ fun IhsanSearchBar(modifier: Modifier = Modifier, query: String, onQueryChange: 
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     onFilterClick: (() -> Unit)? = null) {
     val focused = remember { mutableStateOf(false) }
-    Surface(modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(16.dp),
-        color = IhsanTheme.colors.fieldContainer, border = BorderStroke(1.dp, if (focused.value) IhsanTheme.colors.fieldFocusedBorder else IhsanTheme.colors.fieldBorder)) {
+    val colors = IhsanTheme.colors
+    Surface(modifier.fillMaxWidth().heightIn(min = IhsanTheme.dimens.minTouchTarget),
+        shape = RoundedCornerShape(IhsanTheme.dimens.radiusMedium),
+        color = colors.fieldContainer,
+        border = if (focused.value) BorderStroke(2.dp, colors.fieldFocusedBorder) else BorderStroke(1.dp, colors.fieldBorder)) {
         BasicTextField(value = query, onValueChange = onQueryChange, singleLine = true,
             keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -40,7 +44,7 @@ fun IhsanSearchBar(modifier: Modifier = Modifier, query: String, onQueryChange: 
             cursorBrush = SolidColor(if (IhsanTheme.isDark) IhsanTheme.colors.accentContent else MaterialTheme.colorScheme.primary), decorationBox = { inner ->
                 Row(Modifier.padding(start = 12.dp, end = if (query.isEmpty()) 12.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Search, null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.ihsan_icon_search), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
                         if (query.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodySmall,
@@ -48,10 +52,10 @@ fun IhsanSearchBar(modifier: Modifier = Modifier, query: String, onQueryChange: 
                         inner()
                     }
                     if (query.isNotEmpty()) IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
-                        Icon(Icons.Default.Close, "مسح البحث", Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(painterResource(R.drawable.ihsan_icon_close), stringResource(R.string.ui_ihsan_search_bar_2d8ed610), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     onFilterClick?.let { filter -> IconButton(onClick = filter) {
-                        Icon(androidx.compose.material.icons.Icons.Default.FilterList, "تصفية", Modifier.size(20.dp), IhsanTheme.colors.accentContent)
+                        Icon(Icons.Default.FilterList, stringResource(R.string.ui_ihsan_search_bar_9ece42b9), Modifier.size(20.dp), colors.accentContent)
                     } }
                 }
             })

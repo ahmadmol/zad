@@ -11,4 +11,10 @@ interface PrayerAlarmGateway {
     suspend fun cancelAll(): Result<Unit>
 
     fun observePermissionState(): Flow<PrayerAlarmPermissionState>
+
+    /**
+     * Re-reads notification / exact-alarm grants from the system. Permissions change outside the
+     * process (onboarding, system settings), so callers refresh before deciding to skip scheduling.
+     */
+    fun refreshPermissionState() = Unit
 }

@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 /** Stable persisted names. Brand artwork and Quran paper are independent of appearance. */
 enum class IhsanPalette(val title: String, val accent: Color, val nightAccent: Color, val gold: Color) {
-    EMERALD("زمرد وذهب", Color(0xFF086B56), Color(0xFF6DDBC0), Color(0xFFC4A568)),
+    EMERALD("زمرد وذهب", PrimaryTeal, DarkAccentMint, LightGold),
     SAND("رمل ونحاس", Color(0xFF854527), Color(0xFFF1B695), Color(0xFFB7855B)),
     MIDNIGHT("أزرق ليلي وذهب", Color(0xFF284E80), Color(0xFFA6CAFF), Color(0xFFC4A568));
 
@@ -15,6 +15,7 @@ enum class IhsanPalette(val title: String, val accent: Color, val nightAccent: C
 }
 
 internal fun ColorScheme.withPalette(palette: IhsanPalette, dark: Boolean): ColorScheme {
+    if (palette == IhsanPalette.EMERALD) return this
     val fill = if (dark) when (palette) {
         IhsanPalette.EMERALD -> DarkInteractivePrimary
         IhsanPalette.SAND -> Color(0xFF92512E)
@@ -42,6 +43,7 @@ internal fun ColorScheme.withPalette(palette: IhsanPalette, dark: Boolean): Colo
 
 fun ihsanSemanticColors(palette: IhsanPalette, dark: Boolean): IhsanSemanticColors {
     val base = if (dark) DarkIhsanSemanticColors else LightIhsanSemanticColors
+    if (palette == IhsanPalette.EMERALD) return base
     val fill = when (palette) {
         IhsanPalette.EMERALD -> if (dark) DarkInteractivePrimary else palette.accent
         IhsanPalette.SAND -> if (dark) Color(0xFF92512E) else palette.accent
@@ -60,7 +62,8 @@ fun ihsanSemanticColors(palette: IhsanPalette, dark: Boolean): IhsanSemanticColo
     }, brand = fill, accentContent = accent,
         brandElevated = androidx.compose.ui.graphics.lerp(palette.accent, Color.Black, .38f),
         selectedContainer = selected, selectedContent = Color.White,
-        navigationIndicator = accent, fieldFocusedBorder = accent,
+        navigationIndicator = accent, navigationIconHalo = if (dark) selected else base.surfaceMuted,
+        fieldFocusedBorder = accent, primaryAction = fill, onPrimaryAction = Color.White,
         progressActive = accent, progressTrack = accent.copy(alpha = .16f),
         goldAccent = palette.gold)
 }

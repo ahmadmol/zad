@@ -137,14 +137,17 @@ internal fun CategoryChip(
     onClick: () -> Unit
 ) {
     val colors = IhsanTheme.colors
+    val time = if (com.example.designsystem.theme.rememberIhsanMotionEnabled()) {
+        com.example.designsystem.theme.IhsanMotion.Standard
+    } else 0
     val container by animateColorAsState(
-        targetValue = if (isSelected) colors.selectedContainer else colors.surfaceMuted,
-        animationSpec = tween(160),
+        targetValue = if (isSelected) colors.brand else colors.surfaceElevated,
+        animationSpec = tween(time),
         label = "azkarChipContainer"
     )
     val content by animateColorAsState(
-        targetValue = if (isSelected) colors.selectedContent else colors.textSecondary,
-        animationSpec = tween(160),
+        targetValue = if (isSelected) colors.onBrand else colors.textSecondary,
+        animationSpec = tween(time),
         label = "azkarChipContent"
     )
     Surface(
@@ -215,8 +218,8 @@ internal fun AzkarCategoryCard(
     val colors = IhsanTheme.colors
     val description = stringResource(R.string.azkar_category_semantics, category, count)
     Card(
-        shape = RoundedCornerShape(15.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceElevated),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = if (category.contains("صباح")) colors.surfaceWarm else colors.surfaceElevated),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(1.dp, colors.borderSubtle),
         modifier = Modifier
@@ -241,7 +244,7 @@ internal fun AzkarCategoryCard(
                     category.contains("المساء") -> Icons.Default.NightsStay
                     category.contains("النوم") -> Icons.Default.Bedtime
                     else -> Icons.Default.Mosque
-                }, contentDescription = null, modifier = Modifier.size(24.dp), tint = colors.brand)
+                }, contentDescription = null, modifier = Modifier.size(24.dp), tint = colors.accentContent)
             }
             Column(
                 modifier = Modifier

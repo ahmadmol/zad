@@ -63,6 +63,7 @@ fun FahmMainScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = com.example.designsystem.component.ihsanListContentPadding(horizontal = 0.dp, top = 0.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
             // Hero Header
@@ -77,7 +78,7 @@ fun FahmMainScreen(
 
             if(state.isLoading) { item { com.example.designsystem.component.IhsanLoadingState() }; return@LazyColumn }
             if(state.error != null) {
-                item {com.example.designsystem.component.IhsanErrorState("تعذر قراءة مسار التعلم",message=state.error!!,onRetry=viewModel::reload)}
+                item {com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_fahm_main_screen_231f1e90),message=state.error!!,onRetry=viewModel::reload)}
                 return@LazyColumn
             }
             state.actionError?.let { message -> item {Text(message,color=MaterialTheme.colorScheme.error)} }
@@ -121,7 +122,7 @@ fun FahmMainScreen(
                             Spacer(modifier = Modifier.height(2.dp))
 
                             Text(
-                                text = "${state.journeyProgress.completedCount} من 29 درسًا",
+                                text = stringResource(R.string.ui_fahm_main_screen_5810cd19, state.journeyProgress.completedCount),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = IhsanTheme.colors.textSecondaryMuted
@@ -183,7 +184,7 @@ fun FahmMainScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayCircle,
-                                contentDescription = "تابع",
+                                contentDescription = stringResource(R.string.ui_fahm_main_screen_bb70bb19),
                                 tint = primaryColor,
                                 modifier = Modifier.size(36.dp)
                             )
@@ -193,7 +194,7 @@ fun FahmMainScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.ui_fahm_main_screen_91c68d25),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = primaryColor
                                 )

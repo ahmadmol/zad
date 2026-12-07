@@ -7,7 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -178,7 +178,7 @@ fun IhsanDailyGoalCard(title: String, count: Int, target: Int, onOpen: () -> Uni
                 )
             }
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
                 tint = if (isDark) Color(0xFF6ED9C5) else Color(0xFF2C6D9E),
                 modifier = Modifier.size(20.dp)
@@ -193,7 +193,7 @@ data class IhsanPrayerTimelineItem(val id: String, val title: String, val time: 
 @Composable
 fun IhsanPrayerTimeline(items: List<IhsanPrayerTimelineItem>, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     IhsanContentCard(modifier) {
-        IhsanSectionHeader("مواقيت اليوم", action = "التفاصيل", onAction = onOpen)
+        IhsanSectionHeader(stringResource(R.string.ui_ihsan_premium_components_340d0832), action = "التفاصيل", onAction = onOpen)
         items.forEach { prayer -> key(prayer.id) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .background(if (prayer.next) IhsanTheme.colors.accentContent.copy(alpha = .08f) else Color.Transparent,

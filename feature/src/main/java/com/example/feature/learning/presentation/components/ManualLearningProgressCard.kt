@@ -27,13 +27,13 @@ fun ManualLearningProgressCard(id: String, progress: LearningEpisodeProgress?, b
             OutlinedTextField(value = seconds, onValueChange = { seconds = it.take(5) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ui_manual_learning_progress_card_df0c3748)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = value == null, enabled = !busy)
-            progress?.let { Text("آخر حفظ محلي: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it.updatedAt))}", color = IhsanTheme.colors.textSecondary) }
+            progress?.let { Text(stringResource(R.string.ui_manual_learning_progress_card_b374843d, java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it.updatedAt))), color = IhsanTheme.colors.textSecondary) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(onClick = { value?.let { onSave(it, progress?.completed == true) } }, enabled = !busy && value != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.ui_manual_learning_progress_card_f4de983c)) }
             OutlinedButton(onClick = { confirmComplete = true }, enabled = !busy && value != null,
                 colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (progress?.completed == true) "التراجع عن الإكمال" else "تأكيد إكمال الحلقة") }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (progress?.completed == true) stringResource(R.string.ui_manual_learning_progress_card_8e04b0be) else "تأكيد إكمال الحلقة") }
         }
     }
     if (confirmComplete) AlertDialog(onDismissRequest = { if (!busy) confirmComplete = false },

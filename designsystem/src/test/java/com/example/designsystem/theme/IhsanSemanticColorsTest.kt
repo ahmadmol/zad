@@ -17,7 +17,7 @@ class IhsanSemanticColorsTest {
     fun `dark surface hierarchy is distinct`() {
         assertNotEquals(DarkIhsanSemanticColors.surfaceBase, DarkIhsanSemanticColors.surfaceElevated)
         assertNotEquals(DarkBackground, DarkSurface)
-        assertNotEquals(DarkSurface, DarkSurfaceElevated)
+        assertNotEquals(DarkIhsanSemanticColors.surfaceElevated, DarkIhsanSemanticColors.surfaceMuted)
     }
 
     @Test

@@ -73,8 +73,8 @@ fun QuranGoToSheet(
 
             if (jumpMode == 1 && pageLoadFailed) {
                 com.example.designsystem.component.IhsanErrorState(
-                    title = "تعذر تجهيز انتقال الصفحات",
-                    message = "أعد المحاولة. يمكنك الانتقال بالسورة والآية أو الجزء.",
+                    title = stringResource(R.string.ui_quran_go_to_sheet_2e34aeaf),
+                    message = stringResource(R.string.ui_quran_go_to_sheet_8cfc1812),
                     onRetry = { pageAttempt++ }
                 )
             } else if (jumpMode == 1 && pageStarts.isEmpty()) {
@@ -131,7 +131,7 @@ fun QuranGoToSheet(
                 ) else OutlinedTextFieldDefaults.colors(),
                 value = ayahNumber,
                 onValueChange = { if (it.all { char -> char.isDigit() }) ayahNumber = it },
-                label = { Text(when (jumpMode) { 0 -> "رقم الآية (اختياري)"; 1 -> "رقم الصفحة (1–604)"; else -> "رقم الجزء (1–30)" }) },
+                label = { Text(when (jumpMode) { 0 -> "رقم الآية (اختياري)"; 1 -> "رقم الصفحة (1–604)"; else -> stringResource(R.string.ui_quran_go_to_sheet_8c733c06) }) },
                 isError = ayahNumber.isNotBlank() && !valid,
                 supportingText = { if (ayahNumber.isNotBlank() && !valid) Text(stringResource(R.string.ui_quran_go_to_sheet_5b8aee6c)) },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),

@@ -2,6 +2,7 @@ package com.example.feature.prayer.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +27,8 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.azkar.data.local.SettingsManager
 import com.example.feature.prayer.util.BatteryOptimizationHelper
 import org.koin.compose.koinInject
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,22 +74,22 @@ fun PrayerSettingsBottomSheet(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = "إعدادات الصلاة",
+                    text = stringResource(R.string.settings_prayer_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = IhsanTheme.colors.accentContent,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 val methodLabel = prayerMethodChoices.firstOrNull { it.first.name == method }?.second ?: method
-                val madhabLabel = if (madhab == "HANAFI") "حنفي" else "شافعي، مالكي، حنبلي"
+                val madhabLabel = if (madhab == "HANAFI") stringResource(R.string.ui_prayer_settings_bottom_sheet_5cd99ce2) else "شافعي، مالكي، حنبلي"
                 val placeLabel = if (autoLocation) "موقع تلقائي" else "موقع يدوي: ${cityName.ifBlank { "غير محدد" }}"
                 Text(
-                    text = "المستخدم الآن: $methodLabel • $madhabLabel • $placeLabel",
+                    text = stringResource(R.string.ui_prayer_settings_bottom_sheet_3cde04cd, methodLabel, madhabLabel, placeLabel),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textPrimary
                 )
                 Text(
-                    text = "هذه طريقة حساب، وليست مطابقة تلقائية لموعد مسجدك المحلي. التنبيه لا يُشغَّل إذا وصل بعد 15 دقيقة من الموعد المحسوب.",
+                    text = stringResource(R.string.ui_prayer_settings_bottom_sheet_6459c575),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
@@ -95,7 +98,7 @@ fun PrayerSettingsBottomSheet(
                 // Battery Optimization Card
                 if (!state.ready) {
                     if (state.error != null) com.example.designsystem.component.IhsanErrorState(
-                        title="تعذر قراءة الإعدادات",message=state.error,onRetry={retry++})
+                        title=stringResource(R.string.ui_prayer_settings_bottom_sheet_78e845e0),message=state.error,onRetry={retry++})
                     else com.example.designsystem.component.IhsanLoadingState()
                     return@Column
                 }
@@ -107,7 +110,7 @@ fun PrayerSettingsBottomSheet(
                 }
 
                 // Sound Settings
-                SettingsSectionTitle("صوت التنبيه")
+                SettingsSectionTitle(stringResource(R.string.ui_prayer_settings_bottom_sheet_78f2ed65))
                 val sounds = listOf(
                     "DEFAULT_ATHAN" to "أذان افتراضي",
                     "SHORT_TONE" to "نغمة قصيرة",
@@ -124,7 +127,7 @@ fun PrayerSettingsBottomSheet(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Calculation Method
-                SettingsSectionTitle("طريقة الحساب")
+                SettingsSectionTitle(stringResource(R.string.ui_prayer_screen_7358ee1c))
                 val methods = prayerMethodChoices
                 
                 methods.forEach { (key, label) ->
@@ -138,7 +141,7 @@ fun PrayerSettingsBottomSheet(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Madhab
-                SettingsSectionTitle("المذهب")
+                SettingsSectionTitle(stringResource(R.string.ui_prayer_settings_bottom_sheet_80ba6841))
                 val madhabs = listOf(
                     "SHAFI" to "شافعي، مالكي، حنبلي",
                     "HANAFI" to "حنفي"
@@ -166,15 +169,19 @@ fun PrayerSettingsBottomSheet(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = autoLocation,
+                            role = androidx.compose.ui.semantics.Role.Switch,
+                            onValueChange = { onUpdateLocationMode(it) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("استخدام الموقع التلقائي (GPS)", style = MaterialTheme.typography.bodyMedium)
-                    Switch(
-                        checked = autoLocation,
-                        onCheckedChange = { onUpdateLocationMode(it) }
-                    )
+                    Text(stringResource(R.string.ui_prayer_settings_bottom_sheet_d4a6a3a8), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    com.example.designsystem.component.IhsanSwitch(checked = autoLocation, onCheckedChange = null)
                 }
                 
                 if (!autoLocation) {
@@ -191,7 +198,7 @@ fun PrayerSettingsBottomSheet(
                             Icon(Icons.Default.LocationCity, contentDescription = null, tint = IhsanTheme.colors.accentContent)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text("المدينة المختارة", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+                                Text(stringResource(R.string.ui_prayer_settings_bottom_sheet_1ecd6b7a), style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
                                 Text(cityName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                             }
                             Spacer(modifier = Modifier.weight(1f))
@@ -206,7 +213,7 @@ fun PrayerSettingsBottomSheet(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("حفظ وإغلاق", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_prayer_settings_bottom_sheet_5e748814), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -231,14 +238,14 @@ fun BatteryOptimizationCard(onAction: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    "تحسين دقة التنبيهات",
+                    stringResource(R.string.ui_prayer_settings_bottom_sheet_8a43a3ba),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "لضمان وصول تنبيهات الصلاة بدقة، يُفضّل السماح للتطبيق بالعمل في الخلفية وعدم تقييده بتحسين البطارية.",
+                stringResource(R.string.ui_prayer_settings_bottom_sheet_6427712f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -246,7 +253,7 @@ fun BatteryOptimizationCard(onAction: () -> Unit) {
                 onClick = onAction,
                 modifier = Modifier.align(Alignment.End)
             , colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                Text("فتح الإعدادات", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.common_open_settings), fontWeight = FontWeight.Bold)
             }
         }
     }

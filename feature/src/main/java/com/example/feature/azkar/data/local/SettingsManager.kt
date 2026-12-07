@@ -93,7 +93,7 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     }
 
     val calculationMethodFlow: Flow<String> = store.data.map { preferences ->
-        preferences[CALCULATION_METHOD] ?: "MUSLIM_WORLD_LEAGUE"
+        preferences[CALCULATION_METHOD] ?: "AUTO"
     }
 
     val madhabFlow: Flow<String> = store.data.map { preferences ->
@@ -117,7 +117,8 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     }
 
     val prePrayerNotificationMinutesFlow: Flow<Int> = store.data.map { preferences ->
-        preferences[PRE_PRAYER_NOTIFICATION_MINUTES] ?: 0 // 0 means disabled
+        // 0 means disabled. New installs get a 10-minute heads-up so there is time to prepare for prayer.
+        preferences[PRE_PRAYER_NOTIFICATION_MINUTES] ?: 10
     }
 
     val iqamahNotificationMinutesFlow: Flow<Int> = store.data.map { preferences ->
@@ -132,10 +133,10 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         preferences[PRAYER_NOTIFICATIONS_ENABLED] ?: true
     }
 
-    val morningReminderEnabledFlow = store.data.map { it[MORNING_REMINDER_ENABLED] ?: false }
+    val morningReminderEnabledFlow = store.data.map { it[MORNING_REMINDER_ENABLED] ?: true }
     val morningReminderHourFlow = store.data.map { it[MORNING_REMINDER_HOUR] ?: 7 }
     val morningReminderMinuteFlow = store.data.map { it[MORNING_REMINDER_MINUTE] ?: 0 }
-    val eveningReminderEnabledFlow = store.data.map { it[EVENING_REMINDER_ENABLED] ?: false }
+    val eveningReminderEnabledFlow = store.data.map { it[EVENING_REMINDER_ENABLED] ?: true }
     val eveningReminderHourFlow = store.data.map { it[EVENING_REMINDER_HOUR] ?: 17 }
     val eveningReminderMinuteFlow = store.data.map { it[EVENING_REMINDER_MINUTE] ?: 0 }
     val morningReminderLastRunFlow = store.data.map { it[MORNING_REMINDER_LAST_RUN] }
@@ -233,9 +234,47 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     }
 
     suspend fun recordReminderRun(kind: String, timestamp: Long) {
+        store.edit { it[reminderLastRunKey(kind)] = timestamp }
+    }
+
+    // ---- Per-kind reminder storage. Morning/evening keep their original keys, so saved choices carry over.
+
+    private fun reminderEnabledKey(kind: String) = when (kind) {
+        "MORNING" -> MORNING_REMINDER_ENABLED
+        "EVENING" -> EVENING_REMINDER_ENABLED
+        else -> booleanPreferencesKey("reminder_${kind.lowercase()}_enabled")
+    }
+    private fun reminderHourKey(kind: String) = when (kind) {
+        "MORNING" -> MORNING_REMINDER_HOUR
+        "EVENING" -> EVENING_REMINDER_HOUR
+        else -> intPreferencesKey("reminder_${kind.lowercase()}_hour")
+    }
+    private fun reminderMinuteKey(kind: String) = when (kind) {
+        "MORNING" -> MORNING_REMINDER_MINUTE
+        "EVENING" -> EVENING_REMINDER_MINUTE
+        else -> intPreferencesKey("reminder_${kind.lowercase()}_minute")
+    }
+    private fun reminderLastRunKey(kind: String) = when (kind) {
+        "MORNING" -> MORNING_REMINDER_LAST_RUN
+        "EVENING" -> EVENING_REMINDER_LAST_RUN
+        else -> longPreferencesKey("reminder_${kind.lowercase()}_last_run")
+    }
+
+    /** A reminder the user never touched follows [defaultEnabled]; an explicit choice always wins. */
+    fun reminderEnabledFlow(kind: String, defaultEnabled: Boolean): Flow<Boolean> =
+        store.data.map { it[reminderEnabledKey(kind)] ?: defaultEnabled }
+    fun reminderHourFlow(kind: String, defaultHour: Int): Flow<Int> =
+        store.data.map { it[reminderHourKey(kind)] ?: defaultHour }
+    fun reminderMinuteFlow(kind: String, defaultMinute: Int): Flow<Int> =
+        store.data.map { it[reminderMinuteKey(kind)] ?: defaultMinute }
+    fun reminderLastRunFlow(kind: String): Flow<Long?> =
+        store.data.map { it[reminderLastRunKey(kind)] }
+
+    suspend fun setReminder(kind: String, enabled: Boolean, hour: Int, minute: Int) {
         store.edit {
-            val key = if (kind == "MORNING") MORNING_REMINDER_LAST_RUN else EVENING_REMINDER_LAST_RUN
-            it[key] = timestamp
+            it[reminderEnabledKey(kind)] = enabled
+            it[reminderHourKey(kind)] = hour
+            it[reminderMinuteKey(kind)] = minute
         }
     }
 }

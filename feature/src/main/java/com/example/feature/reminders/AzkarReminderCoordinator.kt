@@ -19,7 +19,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 
-enum class AzkarReminderKind { MORNING, EVENING }
+/**
+ * Daily reminders. Defaults apply only until the user changes a reminder; every kind can be turned
+ * off or re-timed on the Reminders screen.
+ */
+enum class AzkarReminderKind(val defaultHour: Int, val defaultMinute: Int, val defaultEnabled: Boolean = true) {
+    MORNING(7, 0),
+    EVENING(17, 0),
+    /** The Prophet ﷺ urged frequent salawat; a midday nudge. */
+    SALAWAT(13, 0),
+    /** An evening moment for personal supplication. */
+    DUA(21, 0)
+}
 
 data class AzkarReminderConfig(
     val enabled: Boolean,
@@ -41,22 +52,13 @@ class AzkarReminderCoordinator(
 ) {
     private val workManager = WorkManager.getInstance(context.applicationContext)
 
-    fun config(kind: AzkarReminderKind): Flow<AzkarReminderConfig> = when (kind) {
-        AzkarReminderKind.MORNING -> combine(
-            settings.morningReminderEnabledFlow,
-            settings.morningReminderHourFlow,
-            settings.morningReminderMinuteFlow,
-            settings.morningReminderLastRunFlow,
-            ::AzkarReminderConfig
-        )
-        AzkarReminderKind.EVENING -> combine(
-            settings.eveningReminderEnabledFlow,
-            settings.eveningReminderHourFlow,
-            settings.eveningReminderMinuteFlow,
-            settings.eveningReminderLastRunFlow,
-            ::AzkarReminderConfig
-        )
-    }.distinctUntilChanged()
+    fun config(kind: AzkarReminderKind): Flow<AzkarReminderConfig> = combine(
+        settings.reminderEnabledFlow(kind.name, kind.defaultEnabled),
+        settings.reminderHourFlow(kind.name, kind.defaultHour),
+        settings.reminderMinuteFlow(kind.name, kind.defaultMinute),
+        settings.reminderLastRunFlow(kind.name),
+        ::AzkarReminderConfig
+    ).distinctUntilChanged()
 
     fun registration(kind: AzkarReminderKind): Flow<ReminderRegistration> = callbackFlow {
         val uniqueName = canonicalName(kind)
@@ -71,19 +73,22 @@ class AzkarReminderCoordinator(
 
     suspend fun update(kind: AzkarReminderKind, enabled: Boolean, hour: Int, minute: Int) {
         require(hour in 0..23 && minute in 0..59)
-        when (kind) {
-            AzkarReminderKind.MORNING -> settings.setMorningReminder(enabled, hour, minute)
-            AzkarReminderKind.EVENING -> settings.setEveningReminder(enabled, hour, minute)
-        }
+        settings.setReminder(kind.name, enabled, hour, minute)
         reconcile(kind)
     }
 
-    suspend fun reconcileAll() {
+    /**
+     * [force] re-enqueues even when an identical schedule is already pending. Process start must not
+     * force: WorkManager itself cold-starts the app to run the reminder, and replacing the work there
+     * would cancel the very reminder that is about to post. Clock or timezone changes do force, because
+     * a periodic request keeps its relative timing.
+     */
+    suspend fun reconcileAll(force: Boolean = false) {
         LEGACY_UNIQUE_NAMES.forEach(workManager::cancelUniqueWork)
-        AzkarReminderKind.entries.forEach { reconcile(it) }
+        AzkarReminderKind.entries.forEach { reconcile(it, force) }
     }
 
-    suspend fun reconcile(kind: AzkarReminderKind) {
+    suspend fun reconcile(kind: AzkarReminderKind, force: Boolean = true) {
         val configuration = config(kind).first()
         val uniqueName = canonicalName(kind)
         if (!configuration.enabled) {
@@ -93,11 +98,18 @@ class AzkarReminderCoordinator(
         }
 
         legacyNames(kind).forEach(workManager::cancelUniqueWork)
+        val scheduleTag = "$CANONICAL_TAG:${kind.name}:${configuration.hour}:${configuration.minute}"
+        if (!force) {
+            val alreadyScheduled = workManager.getWorkInfosForUniqueWorkFlow(uniqueName).first()
+                .any { !it.state.isFinished && scheduleTag in it.tags }
+            if (alreadyScheduled) return
+        }
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(nextDelay(configuration.hour, configuration.minute), TimeUnit.MILLISECONDS)
             .setInputData(workDataOf(ReminderWorker.KEY_KIND to kind.name))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.NOT_REQUIRED).build())
             .addTag(CANONICAL_TAG)
+            .addTag(scheduleTag)
             .build()
         workManager.enqueueUniquePeriodicWork(uniqueName, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
@@ -125,6 +137,7 @@ class AzkarReminderCoordinator(
         private fun legacyNames(kind: AzkarReminderKind) = when (kind) {
             AzkarReminderKind.MORNING -> listOf("azkar_MORNING", "أذكار الصباح")
             AzkarReminderKind.EVENING -> listOf("azkar_EVENING", "أذكار المساء")
+            else -> emptyList()
         }
     }
 }

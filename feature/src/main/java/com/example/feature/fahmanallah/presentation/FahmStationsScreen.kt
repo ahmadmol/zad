@@ -85,19 +85,19 @@ fun FahmStationsScreen(
             return@Column
         }
         state.error?.let { message ->
-            com.example.designsystem.component.IhsanErrorState("تعذر قراءة محطات الرحلة",message=message,onRetry=viewModel::reload)
+            com.example.designsystem.component.IhsanErrorState(stringResource(R.string.ui_fahm_stations_screen_2350b488),message=message,onRetry=viewModel::reload)
             return@Column
         }
         if (state.stations.isEmpty()) {
-            com.example.designsystem.component.IhsanEmptyState(title="لا توجد محطات متاحة",message="لا يتوفر محتوى للمحطات في البيانات الحالية.")
+            com.example.designsystem.component.IhsanEmptyState(title=stringResource(R.string.ui_fahm_stations_screen_c7952281),message=stringResource(R.string.ui_fahm_stations_screen_5e3cac84))
             return@Column
         }
 
         // Stations List
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .fillMaxSize(),
+                contentPadding = com.example.designsystem.component.ihsanListContentPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(

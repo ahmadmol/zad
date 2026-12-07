@@ -24,12 +24,12 @@ fun FahmJourneyScreen(viewModel: FahmViewModel,onNavigateToDetail: (String) -> U
             item {Text(stringResource(R.string.ui_fahm_journey_screen_bdd971fd))}
             if(!detail.isOnline) item {Text(stringResource(R.string.ui_fahm_journey_screen_3a8cc2da))}
             if(state.isLoading) item {IhsanLoadingState()}
-            state.error?.let {message->item {IhsanErrorState("تعذر قراءة الرحلة",message=message,onRetry=viewModel::reload)}}
+            state.error?.let {message->item {IhsanErrorState(stringResource(R.string.ui_fahm_journey_screen_1fff8a2a),message=message,onRetry=viewModel::reload)}}
             state.actionError?.let {message->item {Text(message,color=MaterialTheme.colorScheme.error)}}
             if(!state.isLoading && state.error==null) {
                 item {FahmProgressRing(progress=state.journeyProgress)}
                 state.continueEpisode?.let {ep->item {
-                    IhsanButton(onClick={onNavigateToDetail(ep.id)}) {Text("متابعة: ${ep.title}")}
+                    IhsanButton(onClick={onNavigateToDetail(ep.id)}) {Text(stringResource(R.string.ui_fahm_journey_screen_81e4e936, ep.title))}
                 }}
                 if(state.episodes.isEmpty()) item {Text(stringResource(R.string.ui_fahm_journey_screen_e50ea939))}
                 itemsIndexed(state.episodes,key={_,ep->ep.id}) {index,episode->

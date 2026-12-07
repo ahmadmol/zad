@@ -36,6 +36,8 @@ import com.example.feature.nabiihsan.presentation.components.NabiEpisodeCard
 import com.example.feature.nabiihsan.presentation.components.NabiRecipeCard
 import com.example.feature.nabiihsan.presentation.components.NabiSectionHeader
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanSearchScreen(
@@ -76,14 +78,14 @@ fun NabiIhsanSearchScreen(
                 onQueryChange = { q ->
                     viewModel.performSearch(q, searchState.filterState)
                 },
-                placeholder = "ابحث عن حلقة، وصفة، موضوع..."
+                placeholder = stringResource(R.string.ui_nabi_ihsan_main_screen_8af28e71)
             )
 
             if (searchState.isLoading) {
                 IhsanLoadingState(modifier = Modifier.fillMaxSize())
             } else if (searchState.errorMessage != null) {
                 IhsanErrorState(
-                    title = "حدث خطأ",
+                    title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_c94c750a),
                     message = searchState.errorMessage ?: "تعذر تحميل نتائج البحث",
                     retryLabel = "إعادة المحاولة",
                     onRetry = { viewModel.performSearch(searchState.query, searchState.filterState) },
@@ -92,7 +94,7 @@ fun NabiIhsanSearchScreen(
             } else if (searchState.query.isNotBlank() && searchState.searchResult.isEmpty) {
                 IhsanEmptyState(
                     title = "لا توجد نتائج",
-                    message = "لم يتم العثور على أي حلقات أو وصفات تدعم كلمات البحث مدخلة.",
+                    message = stringResource(R.string.ui_nabi_ihsan_search_screen_e516bf28),
                     primaryActionLabel = "إعادة المحاولة",
                     onPrimaryAction = { viewModel.performSearch("", searchState.filterState) },
                     modifier = Modifier.fillMaxSize()
@@ -100,7 +102,7 @@ fun NabiIhsanSearchScreen(
             } else {
                 // Episodes Results
                 if (searchState.searchResult.episodes.isNotEmpty()) {
-                    NabiSectionHeader(title = "الحلقات (${searchState.searchResult.episodes.size})")
+                    NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_search_screen_0f3bdc08, searchState.searchResult.episodes.size))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         searchState.searchResult.episodes.forEach { episode ->
                             NabiEpisodeCard(
@@ -115,7 +117,7 @@ fun NabiIhsanSearchScreen(
                 // Recipes Results
                 if (searchState.searchResult.recipes.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    NabiSectionHeader(title = "الوصفات (${searchState.searchResult.recipes.size})")
+                    NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_search_screen_3c9b58d0, searchState.searchResult.recipes.size))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         searchState.searchResult.recipes.forEach { recipe ->
                             NabiRecipeCard(

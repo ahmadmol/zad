@@ -152,7 +152,7 @@ internal fun WeeklyActivityCard(
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val subtitle = if (todayDoneCount > 0) "أنجزت اليوم $todayDoneCount نشاطاً • استمر في الخير" else "مواصلة الخير تصنع الفرق"
+                val subtitle = if (todayDoneCount > 0) "أنجزت اليوم $todayDoneCount نشاطاً • استمر في الخير" else stringResource(R.string.ui_daily_activities_weekly_ad251220)
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
@@ -206,7 +206,7 @@ internal fun WeeklyActivityCard(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = day,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
                             color = if (isToday) colors.accentContent else if (isActive) colors.textPrimary else colors.textSecondary
                         )

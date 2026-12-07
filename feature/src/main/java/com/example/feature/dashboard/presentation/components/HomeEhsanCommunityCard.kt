@@ -1,6 +1,7 @@
 package com.example.feature.dashboard.presentation.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,8 +36,9 @@ fun HomeEhsanCommunityCard(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = IhsanTheme.colors.surfaceMint
+        shape = MaterialTheme.shapes.extraLarge,
+        color = IhsanTheme.colors.surfaceElevated,
+        border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
     ) {
         Row(
             Modifier.padding(14.dp).height(IntrinsicSize.Min),
@@ -93,7 +95,7 @@ fun HomeEhsanCommunityCard(
                     ) {
                         Icon(Icons.Outlined.CardGiftcard, null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        val label = if (totalOffers > 0) "العروض ($totalOffers)" else stringResource(R.string.home_ehsan_offers_label)
+                        val label = if (totalOffers > 0) stringResource(R.string.ui_home_ehsan_community_card_7c8264ff, totalOffers) else stringResource(R.string.home_ehsan_offers_label)
                         Text(label, style = MaterialTheme.typography.labelSmall)
                     }
                     TextButton(
@@ -104,7 +106,7 @@ fun HomeEhsanCommunityCard(
                     ) {
                         Icon(Icons.Outlined.VolunteerActivism, null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        val label = if (totalRequests > 0) "الطلبات ($totalRequests)" else stringResource(R.string.home_ehsan_requests_label)
+                        val label = if (totalRequests > 0) stringResource(R.string.ui_home_ehsan_community_card_1ce55e18, totalRequests) else stringResource(R.string.home_ehsan_requests_label)
                         Text(label, style = MaterialTheme.typography.labelSmall)
                     }
                 }

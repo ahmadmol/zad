@@ -71,19 +71,19 @@ fun IslamicCalendarScreen(onBack: () -> Unit, viewModel: IslamicCalendarViewMode
         anchor?.let { provider.month(it.get(ChronoField.YEAR),it.get(ChronoField.MONTH_OF_YEAR),state.offset) }.orEmpty()
     }.getOrDefault(emptyList()) }
     val selected = days.firstOrNull { it.civil.toEpochDay()==selectedDay }
-    Scaffold(topBar={IhsanTopBar("التقويم الهجري",onNavigateBack=onBack)}) { padding ->
+    Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_islamic_calendar_screen_e7c5ac9a),onNavigateBack=onBack)}) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item { IhsanContentCard {
-                Text("اليوم: $today ميلادي")
+                Text(stringResource(R.string.ui_islamic_calendar_screen_4f1f328c, today))
                 Text(when {
-                    state.loading -> "جارٍ قراءة تفضيل التاريخ…"
-                    state.error != null -> "التاريخ الهجري غير متاح حاليًا"
+                    state.loading -> "…" // a local read that takes a few frames; no wordy flash
+                    state.error != null -> stringResource(R.string.ui_islamic_calendar_screen_7b266334)
                     else -> current?.let(HijriDateProvider::format) ?: "التاريخ الهجري خارج النطاق المدعوم"
                 })
                 Text(stringResource(R.string.ui_islamic_calendar_screen_4162caae),style=MaterialTheme.typography.bodySmall)
             } }
-            if(state.loading) item { IhsanLoadingState() }
-            state.error?.let { item { IhsanErrorState("تعذر تحديث التقويم",message=it,onRetry=viewModel::reload) } }
+            // The preference read is local and near-instant; a full loading block only caused a flash.
+            state.error?.let { item { IhsanErrorState(stringResource(R.string.ui_islamic_calendar_screen_04a5acd1),message=it,onRetry=viewModel::reload) } }
             if(!state.loading && anchor!=null && days.isNotEmpty()) {
                 item { IhsanContentCard {
                     Text("${HijriDateProvider.months[anchor.get(ChronoField.MONTH_OF_YEAR)-1]} ${anchor.get(ChronoField.YEAR)}",style=MaterialTheme.typography.titleLarge)
@@ -96,7 +96,7 @@ fun IslamicCalendarScreen(onBack: () -> Unit, viewModel: IslamicCalendarViewMode
                     HijriMonthGrid(days,today,selectedDay) { selectedDay=it }
 
                 } }
-                selected?.let { day -> item { IhsanContentCard { Text(HijriDateProvider.format(day.hijri));Text("${day.civil} ميلادي") } } }
+                selected?.let { day -> item { IhsanContentCard { Text(HijriDateProvider.format(day.hijri));Text(stringResource(R.string.ui_islamic_calendar_screen_6da7c3ba, day.civil)) } } }
             }
             item { IhsanContentCard {
                 Text("تعديل محلي: ${state.offset} يوم")

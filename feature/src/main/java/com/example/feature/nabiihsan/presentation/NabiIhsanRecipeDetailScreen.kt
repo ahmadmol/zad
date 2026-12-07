@@ -51,6 +51,8 @@ import com.example.feature.nabiihsan.presentation.components.NabiLessonItem
 import com.example.feature.nabiihsan.presentation.components.NabiSectionHeader
 import com.example.feature.nabiihsan.presentation.components.NabiSourceCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanRecipeDetailScreen(
@@ -76,7 +78,7 @@ fun NabiIhsanRecipeDetailScreen(
     ) {
         // Header
         com.example.designsystem.component.IhsanTopBar(
-            title = "تفاصيل الوصفة", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_nabi_ihsan_recipe_detail_screen_02891256), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         com.example.feature.learning.presentation.components.LearningActionError(writeError, viewModel::retry)
@@ -84,7 +86,7 @@ fun NabiIhsanRecipeDetailScreen(
             IhsanLoadingState(modifier = Modifier.fillMaxSize())
         } else if (recipe == null || uiState.errorMessage != null) {
             IhsanErrorState(
-                title = "حدث خطأ",
+                title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_c94c750a),
                 message = uiState.errorMessage ?: "تعذر تحميل تفاصيل الوصفة",
                 retryLabel = "إعادة المحاولة",
                 onRetry = { viewModel.loadRecipeDetail(recipeId) },
@@ -160,7 +162,7 @@ fun NabiIhsanRecipeDetailScreen(
 
                 // Meaning Section
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    NabiSectionHeader(title = "معنى الوصفة")
+                    NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_recipe_detail_screen_b2437713))
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = recipe.meaning,
@@ -173,7 +175,7 @@ fun NabiIhsanRecipeDetailScreen(
                 // From Seerah Section
                 if (recipe.seerahContext.isNotBlank()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "من السيرة")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_409c1c36))
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = recipe.seerahContext,
@@ -187,7 +189,7 @@ fun NabiIhsanRecipeDetailScreen(
                 // What We Learn Section
                 if (recipe.whatWeLearn.isNotEmpty()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "ماذا نتعلم؟")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_episode_detail_screen_5fc8ca61))
                         Spacer(modifier = Modifier.height(6.dp))
                         recipe.whatWeLearn.forEach { lesson ->
                             NabiLessonItem(text = lesson)
@@ -198,7 +200,7 @@ fun NabiIhsanRecipeDetailScreen(
                 // Practical Application Section
                 if (recipe.practicalReflection.isNotBlank()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "تطبيق عملي")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_recipe_detail_screen_429fd2f6))
                         Spacer(modifier = Modifier.height(6.dp))
                         NabiLessonItem(text = recipe.practicalReflection)
                     }
@@ -207,7 +209,7 @@ fun NabiIhsanRecipeDetailScreen(
                 // Related Episodes Section
                 if (uiState.relatedEpisodes.isNotEmpty()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NabiSectionHeader(title = "الحلقات المرتبطة")
+                        NabiSectionHeader(title = stringResource(R.string.ui_nabi_ihsan_recipe_detail_screen_5fe277c6))
                         Spacer(modifier = Modifier.height(8.dp))
                         uiState.relatedEpisodes.forEach { ep ->
                             NabiEpisodeCard(

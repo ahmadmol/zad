@@ -60,7 +60,11 @@ class QuranViewModel(
     private val defaultReaders = listOf(
         Reader("Alafasy_128kbps", "مشاري العفاسي"),
         Reader("Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"),
-        Reader("MaherAlMuaiqly128kbps", "ماهر المعيقلي")
+        Reader("MaherAlMuaiqly128kbps", "ماهر المعيقلي"),
+        Reader("Husary_128kbps", "محمود خليل الحصري"),
+        Reader("Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"),
+        Reader("Abdurrahmaan_As-Sudais_192kbps", "عبد الرحمن السديس"),
+        Reader("Yasser_Ad-Dussary_128kbps", "ياسر الدوسري")
     )
 
     init {
@@ -172,8 +176,8 @@ class QuranViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        // Keep the app-scoped audio handler alive for background playback.
-        audioHandler.pause()
+        // The audio handler is app-scoped: leaving the screen must not stop a recitation the user started.
+        // Stopping belongs to the user, the media notification, or the session.
     }
 
     /**
@@ -302,8 +306,12 @@ class QuranViewModel(
                                 current.copy(selectedSurah = surah, ayahs = ayahs)
                             } else current
                         }
-                        observeDownloads(surahId)
-                        observeDownloadWork(surahId)
+                        // A late load for a surah the reader already paged away from must not
+                        // replace the download observers of the surah now on screen.
+                        if (_uiState.value.currentReadingSurahId == surahId) {
+                            observeDownloads(surahId)
+                            observeDownloadWork(surahId)
+                        }
                     }
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
@@ -477,8 +485,8 @@ class QuranViewModel(
         }
     }
 
-    private fun playNext() { viewModelScope.launch { audioHandler.playNext(readingAudioPosition()) } }
-    private fun playPrevious() { viewModelScope.launch { audioHandler.playPrevious(readingAudioPosition()) } }
+    private fun playNext() { viewModelScope.launch { audioHandler.playNext(readingAudioPosition(), _uiState.value.selectedReader?.id) } }
+    private fun playPrevious() { viewModelScope.launch { audioHandler.playPrevious(readingAudioPosition(), _uiState.value.selectedReader?.id) } }
 
     private fun downloadSurah() {
         if (!com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED) {

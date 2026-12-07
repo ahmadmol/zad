@@ -141,9 +141,8 @@ fun AzkarScreen(
                     .background(colors.surfaceBase)
             ) {
                 IhsanTopBar(
-                    title = "الأذكار والتسابيح",
-                    subtitle = "أذكار الصباح والمساء واليوم والليلة",
-                    style = IhsanTopBarStyle.Hero, backgroundImageRes = com.example.feature.R.drawable.ihsan_home_hero_background,
+                    title = "الأذكار",
+                    style = IhsanTopBarStyle.Surface,
                     onNavigateBack = {
                         if (openedCategory != null) openedCategory = null else onNavigateBack()
                     },
@@ -212,6 +211,10 @@ fun AzkarScreen(
                                 uiState.showFavoritesOnly -> stringResource(R.string.azkar_favorites_empty_message)
                                 else -> stringResource(R.string.azkar_empty_message)
                             },
+                            primaryActionLabel = if (uiState.searchQuery.isNotBlank()) "مسح البحث" else null,
+                            onPrimaryAction = if (uiState.searchQuery.isNotBlank()) {
+                                { viewModel.onAction(AzkarAction.OnSearchQueryChanged("")) }
+                            } else null,
                             modifier = Modifier.fillMaxSize()
                         )
 

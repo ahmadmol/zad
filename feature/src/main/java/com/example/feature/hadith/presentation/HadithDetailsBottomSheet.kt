@@ -66,7 +66,7 @@ fun HadithDetailsBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "الراوي: ${hadith.narrator}",
+                text = stringResource(R.string.ui_hadith_details_bottom_sheet_03289ffc, hadith.narrator),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Start

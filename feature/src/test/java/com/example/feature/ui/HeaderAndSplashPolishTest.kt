@@ -42,8 +42,8 @@ class HeaderAndSplashPolishTest {
         assertFalse("Duplicate hero title should be removed from ProfileHeroHeader", profileComponents.contains("مساحتك في إحسان"))
         assertFalse("Duplicate hero subtitle should be removed from ProfileHeroHeader", profileComponents.contains("ملفك وتفضيلاتك على هذا الجهاز"))
         assertFalse("Excessive 70.dp bottom padding should be replaced", profileComponents.contains("bottom = 70.dp"))
-        assertTrue("ProfileHeroHeader keeps a short bottom inset for the avatar", profileComponents.contains("bottom = 28.dp"))
-        assertTrue("Single canonical ProfileTitleHeader remains in ProfileScreen", profileScreen.contains("ProfileTitleHeader()"))
+        assertTrue("ProfileHeroHeader renders the account title", profileComponents.contains("text = stringResource(R.string.polish_profile_title)"))
+        assertFalse("Profile body does not repeat the account title", profileScreen.contains("ProfileTitleHeader()"))
     }
 
     @Test

@@ -42,6 +42,8 @@ import com.example.designsystem.component.IhsanEmptyState
 import com.example.designsystem.component.IhsanSearchBar
 import com.example.feature.nabiihsan.presentation.components.NabiRecipeCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
+import com.example.feature.R
 
 @Composable
 fun NabiIhsanRecipesScreen(
@@ -76,7 +78,7 @@ fun NabiIhsanRecipesScreen(
     ) {
         // Header
         com.example.designsystem.component.IhsanTopBar(
-            title = "الوصفات النبوية", style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
+            title = stringResource(R.string.ui_nabi_ihsan_main_screen_850c1fb3), style = com.example.designsystem.component.IhsanTopBarStyle.CompactSkyline,
             onNavigateBack = onNavigateBack)
 
         if (com.example.feature.learning.presentation.components.LearningReadState(readState.isLoading, readState.errorMessage, viewModel::retry)) return@Column
@@ -92,7 +94,7 @@ fun NabiIhsanRecipesScreen(
             IhsanSearchBar(
                 query = query,
                 onQueryChange = { query = it },
-                placeholder = "ابحث عن وصفة، موضوع أو معنى..."
+                placeholder = stringResource(R.string.ui_nabi_ihsan_recipes_screen_2e3a280a)
             )
 
             // Category Chips Row
@@ -112,7 +114,7 @@ fun NabiIhsanRecipesScreen(
                 IhsanEmptyState(
                     title = if (allRecipes.isEmpty()) "لا توجد وصفات معتمدة متاحة" else "لا توجد نتائج",
                     message = if (allRecipes.isEmpty()) "لم تتوفر بيانات موثقة لربط الوصفات بهذه السلسلة؛ تبقى الحلقات متاحة." else "لم نتمكن من العثور على وصفات تطابق البحث المحدد.",
-                    primaryActionLabel = if (allRecipes.isEmpty()) null else "إعادة التعيين",
+                    primaryActionLabel = if (allRecipes.isEmpty()) null else stringResource(R.string.ui_ehsan_advanced_filters_93b11346),
                     onPrimaryAction = {
                         query = ""
                         selectedCategory = "الكل"

@@ -17,10 +17,11 @@ import kotlinx.serialization.json.Json
 class DuaRepositoryImpl(private val context: Context, private val dao: DuaDao) : DuaRepository {
     private val lock=Mutex()
     private var loaded=false
-    private val edition by lazy { Json { ignoreUnknownKeys=true }.decodeFromString<List<VerifiedDua>>(
+    private val edition by lazy { LenientJson.decodeFromString<List<VerifiedDua>>(
         context.assets.open("verified_duas.json").bufferedReader().use { it.readText() }).associateBy { it.id } }
     private fun enriched(row: DuaEntity): Dua = row.toDomain().copy(
-        explanation=edition[row.id]?.explanation.orEmpty(), whenToSay=edition[row.id]?.whenToSay.orEmpty())
+        explanation=com.example.feature.core.text.PublisherNotice.format(edition[row.id]?.explanation).orEmpty(),
+        whenToSay=edition[row.id]?.whenToSay.orEmpty())
     override fun getAllDuas(): Flow<List<Dua>> = dao.getAllDuas().map { rows ->
         withContext(Dispatchers.IO) { rows.filter { it.id in edition }.map(::enriched) }
     }
@@ -43,3 +44,6 @@ class DuaRepositoryImpl(private val context: Context, private val dao: DuaDao) :
     @Serializable private data class VerifiedDua(val id:Long,val title:String,val text:String,val category:String,
         val source:String,val reference:String,val explanation:String="",val whenToSay:String="")
 }
+
+/** One shared configuration: kotlinx.serialization caches per-instance, so never rebuild it per call. */
+private val LenientJson = Json { ignoreUnknownKeys = true }

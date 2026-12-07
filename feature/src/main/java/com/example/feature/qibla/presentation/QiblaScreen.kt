@@ -113,9 +113,9 @@ fun QiblaScreen(
 
     val isDark = IhsanTheme.isDark
     val darkTealColor = if (isDark) IhsanTheme.colors.textPrimary else IhsanTheme.colors.accentContent
-    val darkTealSubtext = if (isDark) IhsanTheme.colors.textSecondary else IhsanTheme.colors.textSecondary
-    val cardBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color(0xFFEDF6F7)
-    val cardBorder = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFD4EBE9)
+    val darkTealSubtext = IhsanTheme.colors.textSecondary
+    val cardBg = if (isDark) IhsanTheme.colors.surfaceElevated else IhsanTheme.colors.surfaceMint
+    val cardBorder = IhsanTheme.colors.borderSubtle
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -126,15 +126,15 @@ fun QiblaScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            com.example.designsystem.component.IhsanTopBar("اتجاه القبلة", onNavigateBack = onNavigateBack,
-                subtitle = "تحقق من الموقع ثم حرّك الهاتف بهدوء", actions = {
+            com.example.designsystem.component.IhsanTopBar(stringResource(R.string.home_hero_qibla_btn), onNavigateBack = onNavigateBack,
+                subtitle = stringResource(R.string.ui_qibla_screen_176109cc), actions = {
                     IconButton(onClick = {
                         val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         if (allowed) viewModel.updateLocationAndCalculateQibla()
                         else locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
                     }, enabled = !uiState.isLoading) {
-                        Icon(Icons.Default.Refresh, "تحديث الموقع والقبلة", tint = IhsanTheme.colors.accentContent)
+                        Icon(Icons.Default.Refresh, stringResource(R.string.ui_qibla_screen_996a9398), tint = IhsanTheme.colors.accentContent)
                     }
                 })
             Text(uiState.cityAndCountry.ifBlank { "الموقع غير متاح" },
@@ -201,7 +201,7 @@ fun QiblaScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "اتجاه القبلة",
+                    text = stringResource(R.string.home_hero_qibla_btn),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = darkTealSubtext
@@ -264,7 +264,7 @@ fun QiblaScreen(
                                 Spacer(modifier = Modifier.height(1.dp))
                                 Text(
                                     text = uiState.cityAndCountry.ifBlank { "آخر موقع محفوظ" },
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     color = darkTealSubtext
                                 )
                             }
@@ -273,10 +273,10 @@ fun QiblaScreen(
 
                     // Sensor Accuracy Card
                     val accuracyText = when {
-                        !uiState.hasCompassSensors -> "لا يوجد مستشعر بوصلة — زاوية محسوبة فقط"
-                        uiState.calibrationMessage != null -> "تحتاج معايرة"
-                        uiState.sensorAccuracy != null -> "الدقة جيدة"
-                        else -> "الدقة غير متاحة"
+                        !uiState.hasCompassSensors -> stringResource(R.string.ui_qibla_screen_73867b94)
+                        uiState.calibrationMessage != null -> stringResource(R.string.ui_qibla_screen_0a249246)
+                        uiState.sensorAccuracy != null -> stringResource(R.string.ui_qibla_screen_d3100444)
+                        else -> stringResource(R.string.ui_qibla_screen_60c94cd7)
                     }
                     Surface(
                         modifier = Modifier.weight(1f),
@@ -312,8 +312,8 @@ fun QiblaScreen(
                                 )
                                 Spacer(modifier = Modifier.height(1.dp))
                                 Text(
-                                    text = "حالة البوصلة",
-                                    fontSize = 10.sp,
+                                    text = stringResource(R.string.ui_qibla_screen_b5e89b61),
+                                    fontSize = 12.sp,
                                     color = darkTealSubtext
                                 )
                             }
@@ -348,7 +348,7 @@ fun QiblaScreen(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "حرّك الهاتف بلطف",
+                                text = stringResource(R.string.ui_qibla_screen_3642981f),
                                 fontSize = 14.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = darkTealColor
@@ -356,7 +356,7 @@ fun QiblaScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = uiState.calibrationMessage ?: "لتحسين دقة البوصلة",
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 color = darkTealSubtext
                             )
                         }

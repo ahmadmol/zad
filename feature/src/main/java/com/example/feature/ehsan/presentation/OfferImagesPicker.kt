@@ -25,10 +25,10 @@ fun OfferImagesPicker(images: List<String>, onAdd: () -> Unit, onRemove: (String
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(images, key = { it }) { image ->
                 Box(Modifier.size(88.dp)) {
-                    AsyncImage(image, "صورة مختارة", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    AsyncImage(image, stringResource(R.string.ui_offer_images_picker_68ed848d), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                     IconButton(onClick = { onRemove(image) }, modifier = Modifier.align(Alignment.TopEnd).size(48.dp)) {
                         Surface(color = IhsanTheme.colors.surfaceElevated) {
-                            Icon(Icons.Default.Close, "إزالة الصورة", Modifier.size(22.dp), tint = IhsanTheme.colors.textPrimary)
+                            Icon(Icons.Default.Close, stringResource(R.string.ui_offer_images_picker_b6e93e6c), Modifier.size(22.dp), tint = IhsanTheme.colors.textPrimary)
                         }
                     }
                 }

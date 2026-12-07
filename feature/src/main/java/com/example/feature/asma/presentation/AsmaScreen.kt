@@ -149,7 +149,7 @@ fun AsmaScreen(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 16.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             item {
@@ -294,7 +294,7 @@ private fun FeaturedAsmaCard(
     onReflectClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val font = FontFamily(Font(FeatureR.font.amiri_quran))
+    val font = remember { FontFamily(Font(FeatureR.font.amiri_quran)) }
     Card(modifier.fillMaxWidth().heightIn(min = 380.dp), shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceWarm),
         border = BorderStroke(.5.dp, IhsanTheme.colors.borderSubtle)) {
@@ -302,16 +302,16 @@ private fun FeaturedAsmaCard(
             Text(stringResource(com.example.feature.R.string.ui_asma_screen_0ef5958a), fontFamily = font, fontSize = 30.sp, lineHeight = 46.sp, color = if (IhsanTheme.isDark) IhsanTheme.colors.goldAccent else IhsanTheme.colors.textPrimary)
             Row(Modifier.fillMaxWidth().heightIn(min = 172.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onNextClick, Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.NavigateNext, "الاسم التالي", tint = IhsanTheme.colors.accentContent)
+                    Icon(Icons.AutoMirrored.Filled.NavigateNext, stringResource(FeatureR.string.cd_asma_next), tint = IhsanTheme.colors.accentContent)
                 }
                 Column(Modifier.weight(1f).background(IhsanTheme.colors.surfaceElevated.copy(alpha = .6f), CircleShape)
                     .padding(vertical = 22.dp).clickable(onClick = onReflectClick), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(selectedName.name, fontFamily = font, fontSize = 54.sp, lineHeight = 92.sp,
                         color = IhsanTheme.colors.textPrimary, textAlign = TextAlign.Center)
-                    Text("${selectedName.id} من $totalCount", fontSize = 11.sp, color = IhsanTheme.colors.textSecondary)
+                    Text("${selectedName.id} من $totalCount", fontSize = 12.sp, color = IhsanTheme.colors.textSecondary)
                 }
                 IconButton(onPreviousClick, Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.NavigateBefore, "الاسم السابق", tint = IhsanTheme.colors.accentContent)
+                    Icon(Icons.AutoMirrored.Filled.NavigateBefore, stringResource(FeatureR.string.cd_asma_previous), tint = IhsanTheme.colors.accentContent)
                 }
             }
             Text(selectedName.name, fontSize = 21.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold,
@@ -461,7 +461,7 @@ private fun AsmaDetailsDialog(
                     border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
                 ) {
                     Text(
-                        text = "شرح تحريري يحتاج توثيق المصدر والمراجعة:\n${name.explanation}",
+                        text = stringResource(FeatureR.string.ui_asma_screen_09391c4c, name.explanation),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             lineHeight = 22.sp
                         ),

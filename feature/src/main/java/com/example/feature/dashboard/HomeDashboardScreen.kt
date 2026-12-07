@@ -3,6 +3,7 @@ package com.example.feature.dashboard
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import com.example.designsystem.component.*
@@ -45,6 +46,7 @@ import com.example.feature.core.notification.UserMessageNotifier
 import com.example.feature.dashboard.presentation.HomeDashboardAction
 import com.example.feature.dashboard.presentation.HomeDashboardViewModel
 import com.example.feature.dashboard.presentation.components.HomeContextualHero
+import com.example.feature.dashboard.presentation.components.HomeBento
 import com.example.feature.dashboard.presentation.components.HomeDailyJourneyCard
 import com.example.feature.dashboard.presentation.components.HomeDiscoverServicesGrid
 import com.example.feature.dashboard.presentation.components.HomeEhsanCommunityCard
@@ -52,6 +54,7 @@ import com.example.feature.dashboard.presentation.components.HomeQuranContinueCa
 import com.example.feature.dashboard.presentation.components.HomeRefreshErrorNotice
 import com.example.feature.dashboard.presentation.components.HomeSectionStateNotice
 import com.example.feature.dashboard.presentation.components.HomeLiveStreamCard
+import com.example.feature.dashboard.presentation.components.HomeNextPrayerCard
 import com.example.feature.prayer.presentation.CitySelectionBottomSheet
 import com.example.feature.prayer.presentation.PrayerDetailsBottomSheet
 import com.example.feature.prayer.presentation.PrayerSettingsBottomSheet
@@ -133,7 +136,7 @@ fun HomeDashboardScreen(
                 "live_chooser" -> showLiveChooser = true
                 else -> UserMessageNotifier.notify(
                     context,
-                    "قريبًا، سيتم تفعيل هذه الميزة لاحقًا"
+                    context.getString(R.string.ui_home_dashboard_screen_74f9a170)
                 )
             }
         }
@@ -150,10 +153,28 @@ fun HomeDashboardScreen(
     val listState = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), state = listState,
         contentPadding = PaddingValues(bottom = 24.dp)) {
-        item(key = "home_header_prayer") {
+        item(key = "home_bento") {
+            HomeBento(uiState, onNavigateToSearch, onNavigateToReminders, onNavigateToQuran,
+                onContinueLastRead, onNavigateToAzkar, onNavigateToTasbih, onNavigateToHadith,
+                onNavigateToDonations, onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) })
+        }
+        item(key = "home_community") {
+            HomeEhsanCommunityCard(
+                onNavigateToDonations = onNavigateToDonations,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                offersCount = data.communityOffersCount,
+                requestsCount = data.communityRequestsCount,
+                userOffersCount = data.userOffersCount,
+                userRequestsCount = data.userRequestsCount,
+                demoOffersCount = data.demoOffersCount,
+                demoRequestsCount = data.demoRequestsCount
+            )
+        }
+        item(key = "home_header_prayer") { Box(Modifier.ihsanStaggeredEntrance(0)) {
             HomeContextualHero(
                 location = data.location,
-                hijriDate = data.hijriDate,
+                // Same source as the other screens so the user's ±day adjustment applies here too.
+                hijriDate = com.example.feature.core.util.currentHijriDateText(),
                 currentPrayerName = activePrayer?.nameAr.orEmpty(),
                 countdownText = data.nextPrayerTimeLeft,
                 nextPrayerName = data.nextPrayerName,
@@ -175,28 +196,31 @@ fun HomeDashboardScreen(
                     }
                 },
                 onLocationClick = { viewModel.onAction(HomeDashboardAction.OnShowCitySelection) },
-                userName = data.userName
+                userName = data.userName,
+                showGreeting = false
             )
-        }
+        } }
+        item(key = "home_next_prayer") { Box(Modifier.ihsanStaggeredEntrance(1)) {
+            HomeNextPrayerCard(
+                nextPrayerName = data.nextPrayerName,
+                nextPrayerTime = data.nextPrayerTimeLabel,
+                countdown = data.nextPrayerTimeLeft,
+                progress = data.prayerProgress,
+                prayers = data.allPrayers,
+                nextPrayerEpochMillis = data.nextPrayerEpochMillis,
+                onClick = onNavigateToPrayer,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+        } }
         item(key = "home_notices") {
             Column(Modifier.padding(horizontal = 20.dp)) {
                 uiState.refreshErrorMessage?.let { HomeRefreshErrorNotice(it, onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) }) }
                 HomeSectionStateNotice(uiState.prayer, onRetry = { viewModel.onAction(HomeDashboardAction.OnRetryPrayer) })
             }
         }
-        item(key = "home_services") {
+        item(key = "home_services") { Box(Modifier.ihsanStaggeredEntrance(2)) {
             HomeDiscoverServicesGrid(onActionClick, Modifier.padding(horizontal = 20.dp, vertical = 12.dp), onNavigateToServices)
-        }
-        item(key = "home_quran") {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                HomeQuranContinueCard(
-                    quranState = uiState.quran,
-                    onContinueClick = onContinueLastRead,
-                    onStartQuranClick = onNavigateToQuran,
-                    onRetry = { viewModel.onAction(HomeDashboardAction.OnRefresh) }
-                )
-            }
-        }
+        } }
         item(key = "home_journey") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 HomeDailyJourneyCard(
@@ -217,7 +241,7 @@ fun HomeDashboardScreen(
         }
         item(key = "home_qibla") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                IhsanActionCard("اتجاه القبلة", "افتح البوصلة للتحقق من الموقع والمستشعر", Icons.Outlined.Explore, onNavigateToQibla)
+                IhsanActionCard(stringResource(R.string.home_hero_qibla_btn), stringResource(R.string.ui_home_dashboard_screen_170da7a1), Icons.Outlined.Explore, onNavigateToQibla)
             }
         }
         if (data.allPrayers.isNotEmpty()) item(key = "home_timeline") {
@@ -231,25 +255,12 @@ fun HomeDashboardScreen(
                 com.example.feature.ramadan.RamadanHomeEntry(onOpen = onNavigateToRamadan)
             }
         }
-        item(key = "home_community") {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                HomeEhsanCommunityCard(
-                    onNavigateToDonations = onNavigateToDonations,
-                    offersCount = data.communityOffersCount,
-                    requestsCount = data.communityRequestsCount,
-                    userOffersCount = data.userOffersCount,
-                    userRequestsCount = data.userRequestsCount,
-                    demoOffersCount = data.demoOffersCount,
-                    demoRequestsCount = data.demoRequestsCount
-                )
-            }
-        }
         item(key = "home_discover") {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 HomeLiveStreamCard(onLiveClick = { showLiveChooser = true })
-                IhsanActionCard("المساجد القريبة", "ابحث عبر تطبيق الخرائط • النتائج من مزود الخرائط", Icons.Outlined.Map,
+                IhsanActionCard(stringResource(R.string.ui_home_dashboard_screen_f1219908), stringResource(R.string.ui_home_dashboard_screen_25d27aa7), Icons.Outlined.Map,
                     { com.example.feature.core.util.openNearbyMosques(context) })
-                IhsanActionCard("زيارة الحرمين", "دليلك إلى خدمات نسك الرسمية", Icons.Outlined.TravelExplore, onNavigateToVisit)
+                IhsanActionCard(stringResource(R.string.ui_home_dashboard_screen_931a1138), stringResource(R.string.ui_home_dashboard_screen_6810b1d7), Icons.Outlined.TravelExplore, onNavigateToVisit)
             }
         }
     }

@@ -91,7 +91,7 @@ fun SanhyaFilterSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "إغلاق",
+                        contentDescription = stringResource(R.string.common_close),
                         tint = IhsanTheme.colors.textSecondary
                     )
                 }
@@ -212,7 +212,7 @@ fun SanhyaFilterSheet(
                         .weight(1f)
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(23.dp),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
+                    border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                         brush = SolidColor(IhsanTheme.colors.borderSubtle)
                     )
                 , colors = com.example.designsystem.theme.ihsanOutlinedButtonColors()) {

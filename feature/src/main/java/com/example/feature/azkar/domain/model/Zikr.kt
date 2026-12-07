@@ -9,6 +9,12 @@ data class Zikr(
     val category: String,
     val isFavorite: Boolean,
     val source: String,
-    val dailyProgress: Int = 0,
-    val isCompleted: Boolean = if (targetCount > 0) currentCount >= targetCount else false
-)
+    val dailyProgress: Int = 0
+) {
+    /**
+     * Derived, never stored: the daily reset uses copy(currentCount = 0), and a constructor
+     * default would keep yesterday's "completed" flag and lock the counter for the new day.
+     */
+    val isCompleted: Boolean
+        get() = targetCount > 0 && currentCount >= targetCount
+}
