@@ -8,8 +8,8 @@
 -keep @androidx.room.Entity class *
 -dontwarn androidx.room.paging.**
 
-# Media3 / Quran audio
--keep class androidx.media3.** { *; }
+# Media3 / Quran audio: the Media3 AARs ship their own consumer rules, so the library is no
+# longer kept wholesale. Only the manifest-declared session service needs an explicit keep (below).
 -dontwarn androidx.media3.**
 
 # WorkManager
@@ -30,7 +30,8 @@
 -keep class * extends androidx.lifecycle.ViewModel {
     <init>(...);
 }
--keep class com.example.feature.** { <init>(...); }
+# Koin resolves every definition through constructor lambdas (no reflection), so feature classes
+# are not kept wholesale; that rule blocked shrinking and obfuscation of the whole feature module.
 -keep class com.example.mol.di.** { *; }
 
 # Kotlin Serialization (if used by feature models)
