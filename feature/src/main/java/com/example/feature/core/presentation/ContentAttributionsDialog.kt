@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
+import com.example.feature.live.LiveStreamSources
 
 @Composable
 fun ContentAttributionsDialog(onDismiss: () -> Unit) {
@@ -34,7 +35,10 @@ fun ContentAttributionsDialog(onDismiss: () -> Unit) {
                 SourceLink(stringResource(R.string.ui_content_attributions_dialog_6512ed92), "https://github.com/batoulapps/adhan-kotlin")
                 Text(stringResource(R.string.ui_content_attributions_dialog_c9c984b3))
                 SourceLink("EveryAyah", "https://everyayah.com/")
-                SourceLink(stringResource(R.string.ui_content_attributions_dialog_e9ed958d), com.example.feature.live.LiveStreamSources.OFFICIAL_LIVE_PORTAL)
+                SourceLink(stringResource(R.string.ui_content_attributions_dialog_e9ed958d), LiveStreamSources.OFFICIAL_LIVE_PORTAL)
+                SourceLink("صورة المسجد الحرام · Richard Mortel", LiveStreamSources.HARAM_PHOTO_SOURCE)
+                SourceLink("ترخيص صورة المسجد الحرام · CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/")
+                SourceLink("صورة المسجد النبوي · TheHadiRahim · CC0", LiveStreamSources.NABAWI_PHOTO_SOURCE)
                 Text(stringResource(R.string.ui_content_attributions_dialog_9aba11ae))
                 Text(stringResource(R.string.ui_content_attributions_dialog_a1897a9f))
             }

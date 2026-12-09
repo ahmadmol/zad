@@ -37,6 +37,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Memorization : Screen("memorization", "الحفظ والمراجعة", Icons.Default.Bookmark)
     object IslamicCalendar : Screen("islamic_calendar", "التقويم", Icons.Default.DateRange)
     object PrayerJournal : Screen("prayer_journal", "سجل الصلاة", Icons.Default.CheckCircle)
+    object PrayerSettings : Screen("prayer_settings", "إعدادات الصلاة", Icons.Default.Settings)
     object Quran : Screen(
         route = "quran_list",
         title = "القرآن",
@@ -68,7 +69,9 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
         route = "dua_screen",
         title = "الأدعية",
         icon = Icons.Default.AutoAwesome
-    )
+    ) {
+        fun morningRoute() = "$route?categoryEntry=${android.net.Uri.encode(com.example.feature.duas.presentation.DuaSections.MORNING)}"
+    }
     object DuaDetail : Screen(
         route = "dua_detail/{duaId}",
         title = "تفاصيل الدعاء",

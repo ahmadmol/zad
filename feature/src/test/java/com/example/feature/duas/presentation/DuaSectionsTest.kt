@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DuaSectionsTest {
+    @Test fun `home morning destination includes the existing morning records`() {
+        assertEquals(DuaSections.MORNING, DuaSections.canonical("أدعية الصباح"))
+        assertTrue(DuaSections.matches(DuaSections.MORNING, "أدعية الصباح"))
+        assertFalse(DuaSections.matches(DuaSections.MORNING, "أدعية المساء"))
+    }
+
     @Test fun `prophetic section includes both existing sunnah categories`() {
         assertTrue(DuaSections.matches("أدعية نبوية", "من السنة النبوية"))
         assertTrue(DuaSections.matches("أدعية نبوية", "أدعية من السنة"))

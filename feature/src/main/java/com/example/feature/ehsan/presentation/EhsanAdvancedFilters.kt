@@ -14,10 +14,12 @@ import com.example.feature.R
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EhsanAdvancedFilters(state: EhsanUiState, onDismiss: () -> Unit,
-    onApply: (String, String, String) -> Unit) {
+    onResetExamples: () -> Unit, onApply: (String, String, String, String, String) -> Unit) {
     var location by remember { mutableStateOf(state.selectedLocation) }
     var category by remember { mutableStateOf(state.selectedCategory) }
     var sort by remember { mutableStateOf(state.selectedSort) }
+    var status by remember { mutableStateOf(state.selectedStatus) }
+    var origin by remember { mutableStateOf(state.selectedOrigin) }
     IhsanFilterSheet(onDismiss, rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -36,12 +38,30 @@ fun EhsanAdvancedFilters(state: EhsanUiState, onDismiss: () -> Unit,
             }
             Text(stringResource(R.string.ui_ehsan_advanced_filters_4175f573), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IhsanFilterChip(stringResource(R.string.settings_adhan_sound_default), sort == "DEFAULT", { sort = "DEFAULT" })
+                IhsanFilterChip(stringResource(R.string.ehsan_sort_default), sort == "DEFAULT", { sort = "DEFAULT" })
                 IhsanFilterChip(stringResource(R.string.polish_filter_latest), sort == "LATEST", { sort = "LATEST" })
             }
-            Button(onClick = { onApply(location, category, sort) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.quran_repeat_apply)) }
-            OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = { location = "الكل"; category = "الكل"; sort = "DEFAULT" },
+            Text(stringResource(R.string.ehsan_filter_status), style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("ALL" to "الكل", "AVAILABLE" to "متاح", "PENDING" to "قيد المتابعة", "COMPLETED" to "مكتمل",
+                    "EXPIRED" to "منتهي", "CANCELLED" to "ملغى").forEach { (value, label) ->
+                    IhsanFilterChip(label, status == value, { status = value })
+                }
+            }
+            Text(stringResource(R.string.ehsan_filter_origin), style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("ALL" to "الكل", "USER" to "محلي", "LEGACY" to "قديم", "DEMO" to "أمثلة").forEach { (value, label) ->
+                    IhsanFilterChip(label, origin == value, { origin = value })
+                }
+            }
+            Button(onClick = { onApply(location, category, sort, status, origin) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.quran_repeat_apply)) }
+            OutlinedButton(colors = com.example.designsystem.theme.ihsanOutlinedButtonColors(), onClick = {
+                location = "الكل"; category = "الكل"; sort = "DEFAULT"; status = "ALL"; origin = "ALL"
+            },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_ehsan_advanced_filters_93b11346)) }
+            TextButton(onClick = onResetExamples, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.ui_ehsan_screen_8ad6121a))
+            }
         }
     }
 }

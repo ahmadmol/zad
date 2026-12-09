@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,30 +33,37 @@ fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
     onReadingPlan: () -> Unit, onAzkar: () -> Unit, onDuas: () -> Unit, onFasting: () -> Unit,
     onCalendar: () -> Unit, viewModel: RamadanViewModel=koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val today=currentCivilDate()
+    val today by rememberCurrentDate()
     val prayer=RamadanSummary.prayer(state.day,state.location,today,ZoneId.systemDefault())
     val calculatedMonth=if(state.preferencesLoading || state.preferencesError!=null) null else
         runCatching { HijriDateProvider().date(today,state.offset).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
     Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_ramadan_screen_e926b39b),onNavigateBack=onBack)}) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            item { IhsanContentCard {
-                Text(stringResource(R.string.ui_ramadan_screen_66440a35),style=MaterialTheme.typography.headlineSmall,color=IhsanTheme.colors.accentContent)
-                Text(currentHijriDateText())
-                Text(stringResource(R.string.ui_islamic_calendar_screen_6da7c3ba, today))
-                Text(if(calculatedMonth==9) "يعرض التقويم الحسابي رمضان حاليًا؛ يُرجع إلى الجهة المختصة لإثبات البداية الرسمية."
-                    else "المركز متاح طوال العام. التاريخ الهجري حسابي وقد يختلف عن الرؤية الرسمية.",style=MaterialTheme.typography.bodySmall)
-                IhsanSecondaryButton(onClick=onCalendar) { Text(stringResource(R.string.ui_ramadan_screen_a7e3c580)) }
+            item { IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 22.dp) {
+                Icon(Icons.Default.NightsStay, null, tint = IhsanTheme.colors.goldOnBrand)
+                Text(stringResource(R.string.ui_ramadan_screen_66440a35), style = MaterialTheme.typography.headlineSmall)
+                Text(currentHijriDateText(), style = MaterialTheme.typography.titleMedium)
+                Text(if (calculatedMonth == 9) "رمضان حسب التقويم الهجري المحسوب"
+                    else "موعد بداية رمضان يتبع إعلان الرؤية الرسمي.", color = IhsanTheme.colors.onBrandMuted,
+                    style = MaterialTheme.typography.bodySmall)
+                FilledTonalButton(onClick = onCalendar) { Text(stringResource(R.string.ui_ramadan_screen_a7e3c580)) }
             } }
             item { IhsanContentCard {
                 Text(stringResource(R.string.ui_ramadan_screen_340d0832),style=MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.ui_ramadan_screen_3c38666d),style=MaterialTheme.typography.bodySmall)
                 if(prayer.loading || state.prayerBusy) IhsanLoadingState()
                 if(prayer.locationName.isNotBlank()) Text(prayer.locationName)
-                prayer.zoneId?.let { Text(stringResource(R.string.ui_ramadan_screen_350b6f5c, it),style=MaterialTheme.typography.labelMedium) }
-                listOf("الفجر" to prayer.fajrMillis,"المغرب" to prayer.maghribMillis).forEach { (name,time) ->
-                    val label=if(time==null || prayer.zoneId==null) stringResource(R.string.ui_ramadan_screen_e0578dbd) else
-                        PrayerTimeFormatter.format(time,ZoneId.of(prayer.zoneId),Locale.forLanguageTag("ar"))
-                    Text("$name: $label",style=MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("الفجر" to prayer.fajrMillis, "المغرب" to prayer.maghribMillis).forEach { (name, time) ->
+                        val label = if (time == null || prayer.zoneId == null) "—"
+                        else PrayerTimeFormatter.format(time, ZoneId.of(prayer.zoneId), Locale.forLanguageTag("ar"))
+                        Surface(Modifier.weight(1f), color = IhsanTheme.colors.surfaceMint, shape = MaterialTheme.shapes.medium) {
+                            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(name, style = MaterialTheme.typography.labelLarge)
+                                Text(label, style = MaterialTheme.typography.titleLarge)
+                            }
+                        }
+                    }
                 }
                 prayer.message?.let { Text(it) }
                 state.prayerError?.let { Text(it,color=MaterialTheme.colorScheme.error) }

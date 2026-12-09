@@ -1,7 +1,8 @@
 package com.example.feature.quran.presentation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
@@ -36,8 +37,6 @@ import com.example.designsystem.theme.QuranInk
 import com.example.feature.R
 import com.example.feature.quran.domain.model.Surah
 import com.example.feature.quran.domain.model.Verse
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
@@ -48,7 +47,7 @@ import androidx.compose.ui.res.stringResource
  * Allows effortless reading with dynamic font sizing, pinch-to-zoom font scaling,
  * inline ayah rosettes, surah header cartouche, calligraphic Bismillah, and interactive verse selection.
  */
-@OptIn(FlowPreview::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun QuranContinuousTextSurface(
     surah: Surah,
@@ -57,6 +56,7 @@ fun QuranContinuousTextSurface(
     activeSurahId: Int?,
     activeVerseNumber: Int?,
     onVerseClick: (Verse) -> Unit,
+    onPlayVerse: (Verse) -> Unit = onVerseClick,
     onVisibleAyahChanged: (surahId: Int, ayahNumber: Int) -> Unit,
     modifier: Modifier = Modifier,
     initialAyah: Int = 1,
@@ -94,21 +94,19 @@ fun QuranContinuousTextSurface(
     // Track visible ayah ONLY after initial scroll is completed and when the user scrolls
     LaunchedEffect(listState, ayahs, initialScrollDone, surah.id) {
         if (!initialScrollDone || ayahs.isEmpty()) return@LaunchedEffect
-        var initialEmissionSkipped = false
+        val verseItemOffset = if (surah.id != 9 && surah.id != 1) 2 else 1
+        fun firstVisibleVerse(): Verse? = ayahs.getOrNull(
+            (listState.firstVisibleItemIndex - verseItemOffset).coerceIn(0, ayahs.lastIndex)
+        )
+        var lastDispatched = firstVisibleVerse()
         snapshotFlow {
-            val visibleIndex = listState.firstVisibleItemIndex
-            val offset = if (surah.id != 9 && surah.id != 1) 2 else 1
-            val verseIndex = (visibleIndex - offset).coerceIn(0, ayahs.lastIndex)
-            ayahs.getOrNull(verseIndex)
+            if (listState.isScrollInProgress) null else firstVisibleVerse()
         }
             .filterNotNull()
             .distinctUntilChanged { a, b -> a.surahId == b.surahId && a.verseNumber == b.verseNumber }
-            .debounce(350)
             .collect { verse ->
-                if (!initialEmissionSkipped) {
-                    initialEmissionSkipped = true
-                    if (verse.verseNumber == initialAyah) return@collect
-                }
+                if (verse == lastDispatched) return@collect
+                lastDispatched = verse
                 visibleAyahCallback(verse.surahId, verse.verseNumber)
             }
     }
@@ -210,7 +208,7 @@ fun QuranContinuousTextSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onVerseClick(verse) }
+                    .combinedClickable(onClick = { onPlayVerse(verse) }, onLongClick = { onVerseClick(verse) })
                     .semantics {
                         customActions = listOf(
                             CustomAccessibilityAction("خيارات الآية ${verse.verseNumber}") {

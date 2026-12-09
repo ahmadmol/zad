@@ -7,5 +7,6 @@ package com.example.feature.quran.util
  */
 object RecitationAvailability {
     const val RECORDINGS_APPROVED = true
+    const val DEFAULT_READER_ID = "Yasser_Ad-Dussary_128kbps"
     const val MESSAGE = "تعذر تشغيل التلاوة حاليًا؛ تحقق من الاتصال ثم أعد المحاولة."
 }

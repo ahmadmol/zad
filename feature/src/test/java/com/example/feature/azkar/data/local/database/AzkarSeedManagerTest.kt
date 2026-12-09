@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Phase 2B — AzkarSeedManager unit tests.
@@ -21,6 +22,25 @@ import org.junit.Test
  * state (favorites / counts / progress) is never read or mutated.
  */
 class AzkarSeedManagerTest {
+
+    @Test
+    fun `daily collection upgrade keeps legacy counters and orders all new entries`() = runTest {
+        val catalog = DailyAzkarCatalog.decode(File("src/main/assets/daily_azkar.json").readText())
+        val original = AzkarSeedManager.SEED_ROWS.take(5).mapIndexed { index, row ->
+            row.copy(id = index + 1L, currentCount = 1, isFavorite = true)
+        }
+        val dao = FakeAzkarDao(original)
+        val manager = AzkarSeedManager(dao, FakeSeedStore(5), catalog.seedRows)
+
+        manager.ensureSeeded()
+        assertEquals(0, manager.ensureSeeded())
+        val ordered = catalog.applyTo(dao.rows())
+        val updated = ordered.filter { it.collectionId != null }
+        assertEquals(listOf(21, 16, 15), updated.groupBy { it.category }.values.map { it.size })
+        assertEquals(99, updated.filter { it.collectionId in setOf("ps-6", "ps-7", "ps-8") }.sumOf { it.targetCount })
+        assertEquals(5, updated.count { it.isFavorite && it.currentCount == 1 })
+        assertEquals(original, dao.rows().filter { it.id <= 5L })
+    }
 
     @Test
     fun `empty azkar_table is fully populated`() = runTest {

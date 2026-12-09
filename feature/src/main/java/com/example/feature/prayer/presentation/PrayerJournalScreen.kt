@@ -2,13 +2,13 @@ package com.example.feature.prayer.presentation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.*
@@ -42,28 +42,18 @@ fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewMo
             } }
             if (state.loading) item { IhsanLoadingState() }
             state.error?.let { error -> item { IhsanErrorState(stringResource(R.string.ui_prayer_journal_screen_a210da0d), message = error, retryLabel = "إعادة المحاولة", onRetry = viewModel::retry) } }
-            if (!state.loading && state.error == null) state.trackable.forEach { prayer ->
-                item(key = prayer.name) {
-                    var menu by rememberSaveable { mutableStateOf(false) }
-                    val status = state.logs[prayer]
-                    val label = when (status) {
-                        ManualPrayerStatus.PERFORMED -> stringResource(R.string.ui_prayer_journal_screen_d59cdaf1)
-                        ManualPrayerStatus.LATE -> stringResource(R.string.ui_prayer_journal_screen_1279a72a)
-                        ManualPrayerStatus.NOT_PERFORMED -> stringResource(R.string.ui_prayer_journal_screen_82012b58)
-                        null -> stringResource(R.string.ui_prayer_journal_screen_1d62e834)
-                    }
-                    IhsanContentCard {
-                        Text(prayer.arabic, style = MaterialTheme.typography.titleMedium)
-                        Text(label, color = IhsanTheme.colors.textSecondary)
-                        Box {
-                            IhsanSecondaryButton(onClick = { menu = true }, enabled = !state.busy,
-                                modifier = Modifier.semantics { contentDescription = "تعديل تسجيل ${prayer.arabic}، $label" }) { Text(stringResource(R.string.ui_prayer_journal_screen_e1d66f4a)) }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                listOf("أديتها" to ManualPrayerStatus.PERFORMED, "أديتها متأخرًا" to ManualPrayerStatus.LATE,
-                                    "لم أؤدّها" to ManualPrayerStatus.NOT_PERFORMED, "مسح التسجيل" to null).forEach { (title, value) ->
-                                    DropdownMenuItem(text = { Text(title) }, onClick = { menu = false; viewModel.setStatus(prayer, value) })
-                                }
-                            }
+            if (!state.loading && state.error == null) item(key = "prayer_journal_table") {
+                IhsanContentCard {
+                    Text(
+                        stringResource(R.string.prayer_journal_progress, state.performedCount, state.trackable.size),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    LinearProgressIndicator(progress = { state.performedCount / state.trackable.size.coerceAtLeast(1).toFloat() },
+                        modifier = Modifier.fillMaxWidth())
+                    state.trackable.forEachIndexed { index, prayer ->
+                        if (index > 0) HorizontalDivider()
+                        PrayerJournalRow(prayer.arabic, state.logs[prayer], !state.busy) {
+                            viewModel.setStatus(prayer, it)
                         }
                     }
                 }
@@ -89,6 +79,44 @@ fun PrayerJournalScreen(onBack: () -> Unit, viewModel: ManualPrayerTrackerViewMo
                 } } }
             }
             item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun PrayerJournalRow(prayer: String, status: ManualPrayerStatus?, enabled: Boolean, onChange: (ManualPrayerStatus?) -> Unit) {
+    var showMore by remember { mutableStateOf(false) }
+    val label = when (status) {
+        ManualPrayerStatus.PERFORMED -> R.string.ui_prayer_journal_screen_d59cdaf1
+        ManualPrayerStatus.LATE -> R.string.ui_prayer_journal_screen_1279a72a
+        ManualPrayerStatus.NOT_PERFORMED -> R.string.ui_prayer_journal_screen_82012b58
+        null -> R.string.ui_prayer_journal_screen_1d62e834
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(prayer, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(label), color = IhsanTheme.colors.textSecondary, style = MaterialTheme.typography.labelMedium)
+            Box {
+                IconButton(onClick = { showMore = true }, enabled = enabled) {
+                    Icon(Icons.Default.MoreVert, stringResource(R.string.ui_prayer_journal_screen_e1d66f4a))
+                }
+                DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_prayer_journal_screen_1279a72a)) },
+                        onClick = { showMore = false; onChange(ManualPrayerStatus.LATE) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.prayer_journal_clear)) },
+                        enabled = status != null, onClick = { showMore = false; onChange(null) })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = status == ManualPrayerStatus.PERFORMED,
+                onClick = { onChange(ManualPrayerStatus.PERFORMED) }, enabled = enabled,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                label = { Text(stringResource(R.string.ui_prayer_journal_screen_d59cdaf1)) })
+            FilterChip(selected = status == ManualPrayerStatus.NOT_PERFORMED,
+                onClick = { onChange(ManualPrayerStatus.NOT_PERFORMED) }, enabled = enabled,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                label = { Text(stringResource(R.string.ui_prayer_journal_screen_82012b58)) })
         }
     }
 }

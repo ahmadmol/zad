@@ -117,3 +117,6 @@ __pycache__/
 /ihsan_improvement_bundle/
 /screenshots/
 /replay_pid*.log
+
+# Claude Code local session data
+.claude/

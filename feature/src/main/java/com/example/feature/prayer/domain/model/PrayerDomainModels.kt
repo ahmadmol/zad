@@ -68,7 +68,7 @@ sealed interface PrayerLocationState {
 }
 
 enum class PrayerCalculationMethod {
-    /** Resolved from the location by RegionalPrayerMethod; the default until the user picks one. */
+    /** Resolved from the location by RegionalPrayerMethod when selected. */
     AUTO,
     MUSLIM_WORLD_LEAGUE,
     EGYPTIAN,
@@ -121,7 +121,7 @@ data class PrayerSchedulePolicy(
     val includeSunrise: Boolean = true,
     val prePrayerMinutes: Int = 0,
     val iqamahMinutes: Int = 0,
-    val endOfPrayerReminderMinutesBeforeNext: Int = 15
+    val endOfPrayerReminderMinutesBeforeNext: Int = 0
 )
 
 enum class PrayerAlarmKind {
@@ -137,7 +137,11 @@ data class PrayerAlarmRequest(
     val kind: PrayerAlarmKind,
     val triggerEpochMillis: Long,
     val title: String,
-    val message: String
+    val message: String,
+    val previousPrayer: PrayerName? = null,
+    val previousPrayerDateEpochDay: Long? = null,
+    val prayerEpochMillis: Long = triggerEpochMillis,
+    val prayerDateEpochDay: Long? = null
 )
 
 data class PrayerSchedule(

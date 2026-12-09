@@ -20,10 +20,14 @@ object PrayerScheduleBuilder {
         location: PrayerLocation,
         policy: PrayerSchedulePolicy,
         nowEpochMillis: Long,
-        settingsFingerprint: String
+        settingsFingerprint: String,
+        yesterday: PrayerDay? = null
     ): PrayerSchedule {
         val days = listOf(today, tomorrow) + laterDays
         val alarms = mutableListOf<PrayerAlarmRequest>()
+        val timeline = (listOfNotNull(yesterday) + days)
+            .flatMap { day -> day.instants.map { instant -> day.dateEpochDay to instant } }
+            .sortedBy { (_, instant) -> instant.epochMillis }
 
         days.forEach { day ->
             val instants = day.instants
@@ -39,13 +43,21 @@ object PrayerScheduleBuilder {
                 if (instant.name.isNotifiable && policy.prePrayerMinutes > 0) {
                     val trigger = instant.epochMillis - policy.prePrayerMinutes * 60_000L
                     if (trigger > nowEpochMillis) {
+                        val previous = timeline.lastOrNull { (_, event) -> event.epochMillis <= trigger }
+                            ?.takeIf { (_, event) -> event.name.isNotifiable }
                         alarms += PrayerAlarmRequest(
                             stableId = baseId + OFFSET_PRE,
                             prayerName = instant.name,
                             kind = PrayerAlarmKind.PRE_PRAYER,
                             triggerEpochMillis = trigger,
-                            title = "اقترب أذان ${instant.name.arabic}",
-                            message = "بقي ${minutesLabel(policy.prePrayerMinutes)} على أذان ${instant.name.arabic}؛ توضّأ واستعد للصلاة"
+                            title = "اقترب وقت صلاة ${instant.name.arabic}",
+                            message = previous?.second?.name?.let {
+                                "إذا لم تصلِّ ${it.arabic} بعد، تذكّر أداءها."
+                            } ?: "بقي ${minutesLabel(policy.prePrayerMinutes)} على صلاة ${instant.name.arabic}",
+                            previousPrayer = previous?.second?.name,
+                            previousPrayerDateEpochDay = previous?.first,
+                            prayerEpochMillis = instant.epochMillis,
+                            prayerDateEpochDay = day.dateEpochDay
                         )
                     }
                 }
@@ -59,7 +71,8 @@ object PrayerScheduleBuilder {
                         title = if (instant.name == PrayerName.SUNRISE) "وقت الشروق"
                         else "حان الآن موعد صلاة ${instant.name.arabic}",
                         message = if (instant.name == PrayerName.SUNRISE) "حان الآن وقت شروق الشمس"
-                        else "الله أكبر، حان وقت صلاة ${instant.name.arabic}"
+                        else "الله أكبر، حان وقت صلاة ${instant.name.arabic}",
+                        prayerDateEpochDay = day.dateEpochDay
                     )
                 }
 

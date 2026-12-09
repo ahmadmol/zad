@@ -1,6 +1,7 @@
 package com.example.feature.dashboard.presentation.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,11 +55,7 @@ internal fun HomeBento(
             val name = data.userName.takeUnless { it == "مستخدم إحسان" }.orEmpty()
             Surface(shape = CircleShape, color = colors.surfaceMint, contentColor = colors.accentContent) {
                 Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-                    if (name.isBlank()) {
-                        Icon(painterResource(DesignR.drawable.ihsan_icon_sparkle), null, Modifier.size(20.dp))
-                    } else {
-                        Text(name.first().toString(), style = MaterialTheme.typography.titleMedium)
-                    }
+                    Image(painterResource(R.drawable.ihsan_brand_round), null, Modifier.size(34.dp))
                 }
             }
             Column(Modifier.weight(1f)) {
@@ -75,7 +72,7 @@ internal fun HomeBento(
         val azkar: @Composable (Modifier) -> Unit = { modifier ->
             IhsanBentoTile(modifier.heightIn(min = rowHeight * 2 + gap), IhsanBentoTone.Gold, 28.dp, onClick = onAzkar) {
                 Icon(painterResource(DesignR.drawable.ihsan_icon_sunrise), null, Modifier.size(22.dp), tint = colors.goldContent)
-                Text(data.dailyDuas.firstOrNull()?.category ?: stringResource(R.string.polish_service_azkar), style = MaterialTheme.typography.titleMedium)
+                Text(com.example.feature.duas.presentation.DuaSections.MORNING, style = MaterialTheme.typography.titleMedium)
                 if (state.dhikr is HomeSectionState.Content) {
                     Text(data.dailyZikrPercentage, style = MaterialTheme.typography.bodySmall, color = colors.goldContent)
                     IhsanBentoProgress(data.dailyZikrProgress, color = colors.goldContent)

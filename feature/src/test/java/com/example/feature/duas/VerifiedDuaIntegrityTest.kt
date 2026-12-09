@@ -20,11 +20,15 @@ class VerifiedDuaIntegrityTest {
         entries.forEach { item ->
             val text=item.getValue("text").jsonPrimitive.content
             val reference=item.getValue("reference").jsonPrimitive.content
+            val timing = item.getValue("whenToSay").jsonPrimitive.content
             if(item.getValue("source").jsonPrimitive.content.startsWith("Tanzil")) {
                 assertTrue(text in verses)
                 assertTrue(item.getValue("copyright").jsonPrimitive.content.contains("Tanzil"))
-            } else assertEquals(reference,hadith[reference],text)
-            assertTrue(item.getValue("whenToSay").jsonPrimitive.content.isEmpty())
+                assertTrue(timing.isEmpty())
+            } else {
+                assertEquals(reference,hadith[reference],text)
+                assertTrue("The sourced hadith has a timing summary: $reference", timing.isNotBlank())
+            }
         }
     }
 }

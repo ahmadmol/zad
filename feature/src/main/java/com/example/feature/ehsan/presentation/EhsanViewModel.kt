@@ -3,6 +3,7 @@ package com.example.feature.ehsan.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.ehsan.domain.model.Donation
+import com.example.feature.ehsan.domain.model.DonationStatus
 import com.example.feature.ehsan.domain.usecase.GetDonationsUseCase
 import com.example.feature.prayer.domain.model.PrayerLocationState
 import com.example.feature.prayer.domain.repository.PrayerLocationRepository
@@ -83,7 +84,7 @@ class EhsanViewModel(
                         donations = list,
                         donorCount = donors,
                         completedCount = completed,
-                        activeProjects = list.count { it.status == "AVAILABLE" || it.status == "PENDING" }
+                        activeProjects = list.count { !DonationStatus.fromStorage(it.status).isTerminal }
                     ) 
                 }
                 applyFilters()
@@ -133,6 +134,19 @@ class EhsanViewModel(
         _uiState.update { it.copy(selectedOrigin = origin) }; applyFilters()
     }
 
+    fun applyAdvancedFilters(location: String, category: String, sort: String, status: String, origin: String) {
+        savedState["location"] = location
+        savedState["category"] = category
+        savedState["sort"] = sort
+        savedState["status"] = status
+        savedState["origin"] = origin
+        _uiState.update {
+            it.copy(selectedLocation = location, selectedCategory = category, selectedSort = sort,
+                selectedStatus = status, selectedOrigin = origin)
+        }
+        applyFilters()
+    }
+
     private fun applyFilters() {
         val currentState = _uiState.value
         val filtered = currentState.donations.filter { donation ->
@@ -143,7 +157,7 @@ class EhsanViewModel(
             val matchesType = currentState.selectedType == "ALL" || donation.type == currentState.selectedType
             
             matchesQuery && matchesLocation && matchesCategory && matchesType &&
-                (currentState.selectedStatus == "ALL" || donation.status == currentState.selectedStatus) &&
+                (currentState.selectedStatus == "ALL" || DonationStatus.fromStorage(donation.status) == DonationStatus.fromStorage(currentState.selectedStatus)) &&
                 (currentState.selectedOrigin == "ALL" || donation.origin == currentState.selectedOrigin)
         }
         val sorted = when (currentState.selectedSort) {

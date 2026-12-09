@@ -131,9 +131,9 @@ fun PrayerScreen(
                     PrayerTimesHeader(onOpenCalendar)
                 } }
                 items(uiState.prayerTimes, key = { it.nameEn }) { prayer ->
-                    val isNext = prayer.nameAr == uiState.nextPrayerName || prayer.isActive
+                    val isNext = prayer.timestamp == uiState.nextPrayerEpochMillis && prayer.nameAr == uiState.nextPrayerName
                     Box(Modifier.padding(horizontal = 16.dp)) {
-                        PrayerTimeRow(prayer, isNext, if (isNext) uiState.nextPrayerCountdown else null) {
+                        PrayerTimeRow(prayer, isNext) {
                             viewModel.onAction(PrayerAction.OnSelectPrayer(prayer))
                         }
                     }
@@ -153,6 +153,7 @@ fun PrayerScreen(
                     onUpdateMadhab = { viewModel.onAction(PrayerAction.OnUpdateMadhhab(it)) },
                     onUpdateLocationMode = { viewModel.onAction(PrayerAction.OnUpdateLocationMode(it)) },
                     onUpdateSound = { viewModel.onAction(PrayerAction.OnUpdateSound(it)) },
+                    onUpdatePrePrayer = { viewModel.onAction(PrayerAction.OnUpdatePrePrayerMinutes(it)) },
                     onSelectCityClick = {
                         viewModel.onAction(PrayerAction.OnToggleSettingsSheet(false))
                         showCitySelection = true
@@ -230,7 +231,8 @@ fun PrayerHeroSection(
     com.example.designsystem.component.IhsanGlassCard(Modifier.fillMaxWidth()) {
         com.example.designsystem.component.IhsanIllustration(com.example.designsystem.component.IhsanScene.PRAYER,
             Modifier.fillMaxWidth().height(160.dp))
-        Text(stringResource(R.string.home_hero_next_prayer), style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
+        val title = if (nextPrayerName == "الشروق") R.string.prayer_upcoming_sunrise else R.string.home_hero_next_prayer
+        Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = IhsanTheme.colors.accentContent)
         Text(nextPrayerName.ifBlank { "حدد موقعك أولًا" }, style = MaterialTheme.typography.headlineLarge)
         Text(countdown.ifBlank { "المواقيت غير متاحة" }, style = MaterialTheme.typography.headlineMedium,
             color = IhsanTheme.colors.textPrimary)
@@ -308,7 +310,7 @@ fun QuranVerseCard() {
         border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 116.dp), contentAlignment = Alignment.Center) {
             run {
                 Image(
                     painter = painterResource(id = R.drawable.ihsan_quran_card_background),
@@ -417,7 +419,6 @@ fun PrayerTimesHeader(onShowCalendar: () -> Unit) {
 fun PrayerTimeRow(
     prayer: PrayerTime,
     isNext: Boolean,
-    countdown: String?,
     onClick: () -> Unit
 ) {
     val isDark = IhsanTheme.isDark
@@ -426,8 +427,8 @@ fun PrayerTimeRow(
     val containerColor = if (isNext) (if (isDark) colors.selectedContainer else colors.surfaceMint) else colors.surfaceElevated
     val borderColor = if (isNext) colors.accentContent.copy(alpha = 0.4f) else colors.borderSubtle
     val contentColor = if (isNext) (if (isDark) colors.selectedContent else colors.brand) else MaterialTheme.colorScheme.onSurface
-    val badgeBg = if (isDark) colors.selectedContent.copy(alpha = 0.2f) else colors.brand
-    val badgeFg = if (isDark) colors.selectedContent else colors.onBrand
+    val badgeBg = if (prayer.isActive) colors.surfaceMuted else if (isDark) colors.selectedContent.copy(alpha = 0.2f) else colors.brand
+    val badgeFg = if (prayer.isActive) colors.textSecondary else if (isDark) colors.selectedContent else colors.onBrand
 
     Surface(
         onClick = onClick,
@@ -478,14 +479,18 @@ fun PrayerTimeRow(
                                 color = contentColor
                             )
                         )
-                        if (isNext) {
+                        if (isNext || prayer.isActive) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Surface(
                                 color = badgeBg,
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.ui_prayer_screen_cb3adff8),
+                                    text = stringResource(when {
+                                        prayer.isActive -> R.string.prayer_current
+                                        prayer.nameAr == "الشروق" -> R.string.prayer_upcoming_sunrise
+                                        else -> R.string.ui_prayer_screen_cb3adff8
+                                    }),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = badgeFg,

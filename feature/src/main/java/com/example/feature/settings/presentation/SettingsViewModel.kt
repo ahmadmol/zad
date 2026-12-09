@@ -87,6 +87,7 @@ class SettingsViewModel(
             }
             is SettingsAction.SetAdhanSound -> change {
                 userPreferences.setAdhanSoundUri(action.uri)
+                settingsManager.setNotificationSoundType("DEFAULT_ATHAN")
             }
             is SettingsAction.SetUseAutoLocation -> change {
                 settingsManager.setUseAutoLocation(action.enabled)

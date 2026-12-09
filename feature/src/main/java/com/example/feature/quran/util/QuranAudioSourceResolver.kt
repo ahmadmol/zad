@@ -11,7 +11,7 @@ object QuranAudioSourceResolver {
     fun remoteUrl(readerId: String, surahId: Int, ayahNumber: Int): String {
         val surahStr = surahId.toString().padStart(3, '0')
         val ayahStr = ayahNumber.toString().padStart(3, '0')
-        return "https://everyayah.com/data/$readerId/$surahStr$ayahStr.mp3"
+        return "https://www.everyayah.com/data/$readerId/$surahStr$ayahStr.mp3"
     }
 
     fun isUsableLocalFile(path: String?): Boolean {

@@ -9,7 +9,8 @@ data class Zikr(
     val category: String,
     val isFavorite: Boolean,
     val source: String,
-    val dailyProgress: Int = 0
+    val dailyProgress: Int = 0,
+    val collectionId: String? = null
 ) {
     /**
      * Derived, never stored: the daily reset uses copy(currentCount = 0), and a constructor

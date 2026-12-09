@@ -93,14 +93,13 @@ class HomeRemediationRegressionTest {
     }
 
     @Test
-    fun `H8 - tasbih top bar back and bottom bar home actions are separated`() {
+    fun `H8 - tasbih navigation uses the header back action`() {
         val tasbihFile = File(repoRoot, "feature/src/main/java/com/example/feature/tasbih/presentation/TasbihScreen.kt")
         val tasbihCode = tasbihFile.readText()
 
         assertTrue("Must accept onNavigateBack", tasbihCode.contains("onNavigateBack: () -> Unit"))
-        assertTrue("Must accept onNavigateHome", tasbihCode.contains("onNavigateHome: () -> Unit"))
+        assertFalse("No separate return-to-home action", tasbihCode.contains("onNavigateHome"))
         assertTrue("Top header must use onNavigateBack", tasbihCode.contains("onNavigateBack = onNavigateBack"))
-        assertTrue("Home action must use onNavigateHome", tasbihCode.contains("IhsanSecondaryButton(onNavigateHome"))
     }
 
     @Test

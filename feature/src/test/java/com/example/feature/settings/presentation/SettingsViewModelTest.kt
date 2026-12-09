@@ -127,10 +127,11 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `adhan sound update writes user preferences only`() = runTest {
+    fun `choosing a custom adhan sound activates the custom sound mode`() = runTest {
         viewModel.onAction(SettingsAction.SetAdhanSound("content://tone"))
         advanceUntilIdle()
         coVerify { userPreferences.setAdhanSoundUri("content://tone") }
+        coVerify { settingsManager.setNotificationSoundType("DEFAULT_ATHAN") }
         coVerify(exactly = 0) { settingsManager.setDarkMode(any()) }
         assertEquals("content://tone", viewModel.uiState.value.adhanSoundUri)
     }

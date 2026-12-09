@@ -1,5 +1,6 @@
 package com.example.feature.duas.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.feature.duas.domain.model.Dua
 import com.example.feature.duas.domain.repository.DuaRepository
 import io.mockk.coEvery
@@ -11,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -79,6 +81,16 @@ class DuaViewModelTest {
         assertEquals("السفر", state.selectedCategory)
         assertEquals(1, state.duas.size)
         assertEquals("دعاء السفر", state.duas.first().title)
+    }
+
+    @Test
+    fun `a morning deep link loads the morning section without a second tap`() = runTest {
+        val morning = sampleDuas.first().copy(id = 3, category = "أدعية الصباح")
+        duasFlow.value = sampleDuas + morning
+        val morningViewModel = DuaViewModel(repository, SavedStateHandle(mapOf("categoryEntry" to DuaSections.MORNING)))
+        val state = morningViewModel.uiState.first { !it.isLoading }
+        assertEquals(DuaSections.MORNING, state.selectedCategory)
+        assertEquals(listOf(morning), state.duas)
     }
 
     @Test

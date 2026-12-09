@@ -59,6 +59,8 @@ import com.example.feature.prayer.presentation.CitySelectionBottomSheet
 import com.example.feature.prayer.presentation.PrayerDetailsBottomSheet
 import com.example.feature.prayer.presentation.PrayerSettingsBottomSheet
 import com.example.feature.prayer.domain.repository.ManualPrayerLogRepository
+import com.example.feature.live.LiveMosqueChoiceCard
+import com.example.feature.live.LiveSourceType
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.time.LocalDate
@@ -269,26 +271,24 @@ fun HomeDashboardScreen(
         AlertDialog(
             onDismissRequest = { showLiveChooser = false },
             title = { Text(stringResource(R.string.home_live_chooser_title)) },
-            text = { Text(stringResource(R.string.home_live_chooser_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.home_live_chooser_body))
+                    LiveMosqueChoiceCard(LiveSourceType.HARAM) {
                         showLiveChooser = false
                         onNavigateToHaramLive()
                     }
-                , colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                    Text(stringResource(R.string.home_live_haram))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
+                    LiveMosqueChoiceCard(LiveSourceType.NABAWI) {
                         showLiveChooser = false
                         onNavigateToNabawiLive()
                     }
-                , colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
-                    Text(stringResource(R.string.home_live_nabawi))
                 }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showLiveChooser = false },
+                    colors = com.example.designsystem.theme.ihsanTextButtonColors()
+                ) { Text(stringResource(R.string.common_close)) }
             }
         )
     }
@@ -327,6 +327,7 @@ fun HomeDashboardScreen(
             onUpdateMadhab = { viewModel.onAction(HomeDashboardAction.OnUpdateMadhab(it)) },
             onUpdateLocationMode = { viewModel.onAction(HomeDashboardAction.OnUpdateLocationMode(it)) },
             onUpdateSound = { viewModel.onAction(HomeDashboardAction.OnUpdateNotificationSound(it)) },
+            onUpdatePrePrayer = { viewModel.onAction(HomeDashboardAction.OnUpdatePrePrayerNotification(it)) },
             onSelectCityClick = {
                 viewModel.onAction(HomeDashboardAction.OnDismissPrayerSettings)
                 viewModel.onAction(HomeDashboardAction.OnShowCitySelection)

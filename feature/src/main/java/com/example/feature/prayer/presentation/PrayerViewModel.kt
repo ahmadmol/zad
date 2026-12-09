@@ -78,10 +78,11 @@ class PrayerViewModel(
                 val location = bundle.location
                 val settings = bundle.settings
 
+                val now = System.currentTimeMillis()
+                val active = day?.instants?.filter { it.epochMillis <= now }?.maxByOrNull { it.epochMillis }
+                    ?.takeIf { it.name.isNotifiable }
                 val times = day?.instants?.map { instant ->
-                    val now = System.currentTimeMillis()
-                    val activeWindowEnd = instant.epochMillis + 45 * 60 * 1000
-                    val isActive = now >= instant.epochMillis && now < activeWindowEnd
+                    val isActive = instant == active
                     PrayerTime(
                         nameAr = instant.name.arabic,
                         nameEn = instant.name.english,
@@ -109,6 +110,7 @@ class PrayerViewModel(
                     it.copy(
                         prayerTimes = times,
                         nextPrayerName = next?.name?.arabic.orEmpty(),
+                        nextPrayerEpochMillis = next?.epochMillis,
                         nextPrayerCountdown = countdown,
                         locationName = locationLabel(location),
                         locationSourceLabel = locationSourceLabel(location),

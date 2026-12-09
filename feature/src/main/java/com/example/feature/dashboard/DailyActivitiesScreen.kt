@@ -56,6 +56,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -224,21 +225,9 @@ private fun DailyActivitiesContent(
                         )
                     }
 
-                    Text(
-                        text = "عرض الكل  ›",
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (IhsanTheme.isDark) IhsanTheme.colors.textBody else IhsanTheme.colors.accentContent,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable { onActivityOpenRoute("services") }
-                            .padding(horizontal = 8.dp, vertical = 6.dp)
-                            .clearAndSetSemantics {
-                                role = Role.Button
-                                contentDescription = "عرض كافة الخدمات والأعمال"
-                                onClick { onActivityOpenRoute("services"); true }
-                            }
-                    )
+                    TextButton(onClick = { onActivityOpenRoute("services") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.daily_activities_open_services))
+                    }
                 }
             }
 

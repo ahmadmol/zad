@@ -1,12 +1,15 @@
 package com.example.feature.profile
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -56,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -190,14 +194,14 @@ fun ProfileScreen(
                         TextButton(onClick = viewModel::retry) { Text("إعادة المحاولة") }
                     }
 
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IhsanBentoTile(Modifier.weight(1f), IhsanBentoTone.Brand, 28.dp, onClick = openProfile) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        IhsanBentoTile(Modifier.weight(1f).fillMaxHeight(), IhsanBentoTone.Brand, 28.dp, onClick = openProfile) {
                             Icon(Icons.Default.Edit, null, tint = IhsanTheme.colors.goldOnBrand)
                             Text(editProfileText, style = MaterialTheme.typography.titleMedium)
                             Text(editProfileSubtitleText, style = MaterialTheme.typography.bodySmall,
                                 color = IhsanTheme.colors.onBrandMuted)
                         }
-                        IhsanBentoTile(Modifier.weight(1f), IhsanBentoTone.Gold, 28.dp, onClick = onNavigateToDonationHistory) {
+                        IhsanBentoTile(Modifier.weight(1f).fillMaxHeight(), IhsanBentoTone.Gold, 28.dp, onClick = onNavigateToDonationHistory) {
                             Icon(Icons.Default.FavoriteBorder, null, tint = IhsanTheme.colors.goldContent)
                             Text(contributionHistoryTitleText, style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.polish_contribution_history), style = MaterialTheme.typography.bodySmall)
@@ -272,7 +276,7 @@ fun ProfileScreen(
                             title = prayerSettingsText,
                             subtitle = prayerSettingsSubtitleText,
                             icon = Icons.Default.Notifications,
-                            onClick = onNavigateToSettings
+                            onClick = onNavigateToPrayer
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -538,6 +542,7 @@ fun ProfileScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
                                 .padding(top = 8.dp)
                         ) {
                             Text(
@@ -546,6 +551,10 @@ fun ProfileScreen(
                                 color = IhsanTheme.colors.textPrimary
                             )
                             if (uiState.isUserLoggedIn) {
+                                if (!uiState.isLoading) {
+                                    Text(stringResource(R.string.profile_local_listings, uiState.myDonations.size),
+                                        style = MaterialTheme.typography.bodyMedium)
+                                }
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = localLogoutInfoText,
@@ -600,9 +609,15 @@ fun ProfileScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
                                 .padding(top = 8.dp)
                         ) {
-                            TextButton(onClick = { showAboutDialog = false; showSourcesDialog = true }) { Text(stringResource(R.string.settings_sources_title)) }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Image(painterResource(R.drawable.ihsan_brand_round), null, Modifier.size(48.dp))
+                                Text(aboutVersionText, style = MaterialTheme.typography.titleMedium,
+                                    color = IhsanTheme.colors.accentContent)
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = aboutDescriptionText,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -610,17 +625,11 @@ fun ProfileScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = aboutVersionText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = IhsanTheme.colors.selectedContent
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
                                 text = privacyDescriptionText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = IhsanTheme.colors.textSecondary
                             )
+                            TextButton(onClick = { showAboutDialog = false; showSourcesDialog = true }) { Text(stringResource(R.string.settings_sources_title)) }
                         }
                     },
                     confirmButton = {

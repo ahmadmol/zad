@@ -17,8 +17,7 @@ import com.example.feature.R
  *
  * Channel ID versioning is required because NotificationChannel sound and
  * AudioAttributes are immutable after the channel is first created.
- * v3 migrates the channel sound from the system alarm tone to the bundled
- * [R.raw.adhan_default] recording while keeping USAGE_ALARM.
+ * The short adhan and silent notices each use a dedicated channel.
  */
 object AdhanNotificationChannelFactory {
 
@@ -54,11 +53,11 @@ object AdhanNotificationChannelFactory {
             .build()
     }
 
-    fun bundledAdhanUri(context: Context): Uri {
+    fun bundledAdhanUri(context: Context, resource: Int = R.raw.adhan_default): Uri {
         return Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(context.packageName)
-            .appendPath(R.raw.adhan_default.toString())
+            .appendPath(resource.toString())
             .build()
     }
 
@@ -68,10 +67,11 @@ object AdhanNotificationChannelFactory {
         customAdhanUri: String?
     ): Uri? {
         return when (soundType) {
-            "SILENT" -> null
+            "SILENT", "NOTICE" -> null
+            "SHORT_ADHAN" -> bundledAdhanUri(context, R.raw.adhan_short)
             "SHORT_TONE" -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             "DEFAULT_ATHAN" -> resolveAdhanUri(context, customAdhanUri)
-            else -> resolveAdhanUri(context, customAdhanUri)
+            else -> bundledAdhanUri(context, R.raw.adhan_short)
         }
     }
 
@@ -102,16 +102,18 @@ object AdhanNotificationChannelFactory {
 
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val importance = if (soundType == "SILENT") {
+        val silent = soundType == "SILENT" || soundType == "NOTICE"
+        val importance = if (silent) {
             NotificationManager.IMPORTANCE_LOW
         } else {
             NotificationManager.IMPORTANCE_HIGH
         }
 
-        val channel = NotificationChannel(channelId, CHANNEL_NAME, importance).apply {
-            description = CHANNEL_DESCRIPTION
-            enableVibration(soundType != "SILENT")
-            if (soundType == "SILENT" || soundUri == null) {
+        val channelName = if (soundType == "NOTICE") "تذكيرات مواقيت الصلاة" else CHANNEL_NAME
+        val channel = NotificationChannel(channelId, channelName, importance).apply {
+            description = if (soundType == "NOTICE") "إشعارات الصلاة الصامتة ووقت الشروق" else CHANNEL_DESCRIPTION
+            enableVibration(!silent)
+            if (silent || soundUri == null) {
                 setSound(null, null)
             } else {
                 setSound(soundUri, buildAlarmAudioAttributes())
@@ -129,19 +131,21 @@ object AdhanNotificationChannelFactory {
         soundType: String,
         soundUri: Uri?
     ): android.app.Notification {
+        val silent = soundType == "SILENT" || soundType == "NOTICE"
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(
-                if (soundType == "SILENT") NotificationCompat.PRIORITY_LOW
+                if (silent) NotificationCompat.PRIORITY_LOW
                 else NotificationCompat.PRIORITY_HIGH
             )
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setCategory(if (soundType == "NOTICE") NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_ALARM)
+            .setOnlyAlertOnce(true)
             .setAutoCancel(true)
 
         when {
-            soundType == "SILENT" -> builder.setSilent(true)
+            silent -> builder.setSilent(true)
             soundUri != null -> {
                 builder.setSound(soundUri)
                 builder.setDefaults(

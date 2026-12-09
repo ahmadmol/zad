@@ -1,5 +1,8 @@
 package com.example.feature.prayer.domain.scheduler
 
+import com.example.feature.prayer.domain.model.PrayerAlarmKind
+import com.example.feature.prayer.domain.model.PrayerAlarmRequest
+
 /**
  * A scheduled adhan is delivered only while the device clock is still inside the
  * calculated instant plus [LATE_GRACE_MILLIS].
@@ -16,6 +19,29 @@ package com.example.feature.prayer.domain.scheduler
  */
 object PrayerAlarmDeliveryPolicy {
     const val LATE_GRACE_MILLIS: Long = 15L * 60L * 1000L
+    private const val AUDIO_GRACE_MILLIS = 60_000L
+
+    fun soundType(
+        alarm: PrayerAlarmRequest,
+        nowEpochMillis: Long,
+        selectedSound: String,
+        adhanAtReminder: Boolean = false
+    ): String {
+        if (!alarm.prayerName.isNotifiable ||
+            nowEpochMillis !in alarm.triggerEpochMillis until (alarm.triggerEpochMillis + AUDIO_GRACE_MILLIS)
+        ) return "NOTICE"
+        return when {
+            alarm.kind == PrayerAlarmKind.EXACT -> selectedSound
+            alarm.kind == PrayerAlarmKind.PRE_PRAYER && adhanAtReminder && isAdhan(selectedSound) &&
+                !isExpiredReminder(alarm, nowEpochMillis) -> selectedSound
+            else -> "NOTICE"
+        }
+    }
+
+    fun isAdhan(sound: String): Boolean = sound == "SHORT_ADHAN" || sound == "DEFAULT_ATHAN"
+
+    fun isExpiredReminder(alarm: PrayerAlarmRequest, nowEpochMillis: Long): Boolean =
+        alarm.kind == PrayerAlarmKind.PRE_PRAYER && nowEpochMillis >= alarm.prayerEpochMillis
 
     fun decide(triggerEpochMillis: Long, nowEpochMillis: Long, graceMillis: Long = LATE_GRACE_MILLIS): DeliveryDecision {
         if (triggerEpochMillis <= 0L) return DeliveryDecision.Drop

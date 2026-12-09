@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.*
+import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.quran.domain.model.ReviewResult
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
@@ -33,7 +34,8 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     var archiveId by rememberSaveable { mutableStateOf<String?>(null) }
     var testId by rememberSaveable { mutableStateOf<String?>(null) }
     var revealed by rememberSaveable { mutableStateOf(false) }
-    var history by rememberSaveable { mutableStateOf(false) }
+    var planTab by rememberSaveable { mutableIntStateOf(0) }
+    val history = planTab == 2
     val listState=androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(editor, editId, testId) { if(editor || testId != null) listState.animateScrollToItem(0) }
     LaunchedEffect(state.error) { if(state.error != null) listState.animateScrollToItem(0) }
@@ -43,15 +45,13 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     androidx.activity.compose.BackHandler(enabled = testId != null || editor) {
         if (testId != null) testId = null else editor = false
     }
-    val today by produceState(initialValue=viewModel.today()) {
-        while(true) { value=viewModel.today(); kotlinx.coroutines.delay(1000) }
-    }
+    val date by com.example.feature.core.util.rememberCurrentDate()
+    val today = remember(date, viewModel) { viewModel.today() }
     Scaffold(topBar = { IhsanTopBar(if (test != null) "اختبار ذاتي يدوي" else "الحفظ والمراجعة", onNavigateBack = {
         if (testId != null) testId=null else if(editor) editor=false else onBack()
     }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding(), state=listState, contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Text(stringResource(R.string.ui_memorization_screen_cd8a0d53)) }
             if (state.loading) item { IhsanLoadingState() }
             state.error?.let { item { IhsanErrorState(stringResource(R.string.ui_memorization_screen_b42394fa), message=it, onRetry={viewModel.reload(); test?.let(viewModel::loadVerses)}) } }
             if (test != null) {
@@ -78,13 +78,24 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                     IhsanSecondaryButton(onClick={testId=null}) { Text(stringResource(R.string.ui_memorization_screen_fac271fc)) }
                 } }
             } else {
-                item { IhsanContentCard {
-                    Text(stringResource(R.string.ui_memorization_screen_ff264876, state.plans.count { !it.archived && it.confirmedDay != null }, state.plans.filter { !it.archived && it.confirmedDay != null }.sumOf { it.lastAyah-it.firstAyah+1 }))
-                    Text(stringResource(R.string.ui_memorization_screen_6773f7be, state.plans.count { !it.archived && it.dueDay != null && it.dueDay <= today }))
-                    Text(stringResource(R.string.ui_memorization_screen_23366b84), style=MaterialTheme.typography.bodySmall)
-                    IhsanButton(onClick={editId=null; editor=true}, enabled=canWrite) { Text(stringResource(R.string.ui_memorization_screen_434254cd)) }
-                    IhsanSecondaryButton(onClick={history=!history}) { Text(if(history) "عرض الخطط النشطة" else stringResource(R.string.ui_memorization_screen_4bfc5881)) }
+                val due = state.plans.filter { !it.archived && it.dueDay != null && it.dueDay <= today }
+                item { IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 20.dp) {
+                    val confirmed = state.plans.filter { !it.archived && it.confirmedDay != null }
+                    Text(stringResource(R.string.ui_memorization_screen_ff264876, confirmed.size, confirmed.sumOf { it.lastAyah - it.firstAyah + 1 }),
+                        style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.ui_memorization_screen_6773f7be, due.size), color = IhsanTheme.colors.onBrandMuted)
+                    FilledTonalButton(onClick = { planTab = 0; editId = null; editor = true }, enabled = canWrite) {
+                        Text(stringResource(R.string.ui_memorization_screen_434254cd))
+                    }
                 } }
+                item {
+                    TabRow(selectedTabIndex = planTab) {
+                        listOf(R.string.memorization_active, R.string.memorization_due, R.string.memorization_archive)
+                            .forEachIndexed { index, label ->
+                                Tab(selected = planTab == index, onClick = { planTab = index }, text = { Text(stringResource(label)) })
+                            }
+                    }
+                }
                 if (editor) item { IhsanContentCard {
                     Text(if(editId==null) "نطاق حفظ جديد" else "تعديل النطاق يؤرشف النسخة السابقة ويحفظ تاريخها")
                     Box {
@@ -99,8 +110,15 @@ fun MemorizationScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                     IhsanSecondaryButton(onClick={editor=false},enabled=canWrite) { Text(stringResource(R.string.common_cancel)) }
                     if(state.surahs.isEmpty()) Text(stringResource(R.string.ui_memorization_screen_21e5d68f))
                 } }
-                val plans = state.plans.filter { it.archived == history }.sortedWith(compareBy({it.dueDay ?: Long.MAX_VALUE},{it.createdDay}))
-                if (!state.loading && plans.isEmpty()) item { Text(if(history) stringResource(R.string.ui_memorization_screen_815d301f) else "لا خطط نشطة. اختر سورة ونطاق آيات للبدء.") }
+                val plans = (if (planTab == 1) due else state.plans.filter { it.archived == history })
+                    .sortedWith(compareBy({ it.dueDay ?: Long.MAX_VALUE }, { it.createdDay }))
+                if (!state.loading && plans.isEmpty()) item {
+                    IhsanEmptyState(message = stringResource(when (planTab) {
+                        1 -> R.string.memorization_no_due
+                        2 -> R.string.ui_memorization_screen_815d301f
+                        else -> R.string.memorization_no_active
+                    }))
+                }
                 items(plans,key={it.id}) { plan -> IhsanContentCard {
                     Text("${state.surahs.firstOrNull {it.id==plan.surahId}?.name ?: plan.surahId} • ${plan.firstAyah}–${plan.lastAyah}",style=MaterialTheme.typography.titleMedium)
                     Text(if(plan.confirmedDay==null) "بانتظار تأكيد حفظك" else "حفظ مؤكد بتاريخ ${LocalDate.ofEpochDay(plan.confirmedDay)}")

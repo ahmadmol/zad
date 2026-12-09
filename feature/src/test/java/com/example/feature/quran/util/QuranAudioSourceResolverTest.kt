@@ -11,11 +11,11 @@ class QuranAudioSourceResolverTest {
     @Test
     fun `remote url pads surah and ayah`() {
         assertEquals(
-            "https://everyayah.com/data/Alafasy_128kbps/112001.mp3",
+            "https://www.everyayah.com/data/Alafasy_128kbps/112001.mp3",
             QuranAudioSourceResolver.remoteUrl("Alafasy_128kbps", 112, 1)
         )
         assertEquals(
-            "https://everyayah.com/data/Alafasy_128kbps/001001.mp3",
+            "https://www.everyayah.com/data/Alafasy_128kbps/001001.mp3",
             QuranAudioSourceResolver.remoteUrl("Alafasy_128kbps", 1, 1)
         )
     }

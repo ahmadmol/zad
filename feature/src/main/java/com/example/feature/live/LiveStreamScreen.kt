@@ -477,7 +477,7 @@ private fun PlayerSurfaceContent(
     onOpenYoutubeApp: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        Image(painterResource(R.drawable.ihsan_live_mosque_sunset), null, Modifier.matchParentSize(), contentScale = ContentScale.Fit)
+        Image(painterResource(activeSource.photo), null, Modifier.matchParentSize(), contentScale = ContentScale.Fit)
 
         when {
             errorMessage != null -> {
@@ -540,7 +540,7 @@ private fun PlayerSurfaceContent(
             }
         }
 
-        if (playbackMode == LivePlaybackMode.Hls && isLoading && errorMessage == null) Image(painterResource(R.drawable.ihsan_live_mosque_sunset),
+        if (playbackMode == LivePlaybackMode.Hls && isLoading && errorMessage == null) Image(painterResource(activeSource.photo),
             null, Modifier.matchParentSize(), contentScale = ContentScale.Fit)
 
         // Live / Neutral Status Badge Overlay (Product Truth: only show 'مباشر' when actively playing in ExoPlayer)
@@ -739,7 +739,7 @@ private fun AlternateChannelCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
-                painter = painterResource(id = R.drawable.ihsan_live_mosque_sunset),
+                painter = painterResource(id = source.photo),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()

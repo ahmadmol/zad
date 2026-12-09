@@ -176,7 +176,7 @@ fun AppNavHost(
                 onNavigateToGoals = { navController.navigate(Screen.DailyGoals.route) { launchSingleTop = true } },
                 onNavigateToVisit = { navController.navigate(Screen.HaramainVisit.route) { launchSingleTop = true } },
                 onNavigateToQuran = { navController.navigateRespectingTabs(Screen.Quran.route) },
-                onNavigateToAzkar = { navController.navigate(Screen.Azkar.route) },
+                onNavigateToAzkar = { navController.navigate(Screen.Dua.morningRoute()) },
                 onNavigateToHadith = { navController.navigate(Screen.Hadith.route) },
                 onNavigateToDua = { navController.navigate(Screen.Dua.route) },
                 onNavigateToDonations = { navController.navigateRespectingTabs(Screen.Donations.route) },
@@ -250,13 +250,6 @@ fun AppNavHost(
         ihsanComposable(route = Screen.Tasbih.route) {
             TasbihScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateHome = {
-                    if (!navController.popBackStack(Screen.Home.route, inclusive = false)) {
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Home.route) { inclusive = true }
-                        }
-                    }
-                },
                 onNavigateToStatistics = {
                     navController.navigate(Screen.Statistics.route)
                 }
@@ -337,6 +330,9 @@ fun AppNavHost(
                 onOpenJournal = { navController.navigate(Screen.PrayerJournal.route) },
                 onOpenCalendar = { navController.navigate(Screen.IslamicCalendar.route) }
             )
+        }
+        ihsanComposable(route = Screen.PrayerSettings.route) {
+            com.example.feature.prayer.presentation.PrayerSettingsDestination(onBack = { navController.popBackStack() })
         }
         ihsanComposable(Screen.FastingJournal.route) {
             com.example.feature.fasting.presentation.FastingScreen(onBack = { navController.popBackStack() },
@@ -425,7 +421,7 @@ fun AppNavHost(
                 onTogglePlay = { viewModel.onAction(QuranAction.TogglePlay) },
                 onPlayNext = { viewModel.onAction(QuranAction.PlayNext) },
                 onPlayPrevious = { viewModel.onAction(QuranAction.PlayPrevious) },
-                onPlayAyah = { ayah -> viewModel.onAction(QuranAction.PlayAyah(ayah)) },
+                onPlayAyah = { surah, ayah -> viewModel.onAction(QuranAction.PlayAyah(ayah, surah)) },
                 onSelectReader = { reader -> viewModel.onAction(QuranAction.SelectReader(reader)) },
                 onDownloadSurah = { viewModel.onAction(QuranAction.DownloadSurah) },
                 onSeekTo = { viewModel.onAction(QuranAction.SeekTo(it)) },
@@ -465,10 +461,14 @@ fun AppNavHost(
             )
         }
 
-        ihsanComposable(route = Screen.Dua.route) {
+        ihsanComposable(
+            route = Screen.Dua.route + "?categoryEntry={categoryEntry}",
+            arguments = listOf(navArgument("categoryEntry") { type = NavType.StringType; nullable = true; defaultValue = null })
+        ) { entry ->
             val viewModel: DuaViewModel = koinViewModel()
             DuaScreen(
                 viewModel = viewModel,
+                openedAtSection = entry.arguments?.getString("categoryEntry") != null,
                 onBack = { navController.popBackStack() },
                 onDuaClick = { duaId ->
                     navController.navigate(Screen.DuaDetail.createRoute(duaId))
@@ -494,6 +494,9 @@ fun AppNavHost(
             DuaDetailScreen(
                 dua = dua,
                 onBack = { navController.popBackStack() },
+                isLoading = uiState.isLoading,
+                loadError = uiState.errorMessage,
+                onRetry = { viewModel.onAction(DuaAction.Refresh) },
                 onToggleFavorite = { id, isFav ->
                     viewModel.onAction(DuaAction.OnToggleFavorite(id, isFav))
                 }
@@ -505,7 +508,7 @@ fun AppNavHost(
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             SettingsScreen(
                 onSupport = { navController.navigate(Screen.Support.route) },
-                onPrayerSettings = { navController.navigateRespectingTabs(Screen.Prayer.route) },
+                onPrayerSettings = { navController.navigate(Screen.PrayerSettings.route) },
                 uiState = uiState,
                 onAction = viewModel::onAction,
                 onBack = { navController.popBackStack() }
@@ -596,7 +599,7 @@ fun AppNavHost(
                 onNavigateToDonationHistory = { navController.navigate(Screen.DonationHistory.route) },
                 onManageListings = { navController.navigate(Screen.ManageListings.createRoute(it)) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                onNavigateToPrayer = { navController.navigateRespectingTabs(Screen.Prayer.route) },
+                onNavigateToPrayer = { navController.navigate(Screen.PrayerSettings.route) },
                 onNavigateToReminders = { navController.navigate(Screen.Reminders.route) },
                 onNavigateToQuran = { navController.navigateRespectingTabs(Screen.Quran.route) },
                 onNavigateToSearch = { navController.navigate(Screen.GlobalSearch.route) }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 @androidx.compose.runtime.Immutable
 data class HadithUiState(
     val hadiths: List<Hadith> = emptyList(),
+    val allHadiths: List<Hadith> = emptyList(),
     val isLoading: Boolean = false,
     val searchQuery: String = "",
     val selectedCategory: String? = null,
@@ -61,6 +62,7 @@ class HadithViewModel @JvmOverloads constructor(
         } else null
         HadithUiState(
             hadiths = filtered,
+            allHadiths = hadiths,
             searchQuery = query,
             selectedCategory = category
             , hadithOfTheDay = hadithOfTheDay, actionError = input.actionError

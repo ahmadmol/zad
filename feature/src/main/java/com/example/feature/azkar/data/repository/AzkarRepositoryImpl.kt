@@ -1,6 +1,7 @@
 package com.example.feature.azkar.data.repository
 
 import com.example.feature.azkar.data.local.dao.AzkarDao
+import com.example.feature.azkar.data.local.database.DailyAzkarCatalog
 import com.example.feature.azkar.data.local.entity.DailyStatEntity
 import com.example.feature.azkar.data.local.entity.toDomain
 import com.example.feature.azkar.data.local.entity.toEntity
@@ -13,7 +14,8 @@ import kotlinx.coroutines.flow.map
 
 class AzkarRepositoryImpl(
     private val dao: AzkarDao,
-    private val dateProvider: DateProvider
+    private val dateProvider: DateProvider,
+    private val dailyAzkarCatalog: DailyAzkarCatalog? = null
 ) : AzkarRepository {
 
     private val incrementMutex = kotlinx.coroutines.sync.Mutex()
@@ -22,11 +24,12 @@ class AzkarRepositoryImpl(
     }
 
     override fun getAllAzkar(): Flow<List<Zikr>> = kotlinx.coroutines.flow.combine(dao.getAllAzkar(), dayFlow()) { list, date ->
-        list.map { row -> row.toDomain().let {
-            if (row.lastUpdatedDate != date) it.copy(
-                currentCount = if (row.category == "تسبيح") it.currentCount else 0, dailyProgress = 0
-            ) else it
-        } }
+        val datedRows = list.map { row ->
+            if (row.lastUpdatedDate != date) row.copy(
+                currentCount = if (row.category == "تسبيح") row.currentCount else 0, dailyProgress = 0
+            ) else row
+        }
+        dailyAzkarCatalog?.applyTo(datedRows) ?: datedRows.map { it.toDomain() }
     }
 
     override fun getAzkarByCategory(category: String): Flow<List<Zikr>> {

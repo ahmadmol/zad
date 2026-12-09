@@ -31,10 +31,12 @@ val repositoryModule = module {
     single<com.example.feature.prayer.domain.repository.ManualPrayerLogRepository> {
         com.example.feature.prayer.data.repository.ManualPrayerLogRepositoryImpl(get())
     }
+    single { com.example.feature.azkar.data.local.database.DailyAzkarCatalog.load(androidContext()) }
     single {
         com.example.feature.azkar.data.local.database.AzkarSeedManager(
             get(), get<com.example.feature.azkar.data.local.SettingsManager>(),
-            com.example.feature.azkar.data.local.database.VerifiedSleepAzkar.load(androidContext())
+            get<com.example.feature.azkar.data.local.database.DailyAzkarCatalog>().seedRows +
+                com.example.feature.azkar.data.local.database.VerifiedSleepAzkar.load(androidContext())
         )
     }
     single<com.example.feature.learning.data.LearningBookmarkStore> {
@@ -43,7 +45,7 @@ val repositoryModule = module {
     single { AsmaLocalDataSource(androidContext(), get()) }
     single<AsmaRepository> { AsmaRepositoryImpl(get()) }
 
-    single<AzkarRepository> { AzkarRepositoryImpl(get(), get()) }
+    single<AzkarRepository> { AzkarRepositoryImpl(get(), get(), get()) }
     single<StatisticsRepository> { StatisticsRepositoryImpl(get()) }
     single<DuaRepository> { DuaRepositoryImpl(androidContext(), get()) }
 

@@ -27,6 +27,7 @@ class PrayerSheetStateTest {
         every { s.notificationSoundTypeFlow } returns flowOf("SILENT")
         every { s.prePrayerNotificationMinutesFlow } returns flowOf(5)
         every { s.iqamahNotificationMinutesFlow } returns flowOf(15)
+        every { s.adhanAtReminderFlow } returns flowOf(false)
     }
     @Test fun `a failed preference read blocks settings instead of supplying selected defaults`()=runTest {
         val s=settings();every { s.madhabFlow } returns flow {throw java.io.IOException("fixture")}

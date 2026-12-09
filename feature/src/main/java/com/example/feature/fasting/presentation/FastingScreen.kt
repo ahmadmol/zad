@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,15 +17,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.ihsanTextButtonColors
+import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.calendar.HijriMonthGrid
 import com.example.feature.core.util.HijriDateProvider
-import com.example.feature.core.util.currentCivilDate
 import com.example.feature.fasting.domain.*
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
 
@@ -30,7 +36,9 @@ import com.example.feature.R
 fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
     viewModel: FastingViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val today = currentCivilDate()
+    val today by com.example.feature.core.util.rememberCurrentDate()
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale) }
     val provider = remember { HijriDateProvider() }
     var anchorDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
@@ -52,13 +60,37 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
         anchor?.let { provider.month(it.get(ChronoField.YEAR),it.get(ChronoField.MONTH_OF_YEAR),state.offset) }.orEmpty()
     }.getOrDefault(emptyList()) }
     val canEdit=state.dataReady && !state.busy
-    Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_fasting_screen_d581a16e),onNavigateBack=onBack)}) { padding ->
+    Scaffold(topBar = {
+        IhsanTopBar(stringResource(R.string.ui_fasting_screen_d581a16e), onNavigateBack = onBack, actions = {
+            IconButton(onClick = onCalendar) {
+                Icon(Icons.Default.CalendarMonth, stringResource(R.string.ui_fasting_screen_19fbcf22))
+            }
+        })
+    }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),state=listState,contentPadding=PaddingValues(16.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            item { Text(stringResource(R.string.ui_fasting_screen_0201260c)) }
             if(state.loading) item { IhsanLoadingState() }
             state.error?.let { item { IhsanErrorState(stringResource(R.string.ui_fasting_screen_3f1088da),message=it,onRetry=viewModel::reload) } }
             if(!state.loading && state.error==null && days.isNotEmpty() && anchor!=null) {
+                item {
+                    IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 20.dp) {
+                        Text(selectedDate.format(dateFormat), style = MaterialTheme.typography.titleLarge)
+                        Text(runCatching { HijriDateProvider.format(provider.date(selectedDate, state.offset)) }
+                            .getOrDefault("التاريخ الهجري غير متاح"), color = IhsanTheme.colors.onBrandMuted)
+                        Text(selected?.label ?: "غير مسجل", style = MaterialTheme.typography.titleMedium)
+                        selected?.typeLabel?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        FilledTonalButton(
+                            onClick = {
+                                editDay = selectedDay
+                                draftType = selected?.typeLabel.orEmpty()
+                                draftStatus = selected?.status?.name ?: FastingStatus.FASTED.name
+                                dialog = "edit"
+                            }, enabled = canEdit
+                        ) {
+                            Text(if (selected == null) stringResource(R.string.fasting_log_day) else "تعديل التسجيل")
+                        }
+                    }
+                }
                 item { IhsanContentCard {
                     Text("${HijriDateProvider.months[anchor.get(ChronoField.MONTH_OF_YEAR)-1]} ${anchor.get(ChronoField.YEAR)}",style=MaterialTheme.typography.titleLarge)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
@@ -68,37 +100,31 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
                         TextButton(colors=ihsanTextButtonColors(),onClick={anchorDay=anchor.plus(1,ChronoUnit.MONTHS).toEpochDay()},
                             enabled=days.last().civil<today) { Text(stringResource(R.string.ui_islamic_calendar_screen_2fa61978)) }
                     }
-                    Text(stringResource(R.string.ui_fasting_screen_4bdda6e4),style=MaterialTheme.typography.bodySmall)
                     HijriMonthGrid(days,today,selectedDay,
                         annotations=state.records.associate { it.date.toEpochDay() to it.label },
+                        dayMarkers=state.records.associate { it.date.toEpochDay() to if (it.status == FastingStatus.FASTED) "✓" else "•" },
                         isDayEnabled={it<=today}) { selectedDay=it }
-                    Text(stringResource(R.string.ui_fasting_screen_c141910e, state.offset),style=MaterialTheme.typography.bodySmall)
-                    IhsanSecondaryButton(onClick=onCalendar) { Text(stringResource(R.string.ui_fasting_screen_19fbcf22)) }
-                } }
-                item { IhsanContentCard {
-                    Text(stringResource(R.string.ui_fasting_screen_075869a9, selectedDate),style=MaterialTheme.typography.titleMedium)
-                    Text(runCatching { HijriDateProvider.format(provider.date(selectedDate,state.offset)) }.getOrDefault("التاريخ الهجري غير متاح"))
-                    Text(selected?.label ?: "غير مسجل")
-                    selected?.typeLabel?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.ui_fasting_screen_c241fb1b, it)) }
-                    IhsanButton(onClick={editDay=selectedDay;draftType=selected?.typeLabel.orEmpty();
-                        draftStatus=selected?.status?.name ?: FastingStatus.FASTED.name;dialog="edit"},enabled=canEdit) {
-                        Text(if(selected==null) "تسجيل هذا اليوم بتأكيدك" else "تعديل التسجيل")
-                    }
-                    if(selected!=null) IhsanSecondaryButton(onClick={editDay=selectedDay;dialog="delete"},enabled=canEdit) { Text(stringResource(R.string.ui_fasting_screen_122f7af6)) }
+                    Text(stringResource(R.string.fasting_calendar_legend), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
                 } }
                 item { IhsanContentCard {
                     val stats=FastingStats.calculate(state.records,days.first().civil,days.last().civil,today)
                     Text(stringResource(R.string.ui_fasting_screen_e52331f7),style=MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.ui_fasting_screen_81cb9bfc, stats.fasted, stats.notFasted, stats.unrecorded))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FastingCount(stringResource(R.string.fasting_fasted), stats.fasted, Modifier.weight(1f))
+                        FastingCount(stringResource(R.string.fasting_not_fasted), stats.notFasted, Modifier.weight(1f))
+                        FastingCount(stringResource(R.string.fasting_unrecorded), stats.unrecorded, Modifier.weight(1f))
+                    }
                     if(stats.unknown>0) Text(stringResource(R.string.ui_fasting_screen_2ef03a7f, stats.unknown))
                     Text(stringResource(R.string.ui_fasting_screen_a867cdff),style=MaterialTheme.typography.bodySmall)
                 } }
             }
-            if(!state.loading && state.error==null) item { IhsanContentCard {
-                if(state.records.isEmpty()) Text(stringResource(R.string.ui_fasting_screen_b2366164))
-                Text(stringResource(R.string.ui_fasting_screen_c0793ec4, state.records.count {it.date<=today && it.status==FastingStatus.FASTED}))
-                Text(stringResource(R.string.ui_fasting_screen_22b18071),style=MaterialTheme.typography.bodySmall)
-                IhsanSecondaryButton(onClick={dialog="clear"},enabled=canEdit && state.records.isNotEmpty()) { Text(stringResource(R.string.ui_fasting_screen_5eee8567)) }
+            if (!state.loading && state.error == null && state.records.isNotEmpty()) item { IhsanContentCard {
+                if (selected != null) TextButton(onClick = { editDay = selectedDay; dialog = "delete" }, enabled = canEdit) {
+                    Text(stringResource(R.string.ui_fasting_screen_122f7af6))
+                }
+                TextButton(onClick = { dialog = "clear" }, enabled = canEdit) {
+                    Text(stringResource(R.string.ui_fasting_screen_5eee8567))
+                }
             } }
             item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
         }
@@ -136,5 +162,15 @@ fun FastingScreen(onBack: () -> Unit, onCalendar: () -> Unit,
             }
         }) {Text(if(mode=="edit") stringResource(R.string.ui_fasting_screen_822230a3) else if(mode=="clear") stringResource(R.string.ui_fasting_screen_f3bb66db) else "تأكيد الحذف")}},
         dismissButton={TextButton(colors=ihsanTextButtonColors(),onClick={dialog=null},enabled=!state.busy){Text(stringResource(R.string.common_cancel))}})
+    }
+}
+
+@Composable
+private fun FastingCount(label: String, count: Int, modifier: Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = IhsanTheme.colors.surfaceMuted) {
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(count.toString(), style = MaterialTheme.typography.titleLarge, color = IhsanTheme.colors.accentContent)
+            Text(label, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }

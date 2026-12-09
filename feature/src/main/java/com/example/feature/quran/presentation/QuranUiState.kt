@@ -75,7 +75,7 @@ sealed interface QuranAction {
 
     // Audio Actions
     object TogglePlay : QuranAction
-    data class PlayAyah(val ayahNumber: Int) : QuranAction
+    data class PlayAyah(val ayahNumber: Int, val surahId: Int? = null) : QuranAction
     object PlayNext : QuranAction
     object PlayPrevious : QuranAction
     data class SeekTo(val position: Long) : QuranAction

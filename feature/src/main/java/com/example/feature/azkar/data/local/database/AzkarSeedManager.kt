@@ -129,7 +129,7 @@ class AzkarSeedManager(
     }
 
     private suspend fun missingSeedRows(): List<ZikrEntity> = withContext(Dispatchers.IO) {
-        (SEED_ROWS + additionalRows).filter { seed ->
+        (additionalRows + SEED_ROWS).distinctBy { Triple(it.category, it.title, it.text) }.filter { seed ->
             dao.countByContentKey(
                 title = seed.title,
                 category = seed.category,
@@ -147,7 +147,7 @@ class AzkarSeedManager(
          * Bump this constant when the canonical seed set changes. Older
          * installs will detect the mismatch and run the repair.
          */
-        const val CURRENT_SEED_VERSION: Int = 5
+        const val CURRENT_SEED_VERSION: Int = 6
 
         /**
          * Canonical seed rows. The natural key for repair detection is

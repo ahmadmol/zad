@@ -1,6 +1,7 @@
 package com.example.feature.duas
 
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.R
 import com.example.feature.duas.domain.model.Dua
+import com.example.feature.duas.presentation.DuaSections
+import com.example.feature.quran.util.OfficialRecitationLink
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -50,6 +53,9 @@ fun DuaDetailScreen(
     dua: Dua?,
     onBack: () -> Unit,
     onToggleFavorite: (Long, Boolean) -> Unit,
+    isLoading: Boolean = true,
+    loadError: String? = null,
+    onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
@@ -65,7 +71,21 @@ fun DuaDetailScreen(
                         .padding(padding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = IhsanTheme.colors.accentContent)
+                    when {
+                        loadError != null -> com.example.designsystem.component.IhsanErrorState(
+                            title = stringResource(R.string.ui_dua_screen_98ddb90a), message = loadError,
+                            onRetry = onRetry, retryLabel = stringResource(R.string.common_retry)
+                        )
+                        isLoading -> CircularProgressIndicator(color = IhsanTheme.colors.accentContent)
+                        else -> com.example.designsystem.component.IhsanEmptyState(
+                            message = stringResource(R.string.dua_details_missing)
+                        )
+                    }
+                    Box(Modifier.align(Alignment.TopStart)) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
+                        }
+                    }
                 }
             } else {
                 Box(
@@ -169,50 +189,14 @@ fun DuaDetailScreen(
 
                                 Spacer(modifier = Modifier.height(16.dp))
 
-                                // 3 Interactive Action Cards (Listen, Copy, Likes)
+                                DuaReadAloud(dua, Modifier.fillMaxWidth())
+                                Spacer(Modifier.height(8.dp))
+
+                                // Copy and save actions
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    // Action 1: Listen (استماع)
-                                    Card(
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(18.dp),
-                                        colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceElevated),
-                                        border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable(enabled = false) {}
-                                                .padding(vertical = 10.dp, horizontal = 8.dp)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(38.dp)
-                                                    .clip(CircleShape)
-                                                    .background(IhsanTheme.colors.brand),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.PlayArrow,
-                                                      contentDescription = stringResource(R.string.ui_dua_detail_screen_a0bcc3b4),
-                                                    tint = IhsanTheme.colors.onBrand,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            }
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(R.string.ui_dua_detail_screen_02b35432),
-                                                color = IhsanTheme.colors.accentContent,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                    }
-
                                     // Action 2: Copy (نسخ)
                                     Card(
                                         modifier = Modifier.weight(1f),
@@ -324,6 +308,12 @@ fun DuaDetailScreen(
                                     textAlign = TextAlign.Start
                                 )
                             )
+                            dua.verifiedVerseReference()?.let { (surah, ayah) ->
+                                val tafsir = OfficialRecitationLink.quranComTafsir(surah, ayah)
+                                if (tafsir != null) OutlinedButton(onClick = {
+                                    com.example.feature.core.util.openExternalActivity(context, Intent(Intent.ACTION_VIEW, Uri.parse(tafsir)))
+                                }) { Text(stringResource(R.string.dua_open_tafsir)) }
+                            }
 
                             Spacer(modifier = Modifier.height(24.dp))
 
@@ -346,6 +336,11 @@ fun DuaDetailScreen(
                                     textAlign = TextAlign.Start
                                 )
                             )
+
+                            Spacer(Modifier.height(24.dp))
+                            Text(stringResource(R.string.dua_source), style = MaterialTheme.typography.titleMedium)
+                            Text(dua.source, style = MaterialTheme.typography.bodyMedium)
+                            Text(dua.reference, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
 
                             Spacer(modifier = Modifier.height(32.dp))
                         }
@@ -440,5 +435,10 @@ internal fun getDuaExplanation(dua: Dua): String = dua.explanation.ifBlank {
 }
 
 internal fun getDuaWhenToSay(dua: Dua): String = dua.whenToSay.ifBlank {
-    "لم يتوفر وقت أو موضع موثق لهذا الدعاء في البيانات الحالية."
+    when {
+        DuaSections.matches(DuaSections.MORNING, dua.category) -> "من أذكار الصباح."
+        DuaSections.matches(DuaSections.EVENING, dua.category) -> "من أذكار المساء."
+        DuaSections.matches(DuaSections.AFTER_PRAYER, dua.category) -> "من الأذكار التي تُقال بعد الصلاة."
+        else -> "لم يتوفر وقت أو موضع موثق لهذا الدعاء في البيانات الحالية."
+    }
 }

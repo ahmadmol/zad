@@ -43,6 +43,7 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         val MANUAL_LOCATION_LAT = doublePreferencesKey("manual_location_lat")
         val MANUAL_LOCATION_LNG = doublePreferencesKey("manual_location_lng")
         val PRE_PRAYER_NOTIFICATION_MINUTES = intPreferencesKey("pre_prayer_notification_minutes")
+        private val ADHAN_AT_REMINDER = booleanPreferencesKey("adhan_at_reminder")
         val IQAMAH_NOTIFICATION_MINUTES = intPreferencesKey("iqamah_notification_minutes")
         val NOTIFICATION_SOUND_TYPE = stringPreferencesKey("notification_sound_type")
         val AZKAR_SEED_VERSION = intPreferencesKey("azkar_seed_version")
@@ -93,7 +94,7 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     }
 
     val calculationMethodFlow: Flow<String> = store.data.map { preferences ->
-        preferences[CALCULATION_METHOD] ?: "AUTO"
+        preferences[CALCULATION_METHOD] ?: "UMM_AL_QURA"
     }
 
     val madhabFlow: Flow<String> = store.data.map { preferences ->
@@ -121,12 +122,18 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         preferences[PRE_PRAYER_NOTIFICATION_MINUTES] ?: 10
     }
 
+    val adhanAtReminderFlow = store.data.map { it[ADHAN_AT_REMINDER] ?: false }
+
+    suspend fun setAdhanAtReminder(enabled: Boolean) {
+        store.edit { it[ADHAN_AT_REMINDER] = enabled }
+    }
+
     val iqamahNotificationMinutesFlow: Flow<Int> = store.data.map { preferences ->
         preferences[IQAMAH_NOTIFICATION_MINUTES] ?: 0 // 0 means disabled
     }
 
     val notificationSoundTypeFlow: Flow<String> = store.data.map { preferences ->
-        preferences[NOTIFICATION_SOUND_TYPE] ?: "DEFAULT_ATHAN"
+        preferences[NOTIFICATION_SOUND_TYPE] ?: "SHORT_ADHAN"
     }
 
     val prayerNotificationsEnabledFlow: Flow<Boolean> = store.data.map { preferences ->

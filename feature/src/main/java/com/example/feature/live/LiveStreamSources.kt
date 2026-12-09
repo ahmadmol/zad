@@ -1,5 +1,8 @@
 package com.example.feature.live
 
+import androidx.annotation.DrawableRes
+import com.example.feature.R
+
 /**
  * Official Saudi Broadcasting Authority live sources for the Two Holy Mosques.
  *
@@ -9,6 +12,8 @@ package com.example.feature.live
 object LiveStreamSources {
     /** Stable publisher portal; external navigation only, never a rehosting grant. */
     const val OFFICIAL_LIVE_PORTAL = "https://haramain.prh.gov.sa/ar/live"
+    const val HARAM_PHOTO_SOURCE = "https://commons.wikimedia.org/wiki/File:View_of_the_courtyard_of_the_Great_Mosque_of_Mecca,_Saudi_Arabia_(3).jpg"
+    const val NABAWI_PHOTO_SOURCE = "https://commons.wikimedia.org/wiki/File:Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg"
     // In-app HLS enabled by the project owner on 2026-11-30 (YouTube embed is blocked by the publisher).
     // Falls back to the YouTube embed automatically if a stream fails. Confirm broadcast rights before store release.
     const val DIRECT_HLS_APPROVED = true
@@ -37,7 +42,8 @@ enum class LiveSourceType(
     val description: String,
     val hlsUrl: String,
     val youtubeChannelId: String,
-    val locationName: String
+    val locationName: String,
+    @DrawableRes val photo: Int
 ) {
     HARAM(
         id = "haram",
@@ -47,7 +53,8 @@ enum class LiveSourceType(
         description = "شاهد البث المباشر من بيت الله الحرام",
         hlsUrl = LiveStreamSources.HARAM_HLS,
         youtubeChannelId = LiveStreamSources.HARAM_YOUTUBE_CHANNEL_ID,
-        locationName = "مكة المكرمة"
+        locationName = "مكة المكرمة",
+        photo = R.drawable.ihsan_live_haram
     ),
     NABAWI(
         id = "nabawi",
@@ -57,7 +64,8 @@ enum class LiveSourceType(
         description = "شاهد البث المباشر من المسجد النبوي الشريف",
         hlsUrl = LiveStreamSources.NABAWI_HLS,
         youtubeChannelId = LiveStreamSources.NABAWI_YOUTUBE_CHANNEL_ID,
-        locationName = "المدينة المنورة"
+        locationName = "المدينة المنورة",
+        photo = R.drawable.ihsan_live_nabawi
     );
 
     companion object {

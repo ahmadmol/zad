@@ -112,6 +112,7 @@ internal fun MushafPageSurface(
     activeSurahId: Int?,
     activeVerseNumber: Int?,
     onVerse: (Verse) -> Unit,
+    onPlayVerse: (Verse) -> Unit,
     onZoomFontSize: (Float) -> Unit = {},
     onToggleChrome: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -130,6 +131,8 @@ internal fun MushafPageSurface(
     val currentFontSize by rememberUpdatedState(requestedFontSize)
     val updateFontSize by rememberUpdatedState(onZoomFontSize)
     val toggleChrome by rememberUpdatedState(onToggleChrome)
+    val openVerse by rememberUpdatedState(onVerse)
+    val playVerse by rememberUpdatedState(onPlayVerse)
 
     val first = page.verses.first()
     val headerSurah = page.names[first.surahId].orEmpty()
@@ -149,10 +152,14 @@ internal fun MushafPageSurface(
         // gesture ends, instead of on every pointer move. A plain tap toggles the reader chrome.
         val zoomAndPanGesture = Modifier.pointerInput(page.number) {
             awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false)
+                val down = awaitFirstDown(requireUnconsumed = false)
                 var pinched = false
+                var handled = down.isConsumed
+                var dragged = false
                 do {
                     val event = awaitPointerEvent()
+                    handled = handled || event.changes.any { it.isConsumed }
+                    dragged = dragged || event.changes.any { (it.position - down.position).getDistance() > viewConfiguration.touchSlop }
                     val pressedCount = event.changes.count { it.pressed }
                     if (pressedCount >= 2) {
                         val zoomChange = event.calculateZoom()
@@ -183,7 +190,7 @@ internal fun MushafPageSurface(
                 if (pinched && abs(gestureScale - 1f) > 0.01f) {
                     updateFontSize(QuranZoomPolicy.committedFontSize(currentFontSize, gestureScale))
                     gestureScale = 1f
-                } else if (!pinched) {
+                } else if (!pinched && !handled && !dragged) {
                     toggleChrome()
                 }
             }
@@ -235,28 +242,35 @@ internal fun MushafPageSurface(
                 val height = with(density) { maxHeight.roundToPx() }
                 val align = if (page.number <= 2) TextAlign.Center else TextAlign.Justify
                 // Largest size whose full page fits the available area (fit once per page and size).
-                val fitted = remember(text, width, height, density.fontScale) {
-                    var size = 40f
-                    while (size > 12f) {
+                val fitted = remember(page.number, width, height, density.fontScale, density.density) {
+                    var min = 24
+                    var max = 80
+                    while (min < max) {
+                        val candidate = (min + max + 1) / 2
+                        val size = candidate / 2f
                         val result = measurer.measure(text, style = TextStyle(fontFamily = font, fontSize = size.sp,
                             lineHeight = (size * 1.75f).sp, textDirection = TextDirection.Rtl, textAlign = align),
-                            constraints = Constraints(maxWidth = width))
-                        if (result.size.height <= height) break
-                        size -= .5f
+                            constraints = Constraints(maxWidth = width, maxHeight = height))
+                        if (result.hasVisualOverflow) max = candidate - 1 else min = candidate
                     }
-                    size
+                    min / 2f
                 }
                 var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
                 Text(text, color = ink, fontFamily = font, fontSize = fitted.sp, lineHeight = (fitted * 1.75f).sp,
                     textAlign = align, style = TextStyle(textDirection = TextDirection.Rtl), onTextLayout = { layout = it },
                     modifier = Modifier.fillMaxWidth().pointerInput(page, text) {
-                        detectTapGestures(onLongPress = { point ->
-                            layout?.getOffsetForPosition(point)?.let { offset ->
-                                text.getStringAnnotations("verse", offset, offset).firstOrNull()?.item?.toIntOrNull()?.let {
-                                    onVerse(page.verses[it])
-                                }
-                            }
-                        })
+                        fun verseAt(point: Offset): Verse? {
+                            val measured = layout ?: return null
+                            val line = measured.getLineForVerticalPosition(point.y)
+                            if (point.x < measured.getLineLeft(line) || point.x > measured.getLineRight(line)) return null
+                            val offset = measured.getOffsetForPosition(point)
+                            val index = text.getStringAnnotations("verse", offset, offset).firstOrNull()?.item?.toIntOrNull()
+                            return index?.let(page.verses::getOrNull)
+                        }
+                        detectTapGestures(
+                            onTap = { point -> verseAt(point)?.let(playVerse) ?: toggleChrome() },
+                            onLongPress = { point -> verseAt(point)?.let(openVerse) }
+                        )
                     })
             }
 

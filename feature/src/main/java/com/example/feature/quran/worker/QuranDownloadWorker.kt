@@ -8,6 +8,7 @@ import com.example.feature.quran.data.download.PermanentQuranDownloadException
 import com.example.feature.quran.data.download.QuranAudioDownloader
 import com.example.feature.quran.data.download.TransientQuranDownloadException
 import com.example.feature.quran.domain.repository.QuranRepository
+import com.example.feature.quran.util.QuranAudioSourceResolver
 import java.io.File
 
 class QuranDownloadWorker(
@@ -23,7 +24,8 @@ class QuranDownloadWorker(
             return Result.failure(workDataOf("error" to com.example.feature.quran.util.RecitationAvailability.MESSAGE))
         }
         val surahId = inputData.getInt("surah_id", -1)
-        val readerId = inputData.getString("reader_id") ?: "Alafasy_128kbps"
+        val readerId = inputData.getString("reader_id")
+            ?: com.example.feature.quran.util.RecitationAvailability.DEFAULT_READER_ID
         
         if (surahId == -1) {
             return Result.failure(workDataOf("error" to "Missing surah id"))
@@ -38,11 +40,10 @@ class QuranDownloadWorker(
         var downloadedCount = 0
 
         ayahs.forEach { verse ->
-            val surahStr = surahId.toString().padStart(3, '0')
-            val ayahStr = verse.verseNumber.toString().padStart(3, '0')
-            val urlString = "https://everyayah.com/data/$readerId/$surahStr$ayahStr.mp3"
-            
+            val urlString = QuranAudioSourceResolver.remoteUrl(readerId, surahId, verse.verseNumber)
             try {
+                val surahStr = surahId.toString().padStart(3, '0')
+                val ayahStr = verse.verseNumber.toString().padStart(3, '0')
                 val fileName = "${readerId}_${surahStr}_${ayahStr}.mp3"
                 val file = File(applicationContext.filesDir, "quran_audio/$fileName")
                 

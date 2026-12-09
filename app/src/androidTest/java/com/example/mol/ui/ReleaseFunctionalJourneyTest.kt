@@ -37,7 +37,7 @@ class ReleaseFunctionalJourneyTest {
         File(dir,"$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
         bitmap.recycle()
     }
-    @Test fun quranReaderZoomCollapseAndReciterSelectionPersistWhileRecordingsAreDisabled() {
+    @Test fun quranReaderZoomAndReciterSelectionPersist() {
         val prefs=GlobalContext.get().get<com.example.feature.core.preferences.UserPreferences>()
         val oldFont=runBlocking { prefs.quranFontSize.first() }
         val oldReader=runBlocking { prefs.quranReaderId.first() }
@@ -47,7 +47,10 @@ class ReleaseFunctionalJourneyTest {
                 com.example.mol.navigation.AppNavHost(nav)
                 LaunchedEffect(Unit) { nav.navigate(com.example.mol.navigation.Screen.QuranReader.createRoute(2,282)) }
             } }
-            compose.waitUntil(30_000) { compose.onAllNodesWithText("التلاوات تنتظر الترخيص").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(30_000) {
+                compose.onAllNodesWithText(compose.activity.getString(com.example.feature.R.string.quran_reader_expand_player))
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
             // Page48 contains the longest Quran verse; validate base layout before intentional zoom.
             val textLayouts=compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
             textLayouts.fetchSemanticsNodes().indices.forEach { index ->
@@ -56,22 +59,23 @@ class ReleaseFunctionalJourneyTest {
                 results.forEach { layout -> assertFalse("Base reader text overflows: ${layout.layoutInput.text}",layout.didOverflowHeight) }
             }
             screenshot("quran_longest_verse_base_page48")
-            compose.onNodeWithContentDescription("تشغيل").assertIsNotEnabled()
+            compose.onNodeWithText(compose.activity.getString(com.example.feature.R.string.quran_reader_expand_player)).performClick()
             compose.onNodeWithContentDescription("طي المشغل").performClick()
-            compose.onNodeWithText("مشغل التلاوة مطوي").assertExists()
-            compose.onNodeWithText("إظهار المشغل").performClick()
-            compose.onNodeWithText("Aa").performClick()
+            fun toggleTextSettings() {
+                compose.onNodeWithContentDescription(compose.activity.getString(com.example.feature.R.string.quran_reader_options)).performClick()
+                compose.onNodeWithText(compose.activity.getString(com.example.feature.R.string.quran_reader_text_size)).performClick()
+            }
+            toggleTextSettings()
             val editableProgress = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress) and isEnabled()
             compose.waitUntil(10_000) { compose.onAllNodes(editableProgress).fetchSemanticsNodes().isNotEmpty() }
             val slider=compose.onAllNodes(editableProgress).onFirst()
             slider.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(40f) }
             compose.waitUntil(10_000) { runBlocking { prefs.quranFontSize.first()==40f } }
             screenshot("quran_zoom_142_percent")
-            compose.onNodeWithText("Aa").performClick()
-            compose.onNodeWithContentDescription("اختر القارئ").performClick()
+            toggleTextSettings()
+            compose.onNodeWithContentDescription(compose.activity.getString(com.example.feature.R.string.quran_reader_choose_reciter)).performClick()
             compose.onNodeWithText("ماهر المعيقلي").performClick()
             compose.waitUntil(10_000) { runBlocking { prefs.quranReaderId.first()=="MaherAlMuaiqly128kbps" } }
-            compose.onNodeWithContentDescription("تشغيل").assertIsNotEnabled()
         } finally { runBlocking { prefs.setQuranFontSize(oldFont); prefs.setQuranReaderId(oldReader ?: "Alafasy_128kbps") } }
     }
     @Test fun globalBrowseDuasOpensVerifiedLibraryInsteadOfObsoleteSampleId() {

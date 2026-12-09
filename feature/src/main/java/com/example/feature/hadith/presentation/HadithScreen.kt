@@ -1,14 +1,13 @@
 package com.example.feature.hadith.presentation
 
-import androidx.compose.animation.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,13 +15,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.IhsanSearchBar
 import com.example.designsystem.component.IhsanTopBar
@@ -31,13 +30,6 @@ import com.example.designsystem.component.shimmerEffect
 import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.hadith.domain.model.Hadith
 import org.koin.androidx.compose.koinViewModel
-import kotlinx.coroutines.launch
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import com.example.feature.core.notification.UserMessageNotifier
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
 
@@ -50,22 +42,44 @@ fun HadithScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val query by viewModel.queryState.collectAsStateWithLifecycle()
-    val coroutineScope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
+    val listState = rememberLazyListState()
     var selectedHadith by rememberSaveable(initialHadithId) { mutableStateOf(initialHadithId) }
-    val selectedHadithObj by remember(uiState.hadiths, selectedHadith) {
-        derivedStateOf { uiState.hadiths.find { it.id == selectedHadith } }
+    val selectedHadithObj = remember(uiState.allHadiths, selectedHadith) {
+        uiState.allHadiths.find { it.id == selectedHadith }
+    }
+    val closeSearch = {
+        searchOpen = false
+        viewModel.onAction(HadithAction.OnSearchQueryChanged(""))
+    }
+    BackHandler(enabled = selectedHadithObj != null || searchOpen) {
+        if (selectedHadithObj != null) selectedHadith = null else closeSearch()
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        if (selectedHadithObj != null) {
+            HadithDetailsScreen(
+                hadith = selectedHadithObj,
+                onBack = { selectedHadith = null },
+                onToggleFavorite = { viewModel.onAction(HadithAction.OnToggleFavorite(selectedHadithObj.id)) }
+            )
+            return@CompositionLocalProvider
+        }
         Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 IhsanTopBar(
                     title = "الأحاديث النبوية",
                     onNavigateBack = onBack,
-                    style = IhsanTopBarStyle.Surface
+                    style = IhsanTopBarStyle.Surface,
+                    actions = {
+                        IconButton(onClick = { if (searchOpen) closeSearch() else searchOpen = true }) {
+                            Icon(
+                                if (searchOpen) Icons.Default.Close else Icons.Default.Search,
+                                stringResource(if (searchOpen) R.string.hadith_close_search else R.string.ui_hadith_screen_2e39d57b)
+                            )
+                        }
+                    }
                 )
             }
         ) { padding ->
@@ -75,12 +89,15 @@ fun HadithScreen(
                     .padding(padding)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                IhsanSearchBar(
-                    query = query,
-                    onQueryChange = { viewModel.onAction(HadithAction.OnSearchQueryChanged(it)) },
-                    placeholder = stringResource(R.string.ui_hadith_screen_2e39d57b),
-                    modifier = Modifier.padding(16.dp)
-                )
+                if (searchOpen) {
+                    IhsanSearchBar(
+                        query = query,
+                        onQueryChange = { viewModel.onAction(HadithAction.OnSearchQueryChanged(it)) },
+                        placeholder = stringResource(R.string.ui_hadith_screen_2e39d57b),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(searchFocus)
+                    )
+                    LaunchedEffect(Unit) { searchFocus.requestFocus() }
+                }
 
                 CategoryChips(
                     selectedCategory = uiState.selectedCategory,
@@ -95,38 +112,44 @@ fun HadithScreen(
                         retryLabel = "إعادة المحاولة", onRetry = { viewModel.onAction(HadithAction.Retry) })
                     return@Column
                 }
-                // Hadith of the Day
-                uiState.hadithOfTheDay?.let { today ->
-                    Card(
-                        onClick = { selectedHadith = today.id },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceWarm)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = stringResource(R.string.ui_hadith_screen_e5b85666), fontWeight = FontWeight.Bold, color = IhsanTheme.colors.goldContent)
-                            Spacer(Modifier.height(8.dp))
-                            Text(text = "« ${today.text} »", color = IhsanTheme.colors.textPrimary,
-                                style = IhsanTheme.readingTypography.devotional, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-
                 if (uiState.isLoading || query != uiState.searchQuery) {
                     HadithShimmerList()
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
+                        state = listState,
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        if (query.isBlank() && uiState.selectedCategory == null) {
+                            uiState.hadithOfTheDay?.let { today ->
+                                item(key = "daily_hadith") {
+                                    Card(
+                                        onClick = { selectedHadith = today.id },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = MaterialTheme.shapes.extraLarge,
+                                        colors = CardDefaults.cardColors(containerColor = IhsanTheme.colors.surfaceWarm)
+                                    ) {
+                                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(stringResource(R.string.ui_hadith_screen_e5b85666),
+                                                fontWeight = FontWeight.Bold, color = IhsanTheme.colors.goldContent)
+                                            Text("« ${today.text} »", color = IhsanTheme.colors.textPrimary,
+                                                style = IhsanTheme.readingTypography.devotional, maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (uiState.hadiths.isEmpty()) {
+                            item { Text(stringResource(if (query.isBlank() && uiState.selectedCategory == "المفضلة")
+                                R.string.hadith_no_favorites else R.string.hadith_no_results),
+                                style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 24.dp)) }
+                        }
                         items(uiState.hadiths, key = { it.id }) { hadith ->
                             HadithCard(hadith = hadith, onToggleFavorite = {
                                 viewModel.onAction(HadithAction.OnToggleFavorite(hadith.id))
                             }, onOpenDetails = { selectedHadith = hadith.id })
-                            Spacer(modifier = Modifier.height(4.dp))
                         }
                     }
                 }
@@ -134,15 +157,6 @@ fun HadithScreen(
         }
     }
 
-    // Details sheet
-    selectedHadithObj?.let { hadith ->
-        HadithDetailsBottomSheet(hadith = hadith, onDismiss = { selectedHadith = null }, onCopied = {
-            coroutineScope.launch {
-                UserMessageNotifier.notify(context, "تم النسخ")
-                snackbarHostState.showSnackbar("تم النسخ")
-            }
-        })
-    }
 }
 
 @Composable
@@ -199,30 +213,21 @@ fun CategoryChips(
 @Composable
 fun HadithCard(hadith: Hadith, onToggleFavorite: () -> Unit, onOpenDetails: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { onOpenDetails() },
+        onClick = onOpenDetails,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.foundation.BorderStroke(1.dp, IhsanTheme.colors.borderSubtle),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = hadith.category,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "« ${hadith.text} »",
+                style = IhsanTheme.readingTypography.devotional.copy(textAlign = TextAlign.Start),
+                modifier = Modifier.weight(1f), maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
                         imageVector = if (hadith.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -231,41 +236,6 @@ fun HadithCard(hadith: Hadith, onToggleFavorite: () -> Unit, onOpenDetails: () -
                         modifier = Modifier.size(20.dp)
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "« ${hadith.text} »",
-                style = IhsanTheme.readingTypography.devotional.copy(textAlign = TextAlign.Start),
-                modifier = Modifier.fillMaxWidth(), maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.ui_hadith_details_bottom_sheet_03289ffc, hadith.narrator),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "المصدر: ${hadith.source}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = IhsanTheme.colors.accentContent,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
         }
     }
 }

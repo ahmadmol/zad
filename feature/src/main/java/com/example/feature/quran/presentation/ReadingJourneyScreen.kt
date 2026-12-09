@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -47,6 +48,8 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
+    val pagesList = rememberLazyListState()
+    val notesList = rememberLazyListState()
     var planEditor by rememberSaveable { mutableStateOf(false) }
     var noteEditor by rememberSaveable { mutableStateOf(initialSurah > 0 && initialAyah > 0) }
     var noteId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -102,21 +105,20 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.ui_reading_journey_screen_60f5c791)) }, selectedContentColor = IhsanTheme.colors.accentContent)
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.ui_reading_journey_screen_5608fa05)) }, selectedContentColor = IhsanTheme.colors.accentContent)
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text(stringResource(R.string.ui_reading_journey_screen_295f9c66),
-                    style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary) }
+            LazyColumn(Modifier.fillMaxSize(), state = if (tab == 0) pagesList else notesList,
+                contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (state.loading) item { IhsanLoadingState() }
                 state.error?.let { error -> item { IhsanErrorState(title = stringResource(R.string.ui_memorization_screen_b42394fa), message = error,
                     retryLabel = stringResource(R.string.ui_learning_read_state_3dfdd4a5), onRetry = viewModel::reload) } }
                 state.message?.let { message -> item { Text(message, color = IhsanTheme.colors.accentContent) } }
                 if (!state.loading && state.dataReady && tab == 0) {
-                    item {
-                        IhsanButton(onClick = { viewModel.clearMessage(); planEditor = true }, enabled = !state.busy) {
-                            Text(if (state.activePlan == null) stringResource(R.string.ui_reading_journey_screen_a0467964) else "إنشاء خطة جديدة مع حفظ السجل السابق")
-                        }
-                    }
                     val plan = state.activePlan
-                    if (plan == null) item { IhsanEmptyState(stringResource(R.string.ui_reading_journey_screen_9c8ba8dd), title = stringResource(R.string.ui_reading_journey_screen_13f2e151)) }
+                    if (plan == null) item {
+                        IhsanEmptyState(stringResource(R.string.ui_reading_journey_screen_9c8ba8dd),
+                            title = stringResource(R.string.ui_reading_journey_screen_13f2e151),
+                            primaryActionLabel = stringResource(R.string.ui_reading_journey_screen_a0467964),
+                            onPrimaryAction = { if (!state.busy) { viewModel.clearMessage(); planEditor = true } })
+                    }
                     else {
                         val completed = state.completed[plan.id].orEmpty()
                         val today = LocalDate.now()
@@ -127,8 +129,17 @@ fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
                                 modifier = Modifier.fillMaxWidth(), color = IhsanTheme.colors.progressActive, trackColor = IhsanTheme.colors.progressTrack)
                             Text("من ${plan.firstPage} إلى ${plan.lastPage} • الموعد ${LocalDate.ofEpochDay(plan.dueEpochDay)}")
                             Text(if (suggested.isEmpty()) stringResource(R.string.ui_reading_journey_screen_390d11f7) else "اقتراح اليوم: ${suggested.take(12).joinToString("، ")}" + if (suggested.size > 12) stringResource(R.string.ui_reading_journey_screen_ec0148d0, suggested.size) else "", color = IhsanTheme.colors.textSecondary)
-                            Text(stringResource(R.string.ui_reading_journey_screen_9c666da6), style = MaterialTheme.typography.bodySmall)
+                            suggested.firstOrNull()?.let { page ->
+                                anchors.getOrNull(page - 1)?.let { (surahId, ayahNumber) ->
+                                    IhsanButton(onClick = { onRead(surahId, ayahNumber) }) {
+                                        Text(stringResource(R.string.reading_journey_open_page, page))
+                                    }
+                                }
+                            }
                             TextButton(colors = com.example.designsystem.theme.ihsanTextButtonColors(), onClick = { viewModel.clearMessage(); extending = true }) { Text(stringResource(R.string.ui_reading_journey_screen_ef9ef143)) }
+                            TextButton(onClick = { viewModel.clearMessage(); planEditor = true }, enabled = !state.busy) {
+                                Text(stringResource(R.string.ui_reading_journey_screen_a0467964))
+                            }
                         } }
                         items((plan.firstPage..plan.lastPage).toList(), key = { "page_$it" }) { page ->
                             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {

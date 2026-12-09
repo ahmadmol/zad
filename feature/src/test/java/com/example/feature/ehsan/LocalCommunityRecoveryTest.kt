@@ -42,7 +42,9 @@ class LocalCommunityRecoveryTest {
  @Test fun `board restores filters retries storage and clears old error`()=runTest {
   val source=mockk<GetDonationsUseCase>();val location=mockk<PrayerLocationRepository>()
   every { location.observeLocation() } returns emptyFlow()
-  var failed=true;every { source() } answers { if(failed) flow { throw IOException() } else flowOf(listOf(row().toDomain(),row("DEMO").toDomain().copy(id=8))) }
+  var failed=true;every { source() } answers { if(failed) flow { throw IOException() } else flowOf(listOf(
+   row().toDomain().copy(status = "ACTIVE"), row("DEMO").toDomain().copy(id=8)
+  )) }
   val handle=SavedStateHandle();val vm=EhsanViewModel(source,location,savedState=handle)
   runCurrent();assertNotNull(vm.uiState.value.error)
   vm.onSearchQueryChange("عنوان");vm.onOriginChange("USER");vm.onStatusChange("AVAILABLE")

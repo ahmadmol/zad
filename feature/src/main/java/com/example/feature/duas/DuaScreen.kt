@@ -55,6 +55,7 @@ import org.koin.androidx.compose.koinViewModel
 fun DuaScreen(
     viewModel: DuaViewModel = koinViewModel(),
     onBack: () -> Unit = {},
+    openedAtSection: Boolean = false,
     onDuaClick: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,10 +73,9 @@ fun DuaScreen(
             ) {
                 // 1. Header with Mosque Skyline Artwork
                 IhsanTopBar(
-                    title = "الأدعية",
-                    subtitle = stringResource(R.string.ui_dua_screen_86c7ab68),
+                    title = uiState.selectedCategory ?: "الأدعية",
                     onNavigateBack = {
-                        if (uiState.selectedCategory != null || uiState.searchQuery.isNotBlank() || uiState.showFavoritesOnly) {
+                        if (!openedAtSection && (uiState.selectedCategory != null || uiState.searchQuery.isNotBlank() || uiState.showFavoritesOnly)) {
                             viewModel.onAction(DuaAction.OnCategorySelected(null))
                             viewModel.onAction(DuaAction.OnSearchQueryChanged(""))
                             viewModel.onAction(DuaAction.OnToggleFavoritesOnly(false))
@@ -185,12 +185,6 @@ fun DuaScreen(
                                     )
                                 }
 
-                                // 6. Featured Card ("كلمة اليوم") at bottom
-                                item(key = "word_of_day") {
-                                    WordOfTheDayCard(
-                                        modifier = Modifier.padding(top = 8.dp)
-                                    )
-                                }
                             }
                         }
                     }

@@ -147,10 +147,53 @@ internal fun AzkarList(
                     }
                 }
             }
+            val tracked = azkar.filter { it.targetCount > 0 }
+            if (tracked.isNotEmpty()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp)) {
+                        val completed = tracked.count { it.isCompleted }
+                        Text(stringResource(R.string.azkar_collection_progress, completed, tracked.size),
+                            style = MaterialTheme.typography.bodyMedium)
+                        LinearProgressIndicator(
+                            progress = { completed.toFloat() / tracked.size },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        when (category) {
+                            "أذكار المساء" -> Text(stringResource(R.string.azkar_evening_time),
+                                style = MaterialTheme.typography.bodySmall)
+                            "أذكار بعد الصلاة" -> Text(stringResource(R.string.azkar_after_prayer_note),
+                                style = MaterialTheme.typography.bodySmall)
+                            else -> Unit
+                        }
+                    }
+                }
+            }
         }
 
+        val prayerTasbih = azkar.filter { it.collectionId == "ps-6" || it.collectionId == "ps-7" || it.collectionId == "ps-8" }
         items(azkar, key = { it.id }) { zikr ->
+            if (category == "أذكار بعد الصلاة" && prayerTasbih.size == 3 && zikr.id == prayerTasbih.first().id) {
+                Text(stringResource(R.string.azkar_post_prayer_tasbih,
+                    prayerTasbih.sumOf { it.currentCount.coerceIn(0, it.targetCount) }),
+                    modifier = Modifier.padding(bottom = 6.dp),
+                    style = MaterialTheme.typography.titleSmall)
+            }
             ZikrCard(zikr = zikr, fontSize = fontSize, onAction = onAction)
+        }
+        val closing = when (category) {
+            "أذكار الصباح" -> R.string.azkar_morning_closing
+            "أذكار المساء" -> R.string.azkar_evening_closing
+            "أذكار بعد الصلاة" -> R.string.azkar_prayer_closing
+            else -> null
+        }
+        if (closing != null && azkar.isNotEmpty()) {
+            item {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.azkar_general_dua), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(closing), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }

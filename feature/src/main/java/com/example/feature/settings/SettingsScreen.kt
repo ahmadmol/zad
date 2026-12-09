@@ -594,8 +594,11 @@ private fun PaletteRow(selected: com.example.designsystem.theme.IhsanPalette,
                 border = BorderStroke(1.dp, if (selected == palette) IhsanTheme.colors.accentContent else IhsanTheme.colors.borderSubtle)) {
                 Row(Modifier.padding(12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(32.dp).background(palette.accent, CircleShape))
-                    Box(Modifier.size(18.dp).background(palette.gold, CircleShape))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(20.dp).background(palette.accent, CircleShape))
+                        Box(Modifier.size(14.dp).background(palette.gold, CircleShape))
+                        Box(Modifier.size(14.dp).background(palette.nightAccent, CircleShape))
+                    }
                     Text(palette.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     RadioButton(selected == palette, onClick = null)
                 }

@@ -48,7 +48,6 @@ import com.example.designsystem.R as DesignR
 fun TasbihScreen(
     viewModel: TasbihViewModel = koinViewModel(),
     onNavigateBack: () -> Unit = {},
-    onNavigateHome: () -> Unit = {},
     onNavigateToStatistics: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -142,10 +141,6 @@ fun TasbihScreen(
                         TasbihStatistic(state.monthCount, stringResource(R.string.ui_tasbih_screen_b7523863), Modifier.weight(1f))
                         TasbihStatistic(state.weekCount, stringResource(R.string.ui_tasbih_screen_e97122ce), Modifier.weight(1f))
                         TasbihStatistic(state.todayCount, "اليوم", Modifier.weight(1f))
-                    }
-                    IhsanSecondaryButton(onNavigateHome, Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Icon(painterResource(DesignR.drawable.ihsan_icon_home), null, Modifier.size(20.dp))
-                        Text(stringResource(R.string.ui_tasbih_screen_3fb53126), Modifier.padding(horizontal = 8.dp))
                     }
                 }
             }

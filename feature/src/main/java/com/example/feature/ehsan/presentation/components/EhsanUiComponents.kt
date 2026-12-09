@@ -98,11 +98,10 @@ fun EhsanHeaderBanner(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onNotificationClick: (() -> Unit)? = null,
-    onSearchClick: () -> Unit = {}
+    onSearchClick: (() -> Unit)? = null
 ) {
     com.example.designsystem.component.IhsanTopBar(
         title = "مجتمع إحسان",
-        subtitle = stringResource(R.string.polish_community_hero).lineSequence().firstOrNull().orEmpty(),
         onNavigateBack = onBack,
         modifier = modifier,
         bottomContent = {
@@ -110,11 +109,11 @@ fun EhsanHeaderBanner(
             if (metadata.isNotBlank()) Text(metadata, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
         },
         actions = {
-            com.example.designsystem.component.IhsanHeaderAction(
-                icon = Icons.Default.Search,
-                contentDescription = "بحث",
-                onClick = onSearchClick
-            )
+            onSearchClick?.let {
+                com.example.designsystem.component.IhsanHeaderAction(
+                    icon = Icons.Default.Search, contentDescription = "بحث", onClick = it
+                )
+            }
             onNotificationClick?.let { action ->
                 com.example.designsystem.component.IhsanHeaderAction(
                     icon = Icons.Outlined.Notifications,
@@ -318,6 +317,8 @@ fun DonationCardItem(
 ) {
     val context = LocalContext.current
     val isOffer = donation.type == "OFFER"
+    val isExample = donation.origin == "DEMO"
+    val title = if (isExample) donation.title.removePrefix("[DEMO] ") else donation.title
     val badge = if (isOffer) IhsanTheme.colors.charityOffer else IhsanTheme.colors.charityRequest
     var imageFailed by remember(imageModel) { mutableStateOf(false) }
     Surface(onClick, modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
@@ -325,7 +326,7 @@ fun DonationCardItem(
         Column {
             if (imageModel != null && !imageFailed) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(IhsanTheme.colors.surfaceMuted)) {
-                    AsyncImage(imageModel, "صورة ${donation.title}",
+                    AsyncImage(imageModel, "صورة $title",
                         Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { imageFailed = true })
                 }
             } else {
@@ -359,12 +360,12 @@ fun DonationCardItem(
                     }
                     Text(donation.category, style = MaterialTheme.typography.labelMedium, color = IhsanTheme.colors.textSecondary)
                 }
-                Text(donation.title, style = MaterialTheme.typography.titleLarge, color = IhsanTheme.colors.textPrimary)
-                if (donation.description.isNotBlank()) Text(donation.description, style = MaterialTheme.typography.bodyMedium,
+                Text(title, style = MaterialTheme.typography.titleLarge, color = IhsanTheme.colors.textPrimary)
+                if (!isExample && donation.description.isNotBlank()) Text(donation.description, style = MaterialTheme.typography.bodyMedium,
                     color = IhsanTheme.colors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (donation.location.isNotBlank()) Text(donation.location, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
-                    Text(localizedPublicationDate(donation.createdAt), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+                    if (!isExample) Text(localizedPublicationDate(donation.createdAt), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
                 }
                 com.example.designsystem.component.IhsanSecondaryButton(onClick, Modifier.fillMaxWidth()) { Text("عرض التفاصيل") }
                 if (donation.phoneNumber.isNotBlank()) TextButton({
@@ -385,15 +386,12 @@ fun AddEhsanFab(
     modifier: Modifier = Modifier
 ) {
     val label = stringResource(if (type == "REQUEST") R.string.polish_request_action else R.string.polish_offer_action)
-    Surface(onClick = onClick, modifier = modifier.width(72.dp).heightIn(min = 72.dp),
-        shape = CircleShape, color = IhsanTheme.colors.selectedContainer,
-        contentColor = IhsanTheme.colors.selectedContent, shadowElevation = 2.dp) {
-        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
-            Icon(if (type == "REQUEST") Icons.Default.Favorite else Icons.Default.Add, null, modifier = Modifier.size(24.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
-        }
-    }
+    androidx.compose.material3.ExtendedFloatingActionButton(
+        onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large,
+        containerColor = IhsanTheme.colors.selectedContainer, contentColor = IhsanTheme.colors.selectedContent,
+        icon = { Icon(if (type == "REQUEST") Icons.Default.Favorite else Icons.Default.Add, null) },
+        text = { Text(label) }
+    )
 }
 
 /** Local board notice card preserved for safety */

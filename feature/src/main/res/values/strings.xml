@@ -277,6 +277,14 @@
     <string name="azkar_search_empty_message">لم نجد ذكراً يطابق «%1$s».</string>
     <string name="azkar_favorites_empty_message">لا توجد أذكار مفضلة بعد.</string>
     <string name="azkar_reset_all">إعادة ضبط الكل</string>
+    <string name="azkar_collection_progress">الأذكار المكتملة · %1$d من %2$d</string>
+    <string name="azkar_evening_time">يُستحب قراءتها بعد العصر، ويمكن قراءتها في أول الليل.</string>
+    <string name="azkar_after_prayer_note">تُقرأ بعد التسليم من الصلاة المكتوبة. كرّر الإخلاص والفلق والناس ثلاث مرات في ورد الفجر والمغرب، ومرة في بقية الصلوات.</string>
+    <string name="azkar_post_prayer_tasbih">المسبحة الإلكترونية · %1$d من 99</string>
+    <string name="azkar_general_dua">دعاء عام</string>
+    <string name="azkar_morning_closing">اللهم بارك لنا في يومنا، ووقتنا، وصحتنا، وأعمالنا، وافتح لنا أبواب رزقك الحلال، ويسّر لنا أمورنا، ووفّقنا لما تحب وترضى، واغفر لنا ولوالدينا، واحفظ أهلنا وأحبتنا، واجعل هذا اليوم مليئًا بالخير والبركة والطمأنينة.</string>
+    <string name="azkar_evening_closing">اللهم احفظنا وأهلنا وأحبتنا من كل سوء، واغفر لنا ذنوبنا، وارزقنا راحة القلب وطمأنينة النفس، وبارك لنا في أعمارنا وأرزاقنا، واختم يومنا برضاك وعفوك ومغفرتك.</string>
+    <string name="azkar_prayer_closing">تقبّل الله منك صلاتك وذكرك، وغفر لك ذنوبك، وثبّتك على طاعته، ورزقك حسن العبادة وطمأنينة القلب.</string>
     <string name="azkar_add_favorite">إضافة إلى المفضلة</string>
     <string name="azkar_remove_favorite">إزالة من المفضلة</string>
     <string name="azkar_reset_counter">تصفير العداد</string>

@@ -6,6 +6,7 @@ import com.example.feature.prayer.PrayerTime
 data class PrayerUiState(
     val prayerTimes: List<PrayerTime> = emptyList(),
     val nextPrayerName: String = "",
+    val nextPrayerEpochMillis: Long? = null,
     val nextPrayerCountdown: String = "—",
     val locationName: String = "جاري تحديد الموقع...",
     val locationSourceLabel: String? = null,
@@ -17,7 +18,7 @@ data class PrayerUiState(
     val scheduleWarning: String? = null,
     val locationUnavailable: Boolean = false,
     val locationUnavailableMessage: String? = null,
-    val calculationMethodName: String = "رابطة العالم الإسلامي",
+    val calculationMethodName: String = "أم القرى (مكة)",
     val madhhabName: String = "شافعي، مالكي، حنبلي",
     val prePrayerReminderMinutes: Int = 10,
     val adhanEnabled: Boolean = true,

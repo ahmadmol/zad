@@ -29,6 +29,8 @@ import com.example.feature.prayer.util.BatteryOptimizationHelper
 import org.koin.compose.koinInject
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,6 +40,7 @@ fun PrayerSettingsBottomSheet(
     onUpdateMadhab: (String) -> Unit,
     onUpdateLocationMode: (Boolean) -> Unit,
     onUpdateSound: (String) -> Unit,
+    onUpdatePrePrayer: (Int) -> Unit,
     onSelectCityClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     settingsManager: SettingsManager = koinInject()
@@ -51,6 +54,10 @@ fun PrayerSettingsBottomSheet(
     val autoLocation=state.autoLocation
     val cityName=state.cityName
     val soundType=state.soundType
+    val earlyAdhan = state.earlyAdhan
+    val scope = rememberCoroutineScope()
+    var changingEarlyAdhan by remember { mutableStateOf(false) }
+    var earlyAdhanError by remember { mutableStateOf(false) }
     
     val isIgnoringOptimizations = remember { BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context) }
 
@@ -112,9 +119,10 @@ fun PrayerSettingsBottomSheet(
                 // Sound Settings
                 SettingsSectionTitle(stringResource(R.string.ui_prayer_settings_bottom_sheet_78f2ed65))
                 val sounds = listOf(
-                    "DEFAULT_ATHAN" to "أذان افتراضي",
+                    "SHORT_ADHAN" to stringResource(R.string.prayer_sound_short_adhan),
+                    "DEFAULT_ATHAN" to stringResource(R.string.prayer_sound_full_adhan),
                     "SHORT_TONE" to "نغمة قصيرة",
-                    "SILENT" to "صامت / اهتزاز فقط"
+                    "SILENT" to stringResource(R.string.prayer_sound_silent)
                 )
                 sounds.forEach { (key, label) ->
                     SelectableItem(
@@ -122,6 +130,41 @@ fun PrayerSettingsBottomSheet(
                         isSelected = soundType == key,
                         onClick = { onUpdateSound(key) }
                     )
+                }
+                Spacer(Modifier.height(16.dp))
+                SettingsSectionTitle(stringResource(R.string.prayer_reminder_title))
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(5) { index ->
+                        val option = listOf(0, 5, 10, 15, 30)[index]
+                        FilterChip(
+                            selected = state.prePrayerMins == option,
+                            onClick = { onUpdatePrePrayer(option) },
+                            label = { Text(if (option == 0) stringResource(R.string.prayer_reminder_off)
+                                else stringResource(R.string.prayer_reminder_minutes, option)) }
+                        )
+                    }
+                }
+                if (state.prePrayerMins > 0 && com.example.feature.prayer.domain.scheduler.PrayerAlarmDeliveryPolicy.isAdhan(soundType)) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                            value = earlyAdhan, enabled = !changingEarlyAdhan, role = androidx.compose.ui.semantics.Role.Switch
+                        ) { enabled ->
+                            changingEarlyAdhan = true
+                            earlyAdhanError = false
+                            scope.launch {
+                                try { settingsManager.setAdhanAtReminder(enabled) }
+                                catch (cancelled: CancellationException) { throw cancelled }
+                                catch (_: Exception) { earlyAdhanError = true }
+                                finally { changingEarlyAdhan = false }
+                            }
+                        },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.prayer_early_adhan), Modifier.weight(1f))
+                        com.example.designsystem.component.IhsanSwitch(checked = earlyAdhan, onCheckedChange = null)
+                    }
+                    Text(stringResource(R.string.prayer_early_adhan_summary), style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                    if (earlyAdhanError) Text(stringResource(R.string.prayer_early_adhan_error), color = MaterialTheme.colorScheme.error)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

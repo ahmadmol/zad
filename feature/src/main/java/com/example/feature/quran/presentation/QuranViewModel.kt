@@ -10,6 +10,7 @@ import com.example.feature.quran.domain.repository.QuranRepository
 import com.example.feature.quran.domain.usecase.QuranDownloadScheduler
 import com.example.feature.quran.util.AudioPlayerHandler
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.catch
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class QuranViewModel(
     private val repository: QuranRepository,
@@ -58,13 +60,13 @@ class QuranViewModel(
     private var downloadStatusJob: Job? = null
 
     private val defaultReaders = listOf(
+        Reader(com.example.feature.quran.util.RecitationAvailability.DEFAULT_READER_ID, "ياسر الدوسري"),
         Reader("Alafasy_128kbps", "مشاري العفاسي"),
         Reader("Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"),
         Reader("MaherAlMuaiqly128kbps", "ماهر المعيقلي"),
         Reader("Husary_128kbps", "محمود خليل الحصري"),
         Reader("Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"),
-        Reader("Abdurrahmaan_As-Sudais_192kbps", "عبد الرحمن السديس"),
-        Reader("Yasser_Ad-Dussary_128kbps", "ياسر الدوسري")
+        Reader("Abdurrahmaan_As-Sudais_192kbps", "عبد الرحمن السديس")
     )
 
     init {
@@ -133,7 +135,7 @@ class QuranViewModel(
                 }
             }
             is QuranAction.TogglePlay -> togglePlay()
-            is QuranAction.PlayAyah -> playAyah(action.ayahNumber)
+            is QuranAction.PlayAyah -> playAyah(action.ayahNumber, action.surahId)
             is QuranAction.PlayNext -> playNext()
             is QuranAction.PlayPrevious -> playPrevious()
             is QuranAction.SeekTo -> audioHandler.seekTo(action.position)
@@ -405,21 +407,22 @@ class QuranViewModel(
     private fun saveLastRead(surahId: Int, ayahNumber: Int) {
         val targetPair = surahId to ayahNumber
         val current = _uiState.value
-        val alreadyPersisted = lastSavedPosition == targetPair ||
-            (current.lastRead?.first?.id == surahId && current.lastRead.second == ayahNumber)
+        val lastPosition = lastSavedPosition ?: current.lastRead?.let { it.first.id to it.second }
 
         savedState["reader_active_surah"] = surahId
         savedState["reader_active_ayah"] = ayahNumber
         _uiState.update { it.copy(currentReadingSurahId = surahId, currentReadingAyah = ayahNumber) }
 
-        if (alreadyPersisted) return
+        if (lastPosition == targetPair) return
         lastSavedPosition = targetPair
 
         viewModelScope.launch {
-            try { repository.saveLastRead(surahId, ayahNumber) }
+            try {
+                withContext(NonCancellable) { repository.saveLastRead(surahId, ayahNumber) }
+            }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (error: Exception) {
-                lastSavedPosition = null
+                if (lastSavedPosition == targetPair) lastSavedPosition = null
                 _uiState.update { it.copy(errorMessage = "تعذر حفظ موضع القراءة") }
             }
         }
@@ -494,7 +497,7 @@ class QuranViewModel(
             return
         }
         val surahId = _uiState.value.selectedSurah?.id ?: return
-        val readerId = _uiState.value.selectedReader?.id ?: "Alafasy_128kbps"
+        val readerId = _uiState.value.selectedReader?.id ?: com.example.feature.quran.util.RecitationAvailability.DEFAULT_READER_ID
         val tag = downloadScheduler.enqueue(surahId, readerId)
         observeDownloadWork(tag)
     }
@@ -563,7 +566,7 @@ class QuranViewModel(
 
     private fun observeDownloads(surahId: Int) {
         downloadedAyahsJob?.cancel()
-        val readerId = _uiState.value.selectedReader?.id ?: "Alafasy_128kbps"
+        val readerId = _uiState.value.selectedReader?.id ?: com.example.feature.quran.util.RecitationAvailability.DEFAULT_READER_ID
         downloadedAyahsJob = repository.observeDownloadedAyahs(surahId, readerId)
             .onEach { downloaded ->
                 _uiState.update { it.copy(downloadedAyahs = downloaded) }
@@ -572,7 +575,7 @@ class QuranViewModel(
     }
 
     private fun observeDownloadWork(surahId: Int) {
-        val readerId = _uiState.value.selectedReader?.id ?: "Alafasy_128kbps"
+        val readerId = _uiState.value.selectedReader?.id ?: com.example.feature.quran.util.RecitationAvailability.DEFAULT_READER_ID
         observeDownloadWork(downloadScheduler.identity(surahId, readerId))
     }
 
@@ -591,10 +594,10 @@ class QuranViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun playAyah(ayahNumber: Int) {
+    private fun playAyah(ayahNumber: Int, requestedSurahId: Int? = null) {
         viewModelScope.launch {
             val state = _uiState.value
-            val surahId = state.selectedSurah?.id ?: return@launch
+            val surahId = requestedSurahId ?: state.selectedSurah?.id ?: return@launch
             val readerId = state.selectedReader?.id ?: return@launch
             _uiState.update { it.copy(errorMessage = null) }
             audioHandler.playPosition(com.example.feature.quran.domain.model.RecitationPosition(surahId, ayahNumber, readerId))

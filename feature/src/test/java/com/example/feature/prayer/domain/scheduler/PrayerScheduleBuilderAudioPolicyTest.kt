@@ -65,6 +65,32 @@ class PrayerScheduleBuilderAudioPolicyTest {
     }
 
     @Test
+    fun `the standard schedule has one notice and one exact alarm for each prayer`() {
+        val alarms = build(PrayerSchedulePolicy(prePrayerMinutes = 10)).today()
+        assertEquals(11, alarms.size)
+        val asr = alarms.single { it.prayerName == PrayerName.ASR && it.kind == PrayerAlarmKind.PRE_PRAYER }
+        assertEquals(PrayerName.DHUHR, asr.previousPrayer)
+        assertEquals(date.toEpochDay(), asr.previousPrayerDateEpochDay)
+        assertEquals(epochOf(date, LocalTime.of(16, 22)), asr.prayerEpochMillis)
+        assertEquals("NOTICE", PrayerAlarmDeliveryPolicy.soundType(asr, asr.triggerEpochMillis, "SHORT_ADHAN"))
+        assertEquals("SHORT_ADHAN", PrayerAlarmDeliveryPolicy.soundType(asr, asr.triggerEpochMillis, "SHORT_ADHAN", adhanAtReminder = true))
+        assertTrue(PrayerAlarmDeliveryPolicy.isExpiredReminder(asr, asr.prayerEpochMillis))
+    }
+
+    @Test
+    fun `only on time exact alarms of the five prayers play the default adhan`() {
+        val alarms = build(PrayerSchedulePolicy(prePrayerMinutes = 10, iqamahMinutes = 10)).today()
+        val audible = alarms.filter {
+            PrayerAlarmDeliveryPolicy.isAdhan(PrayerAlarmDeliveryPolicy.soundType(it, it.triggerEpochMillis, "SHORT_ADHAN"))
+        }
+        assertEquals(PrayerName.entries.filter { it.isNotifiable }.toSet(), audible.map { it.prayerName }.toSet())
+        assertTrue(audible.all { it.kind == PrayerAlarmKind.EXACT })
+        assertTrue(audible.all {
+            PrayerAlarmDeliveryPolicy.soundType(it, it.triggerEpochMillis + 60_000, "SHORT_ADHAN") == "NOTICE"
+        })
+    }
+
+    @Test
     fun `end reminder is disabled by zero and enabled by a positive offset`() {
         val disabled = build(PrayerSchedulePolicy(endOfPrayerReminderMinutesBeforeNext = 0))
         val enabled = build(PrayerSchedulePolicy(endOfPrayerReminderMinutesBeforeNext = 15))

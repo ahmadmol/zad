@@ -11,7 +11,12 @@ class DuaViewModel @JvmOverloads constructor(
     private val handle: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle()
 ) : ViewModel() {
 
-    private val _selectedCategory = MutableStateFlow(handle.get<String>("category"))
+    private val _selectedCategory = MutableStateFlow(
+        DuaSections.canonical(
+            if (handle.contains("category")) handle.get<String>("category")
+            else handle.get<String>("categoryEntry")
+        )
+    )
     private val _searchQuery = MutableStateFlow(handle.get<String>("query") ?: "")
     private val _showFavoritesOnly = MutableStateFlow(handle.get<Boolean>("favorites") ?: false)
     private val _isLoading = MutableStateFlow(false)

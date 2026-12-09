@@ -141,6 +141,9 @@ class ReconcilePrayerScheduleUseCase(
         val dayAfterTomorrow = calculator.calculate(
             localToday.plusDays(2), locationState.location, settings, zone, now
         )
+        val yesterday = if (settings.prePrayerNotificationMinutes > 0) {
+            calculator.calculate(localToday.minusDays(1), locationState.location, settings, zone, now)
+        } else null
         val policy = PrayerSchedulePolicy(
             includeSunrise = true,
             prePrayerMinutes = settings.prePrayerNotificationMinutes,
@@ -161,7 +164,8 @@ class ReconcilePrayerScheduleUseCase(
             location = locationState.location,
             policy = policy,
             nowEpochMillis = now,
-            settingsFingerprint = fingerprint
+            settingsFingerprint = fingerprint,
+            yesterday = yesterday
         )
 
         val result = alarmGateway.replaceSchedule(schedule)

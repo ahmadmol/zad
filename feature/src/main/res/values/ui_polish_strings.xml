@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="polish_nav_home">الرئيسية</string>
-    <string name="polish_nav_profile">الملف الشخصي</string>
+    <string name="polish_nav_profile">حسابي</string>
     <string name="home_countdown_format">يتبقى %1$s</string>
     <string name="home_current_prayer_format">الصلاة الحالية: %1$s</string>
     <string name="polish_quran_location">سورة %1$s • الآية %2$d</string>
@@ -48,7 +48,7 @@
     <string name="polish_filter_latest">الأحدث</string>
     <string name="polish_filter_nearest">الأقرب</string>
     <string name="polish_local_board_title">لوحة إحسان المحلية</string>
-    <string name="polish_local_board_body">القوائم محفوظة على جهازك فقط. لا يوجد تحقق رسمي من الحالات، ولا مدفوعات داخل التطبيق.</string>
+    <string name="polish_local_board_body">لوحة محلية تشمل أمثلة توضيحية.</string>
     <string name="polish_charity_empty">لا توجد فرص إحسان متاحة حالياً</string>
     <string name="polish_add_charity">إضافة إحسان</string>
     <string name="polish_charity_load_error">تعذر تحميل فرص إحسان</string>
