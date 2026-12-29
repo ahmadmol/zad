@@ -2,27 +2,20 @@ package com.example.feature.prayer.domain.calculator
 
 import com.example.feature.prayer.domain.model.NextPrayer
 import com.example.feature.prayer.domain.model.PrayerDay
-import com.example.feature.prayer.domain.model.PrayerInstant
-import com.example.feature.prayer.domain.model.PrayerName
 
 object NextPrayerSelector {
     /**
      * Selects the next upcoming prayer from [today] or, after Isha, the first prayer of [tomorrow].
-     * Matches historical Home/Prayer ViewModel behavior.
+     * Sunrise ends the Fajr window but has no adhan. It must not reset adhan progress.
      */
     fun select(
         today: PrayerDay,
         tomorrow: PrayerDay,
         nowEpochMillis: Long
     ): NextPrayer? {
-        val todayUpcoming = today.instants.firstOrNull { it.epochMillis > nowEpochMillis }
-        val chosen: PrayerInstant = todayUpcoming
-            ?: tomorrow.instants.firstOrNull()
-            ?: return null
-
-        val all = (today.instants + tomorrow.instants).sortedBy { it.epochMillis }
-        val index = all.indexOfFirst { it.epochMillis == chosen.epochMillis }
-        val previous = if (index > 0) all[index - 1].epochMillis else null
+        val prayers = (today.instants + tomorrow.instants).filter { it.name.isNotifiable }
+        val chosen = prayers.filter { it.epochMillis > nowEpochMillis }.minByOrNull { it.epochMillis } ?: return null
+        val previous = prayers.filter { it.epochMillis <= nowEpochMillis }.maxOfOrNull { it.epochMillis }
 
         return NextPrayer(
             name = chosen.name,

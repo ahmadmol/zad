@@ -2,16 +2,14 @@ package com.example.feature.azkar.domain.usecase
 
 import com.example.feature.azkar.domain.repository.AzkarRepository
 
-/**
- * Phase 6 — reverses a counter increment (Tasbih undo).
- *
- * Writes an absolute count rather than a relative step, so a concurrent increment can
- * never drive the stored value below zero.
- */
+/** Reverses counter taps: one at a time, or a whole reset at once. */
 class DecrementCounterUseCase(
     private val repository: AzkarRepository
 ) {
-    suspend operator fun invoke(zikrId: Long, newCount: Int) {
-        repository.updateZikrCount(zikrId, newCount.coerceAtLeast(0))
+    suspend operator fun invoke(zikrId: Long): Boolean = repository.decrementCounter(zikrId)
+
+    /** Puts back the count a reset removed. */
+    suspend fun restore(zikrId: Long, count: Int) {
+        repository.updateZikrCount(zikrId, count.coerceAtLeast(0))
     }
 }

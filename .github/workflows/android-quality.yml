@@ -54,5 +54,30 @@ jobs:
             **/build/outputs/mapping/
           if-no-files-found: ignore
 
-  # Instrumented / connected tests: run manually when a device is attached.
-  # Do not require Play Console, keystores, or store secrets.
+  emulator-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM for the managed emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify startup, persistence and the packaged location grid
+        run: |
+          ./gradlew :app:ihsanSmokeApi34DebugAndroidTest \
+            -Pandroid.experimental.testOptions.managedDevices.emulator.gpu=swiftshader_indirect \
+            -Pandroid.testInstrumentationRunnerArguments.class=com.example.mol.ui.ProductionStartupTest,com.example.mol.ui.ReleaseCorePersistenceTest,com.example.mol.ui.CoordinateTimeZoneDeviceTest \
+            --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-emulator-smoke
+          path: app/build/reports/androidTests/managedDevice/
+          if-no-files-found: ignore

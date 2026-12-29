@@ -32,6 +32,54 @@ class QuranPageBackgroundTest {
     private data class Sample(val width: Int = 360, val height: Int = 800,
         val dark: Boolean = false, val page: Int = 1)
 
+    @Test fun zoomedPagesCanTurnWithoutResettingZoom() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val data = JSONArray(context.assets.open("quran_full.json").bufferedReader().use { it.readText() }).getJSONObject(0)
+        val verses = data.getJSONArray("verses")
+        val ayahs = (0 until verses.length()).map { i ->
+            val verse = verses.getJSONObject(i)
+            Verse(i + 1, 1, verse.getInt("id"), verse.getString("text"))
+        }
+        val size = mutableFloatStateOf(28.6f)
+        val selected = java.util.concurrent.atomic.AtomicInteger(1)
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                IhsanTheme(darkTheme = false) {
+                    QuranReaderScreen(
+                        QuranUiState(
+                            selectedSurah = Surah(1, data.getString("name"), "مكية", ayahs.size, 1),
+                            ayahs = ayahs, fontSize = size.floatValue, initialAyahScroll = 1
+                        ),
+                        onBack = {}, onRetry = {}, onSaveLastRead = { _, _ -> },
+                        onToggleBookmark = { _, _ -> }, onTogglePlay = {},
+                        onPlayNext = {}, onPlayPrevious = {}, onDownloadSurah = {},
+                        onSeekTo = {}, onUpdateFontSize = { size.floatValue = it },
+                        onSelectPageSurah = { surah, _ -> selected.set(surah) }
+                    )
+                }
+            }
+        }
+        compose.waitUntil(60_000) {
+            compose.onAllNodesWithContentDescription("الصفحة التالية").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("الصفحة السابقة").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("الصفحة التالية").assertIsDisplayed().performClick()
+        compose.waitUntil(20_000) { selected.get() == 2 }
+        compose.runOnIdle {
+            assertTrue(size.floatValue == 28.6f)
+            size.floatValue = 48f
+        }
+        compose.onNodeWithContentDescription("الصفحة السابقة").assertIsEnabled().performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodes(hasContentDescription("الصفحة السابقة") and isNotEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("الصفحة السابقة").assertIsNotEnabled()
+        compose.onNodeWithText("إعادة ضبط التكبير", substring = true).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertTrue(size.floatValue == 28f) }
+        compose.onNodeWithContentDescription("الصفحة التالية").assertDoesNotExist()
+    }
+
     @Test fun originalFrameAndTextFitBothThemes() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val output = File(context.getExternalFilesDir(null), "quran-background").apply { mkdirs() }

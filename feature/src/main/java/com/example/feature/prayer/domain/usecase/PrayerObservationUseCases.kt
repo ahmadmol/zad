@@ -19,19 +19,22 @@ class ObservePrayerDayUseCase(
     private val calculator: PrayerCalculator,
     private val clock: PrayerClock
 ) {
-    operator fun invoke(date: LocalDate = clock.today()): Flow<PrayerDay?> =
+    operator fun invoke(date: LocalDate? = null): Flow<PrayerDay?> =
         combine(
             locationRepository.observeLocation(),
             settingsRepository.observeSettings()
         ) { locationState, settings ->
             when (locationState) {
-                is PrayerLocationState.Available -> calculator.calculate(
-                    date = date,
-                    location = locationState.location,
-                    settings = settings,
-                    timeZoneId = clock.zoneFor(locationState).id,
-                    nowEpochMillis = clock.nowEpochMillis()
-                )
+                is PrayerLocationState.Available -> {
+                    val zone = clock.zoneFor(locationState)
+                    calculator.calculate(
+                        date = date ?: clock.today(zone),
+                        location = locationState.location,
+                        settings = settings,
+                        timeZoneId = zone.id,
+                        nowEpochMillis = clock.nowEpochMillis()
+                    )
+                }
                 else -> null
             }
         }

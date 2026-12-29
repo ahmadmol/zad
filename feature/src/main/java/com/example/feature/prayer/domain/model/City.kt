@@ -85,6 +85,13 @@ object CityProvider {
         City("تورنتو", "كندا", 43.6532, -79.3832, "America/Toronto")
     )
 
+    private val aleppo = cities.first { it.name == "حلب" }
+
+    // Use the same local preset for a city selection and a nearby GPS fix, keeping the
+    // original coordinates for solar calculations. This is a radius, not a province boundary.
+    fun isNearAleppo(latitude: Double, longitude: Double): Boolean =
+        distanceDegrees(aleppo, latitude, longitude) * 111.2 <= 20.0
+
     /**
      * Zone of the listed city at these coordinates (a manual choice stores only its name and
      * coordinates). Null when nothing in the list is within ~60 km.

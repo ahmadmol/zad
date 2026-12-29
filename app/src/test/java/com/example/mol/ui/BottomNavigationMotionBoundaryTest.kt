@@ -16,12 +16,11 @@ class BottomNavigationMotionBoundaryTest {
     ).readText()
 
     @Test
-    fun `main screen keeps three destinations including حسابي`() {
+    fun `main screen keeps five destinations including حسابي`() {
         assertTrue(mainScreen.contains("Screen.Home"))
-        assertTrue(mainScreen.contains("Screen.Donations"))
+        listOf("Screen.Quran", "Screen.Prayer", "Screen.Azkar").forEach { assertTrue(it, mainScreen.contains(it)) }
         assertTrue(mainScreen.contains("Screen.Profile"))
         assertTrue(mainScreen.contains("polish_nav_home"))
-        assertTrue(mainScreen.contains("home_hero_title"))
         assertTrue(mainScreen.contains("polish_nav_profile"))
         assertTrue(mainScreen.contains("launchSingleTop = true"))
         assertTrue(mainScreen.contains("saveState = true"))

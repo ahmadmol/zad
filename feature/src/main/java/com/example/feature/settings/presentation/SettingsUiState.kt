@@ -12,7 +12,7 @@ data class SettingsUiState(
     val adhanSoundUri: String? = null,
     val locationCity: String = "حلب",
     val useAutoLocation: Boolean = true,
-    val morningReminderEnabled: Boolean = false,
+    val enabledReminders: Int? = null,
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -27,5 +27,4 @@ sealed interface SettingsAction {
     data class SetAdhanSound(val uri: String) : SettingsAction
     data class SetUseAutoLocation(val enabled: Boolean) : SettingsAction
     data class SetManualLocation(val city: String, val lat: Double, val lng: Double) : SettingsAction
-    data class SetMorningReminder(val enabled: Boolean) : SettingsAction
 }

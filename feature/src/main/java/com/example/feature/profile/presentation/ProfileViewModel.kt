@@ -1,5 +1,8 @@
 package com.example.feature.profile.presentation
 
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.azkar.data.local.SettingsManager
@@ -44,7 +47,8 @@ class ProfileViewModel(
     private val userRepository: UserRepository,
     private val settingsManager: SettingsManager,
     private val userPreferences: UserPreferences,
-    private val listings: com.example.feature.ehsan.domain.repository.EhsanRepository? = null
+    private val listings: com.example.feature.ehsan.domain.repository.EhsanRepository? = null,
+    private val contributions: com.example.feature.ehsan.domain.repository.ContributionsRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState(isLoading = true))
@@ -98,12 +102,31 @@ class ProfileViewModel(
         manage { userRepository.updateName(firstName, lastName) }
     }
 
-    fun setDarkMode(enabled: Boolean) {
-        manage { settingsManager.setDarkMode(enabled) }
+    val themeMode by lazy {
+        settingsManager.themeModeFlow.map<SettingsManager.ThemeMode, SettingsManager.ThemeMode?> { it }
+            .catch { error -> if (error is kotlinx.coroutines.CancellationException) throw error; emit(null) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
-    fun setFontSize(size: Float) {
-        manage { settingsManager.setFontSize(size) }
+    val contributionCount by lazy {
+        (contributions?.observe()?.map { it.size } ?: kotlinx.coroutines.flow.flowOf(0))
+            .catch { error -> if (error is kotlinx.coroutines.CancellationException) throw error; emit(0) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    }
+
+    fun setThemeMode(mode: SettingsManager.ThemeMode) = saveChoice { settingsManager.setThemeMode(mode) }
+
+    fun setDarkMode(enabled: Boolean) = saveChoice { settingsManager.setDarkMode(enabled) }
+
+    fun setFontSize(size: Float) = saveChoice { settingsManager.setFontSize(size) }
+
+    /** Unlike [manage] this never drops a call: the last choice always wins. */
+    private fun saveChoice(action: suspend () -> Unit) {
+        viewModelScope.launch {
+            try { action() }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (error: Exception) { _uiState.update { it.copy(managementError = "تعذر حفظ التغيير محليًا؛ أعد المحاولة") } }
+        }
     }
 
     fun logout() = manage {

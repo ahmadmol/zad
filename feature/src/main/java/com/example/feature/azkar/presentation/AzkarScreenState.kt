@@ -18,6 +18,8 @@ data class AzkarUiState(
 sealed interface AzkarAction {
     data object Retry : AzkarAction
     data class OnIncrement(val zikrId: Long) : AzkarAction
+    data class OnUndo(val zikrId: Long) : AzkarAction
+    data object OnErrorShown : AzkarAction
     data class OnReset(val zikrId: Long) : AzkarAction
     data class OnResetCategory(val category: String) : AzkarAction
     data class OnCategorySelected(val category: String?) : AzkarAction

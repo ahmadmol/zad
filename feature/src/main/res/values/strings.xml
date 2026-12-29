@@ -80,6 +80,13 @@
     <string name="common_enable">تفعيل</string>
     <string name="common_disable">إيقاف</string>
     <string name="common_close">إغلاق</string>
+    <string name="location_setup_unavailable">تعذّر تحديد الموقع الحالي. تحقّق من تشغيل خدمة الموقع، أو اختر مدينة.</string>
+    <string name="location_setup_saved">حُفظ الموقع · %1$s</string>
+    <string name="location_setup_searching">جارٍ تحديد موقع الهاتف…</string>
+    <string name="location_setup_enable_provider">تشغيل خدمة الموقع</string>
+    <string name="location_setup_device_ready">موقع الهاتف جاهز</string>
+    <string name="location_setup_retry">إعادة تحديد الموقع</string>
+    <string name="location_setup_use_saved_city">اعتماد المدينة المحفوظة (%1$s)</string>
     <string name="cd_back">رجوع</string>
     <string name="cd_share">مشاركة</string>
     <string name="cd_notifications">الإشعارات</string>
@@ -314,4 +321,8 @@
     <string name="settings_rate_app_subtitle">رأيك يساعدنا على تحسين إحسان</string>
     <string name="settings_version_label">إحسان · الإصدار %1$s</string>
     <string name="settings_share_message_with_link">جرّب تطبيق «إحسان»: رفيقك اليومي للقرآن والصلاة والأذكار\n%1$s</string>
+    <string name="quran_continue_recitation">متابعة الاستماع</string>
+    <string name="quran_recitation_position">سورة %1$s · الآية %2$d</string>
+    <string name="mushaf_previous_page">الصفحة السابقة</string>
+    <string name="mushaf_next_page">الصفحة التالية</string>
 </resources>

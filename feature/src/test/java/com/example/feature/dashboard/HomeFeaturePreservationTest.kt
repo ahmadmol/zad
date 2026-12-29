@@ -92,10 +92,10 @@ class HomeFeaturePreservationTest {
     @Test
     fun `home previews services and preserves the complete services panel`() {
         assertTrue(homeScreen.contains("HomeDiscoverServicesGrid"))
-        assertTrue(discoverServices.contains("ihsanServices.take(6)"))
+        assertTrue(discoverServices.contains("homeServices(pins)"))
         assertTrue(discoverServices.contains("fun AllServicesScreen"))
         assertTrue(discoverServices.contains("onViewAll"))
-        assertTrue(discoverServices.contains("rememberLazyGridState()"))
+        assertTrue(discoverServices.contains("rememberLazyListState()"))
         assertFalse(discoverServices.contains("showAll = false; onServiceClick"))
         val routes = com.example.feature.dashboard.presentation.components.ihsanServices.map { it.route }
         val original = listOf("quran", "prayer", "qibla", "dua", "tasbih", "azkar", "hadith", "asma",
@@ -141,9 +141,9 @@ class HomeFeaturePreservationTest {
 
     @Test
     fun `splash routes on persisted readiness and keeps the original logo`() {
-        assertTrue(splash.contains("IhsanTextWithKaabaIcon"))
+        assertTrue(splash.contains("R.drawable.ihsan_startup_wordmark"))
         assertTrue(splash.contains("onStartupResolved"))
-        assertTrue(splash.contains("SplashScreenContent(IhsanTheme.isDark)"))
+        assertTrue(splash.contains("SplashScreenContent()"))
         assertFalse(splash.contains("delay("))
         assertFalse(splash.contains("infiniteRepeatable"))
         val brand = read("designsystem/src/main/java/com/example/designsystem/component/IhsanHeaderTitle.kt")

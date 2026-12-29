@@ -1,6 +1,7 @@
 package com.example.feature.prayer.domain.clock
 
 import com.example.feature.prayer.domain.model.CityProvider
+import com.example.feature.prayer.domain.location.CoordinateTimeZone
 import com.example.feature.prayer.domain.model.PrayerLocationSource
 import com.example.feature.prayer.domain.model.PrayerLocationState
 import java.time.Clock
@@ -20,15 +21,14 @@ class PrayerClock(private val clock: Clock? = null) {
 
     fun today(zone: ZoneId): LocalDate = Instant.ofEpochMilli(nowEpochMillis()).atZone(zone).toLocalDate()
 
-    /**
-     * Zone the prayer day is computed and shown in. A device fix is local by definition, so it keeps
-     * the device zone; a city chosen by hand uses that city's own zone, so its timetable is the city's
-     * local time ("not before, not after") even when the phone is set to another zone.
-     */
     fun zoneFor(location: PrayerLocationState.Available): ZoneId {
-        if (location.source != PrayerLocationSource.Manual) return zoneId()
-        val cityZone = CityProvider.zoneFor(location.location.latitude, location.location.longitude)
-        return cityZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zoneId()
+        val fix = location.location
+        val selectedZone = fix.timeZoneId ?: if (location.source == PrayerLocationSource.Manual) {
+            CityProvider.zoneFor(fix.latitude, fix.longitude)
+        } else null
+        return selectedZone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+            ?: CoordinateTimeZone.resolve(fix.latitude, fix.longitude)
+            ?: zoneId()
     }
 
     fun withZone(zoneId: ZoneId): PrayerClock = PrayerClock((clock ?: Clock.systemUTC()).withZone(zoneId))

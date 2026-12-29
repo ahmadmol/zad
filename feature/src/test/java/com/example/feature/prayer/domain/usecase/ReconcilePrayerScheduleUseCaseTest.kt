@@ -1,5 +1,9 @@
 package com.example.feature.prayer.domain.usecase
 
+import com.example.feature.prayer.domain.model.PrayerNotificationModes
+import com.example.feature.prayer.domain.model.PrayerName
+import com.example.feature.prayer.domain.model.PrayerAlertMode
+import com.example.feature.prayer.domain.model.PrayerAlarmKind
 import com.example.feature.prayer.data.calculator.AdhanPrayerCalculator
 import com.example.feature.prayer.domain.clock.PrayerClock
 import com.example.feature.prayer.domain.model.PrayerAlarmPermissionState
@@ -68,6 +72,18 @@ class ReconcilePrayerScheduleUseCaseTest {
     }
 
     @Test
+    fun `a muted prayer is never scheduled`() = runTest {
+        val gateway = FakeAlarmGateway()
+        val muted = PrayerCalculationSettings(
+            notificationModes = PrayerNotificationModes.DEFAULT.with(PrayerName.ASR, PrayerAlertMode.MUTED)
+        )
+        buildUseCase(gateway, settings = muted)(PrayerReconciliationReason.SettingsChanged)
+        val exact = gateway.lastAlarms.filter { it.kind == PrayerAlarmKind.EXACT }.map { it.prayerName }
+        assertTrue(PrayerName.MAGHRIB in exact)
+        assertTrue(PrayerName.ASR !in exact)
+    }
+
+    @Test
     fun `unavailable location skips scheduling`() = runTest {
         val gateway = FakeAlarmGateway()
         val useCase = buildUseCase(
@@ -96,7 +112,8 @@ class ReconcilePrayerScheduleUseCaseTest {
                 PrayerLocation(21.4225, 39.8262, "Mecca"),
                 PrayerLocationSource.Manual
             )
-        )
+        ),
+        settings: PrayerCalculationSettings = PrayerCalculationSettings()
     ) = ReconcilePrayerScheduleUseCase(
         locationRepository = object : PrayerLocationRepository {
             override fun observeLocation() = location
@@ -107,7 +124,7 @@ class ReconcilePrayerScheduleUseCaseTest {
                 Result.success(Unit)
         },
         settingsRepository = object : PrayerSettingsRepository {
-            override fun observeSettings() = flowOf(PrayerCalculationSettings())
+            override fun observeSettings() = flowOf(settings)
             override suspend fun updateCalculationMethod(method: com.example.feature.prayer.domain.model.PrayerCalculationMethod) {}
             override suspend fun updateMadhhab(madhhab: com.example.feature.prayer.domain.model.PrayerMadhhab) {}
             override suspend fun updateOffsets(offsets: com.example.feature.prayer.domain.model.PrayerOffsets) {}
@@ -135,6 +152,7 @@ class ReconcilePrayerScheduleUseCaseTest {
         var replaceCalls = 0
         var cancelCalls = 0
         var lastScheduledCount = 0
+        var lastAlarms = emptyList<com.example.feature.prayer.domain.model.PrayerAlarmRequest>()
         private var lastFingerprint: String? = null
 
         private val permissionFlow = MutableStateFlow(permission)
@@ -145,6 +163,7 @@ class ReconcilePrayerScheduleUseCaseTest {
                 return PrayerScheduleResult.Scheduled(lastScheduledCount, 0, false)
             }
             replaceCalls++
+            lastAlarms = schedule.alarms
             lastFingerprint = fp
             lastScheduledCount = schedule.alarms.size
             return PrayerScheduleResult.Scheduled(schedule.alarms.size, 0, false)

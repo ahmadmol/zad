@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -158,25 +159,19 @@ fun HomeContextualHero(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            val hasValidCountdown = countdownText.isNotBlank() && countdownText != "—" &&
+                                nextPrayerName.isNotBlank() && nextPrayerName != "—"
                             Text(
-                                text = stringResource(R.string.ui_home_contextual_hero_5fa957ad),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                                text = if (hasValidCountdown) "الأذان القادم" else "مواقيت الصلاة",
+                                style = MaterialTheme.typography.labelLarge,
                                 color = colors.goldOnBrand
                             )
                             Text(
-                                text = if (currentPrayerName.isBlank() || currentPrayerName == "—") stringResource(R.string.ui_home_contextual_hero_893463c9) else "وقت $currentPrayerName",
+                                text = if (hasValidCountdown) nextPrayerName else stringResource(R.string.ui_home_contextual_hero_cdd7b53e),
+                                modifier = Modifier.semantics { heading() },
                                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                                 color = colors.onBrand
                             )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = if (nextPrayerName.isBlank() || nextPrayerName == "—") stringResource(R.string.ui_home_contextual_hero_cdd7b53e) else "الصلاة القادمة • $nextPrayerName",
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = colors.onBrand
-                            )
-                            // The live countdown lives in the dedicated next-prayer card below; the hero stays calm.
-                            val hasValidCountdown = countdownText.isNotBlank() && countdownText != "—"
                             val statusLabel = when {
                                 hasValidCountdown && nextPrayerTime.isNotBlank() && nextPrayerTime != "—" -> stringResource(R.string.ui_home_contextual_hero_3f92d392, nextPrayerTime)
                                 location.contains("غير متاح") || location.contains("غير متوفر") || location == "الموقع غير محدد" -> "حدّد موقعك لعرض المواقيت"
@@ -188,6 +183,12 @@ fun HomeContextualHero(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onBrandMuted
                             )
+                            if (hasValidCountdown) {
+                                val description = stringResource(R.string.home_next_adhan_countdown_cd, nextPrayerName, countdownText)
+                                Text(countdownText, modifier = Modifier.semantics { contentDescription = description },
+                                    style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Ltr),
+                                    fontWeight = FontWeight.Bold, color = colors.goldOnBrand)
+                            }
                         }
 
                         Spacer(Modifier.width(8.dp))
@@ -196,7 +197,7 @@ fun HomeContextualHero(
                         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                         val illustrationWidth = (130f / fontScale.coerceAtLeast(1f)).coerceIn(85f, 130f).dp
                         val illustrationHeight = (145f / fontScale.coerceAtLeast(1f)).coerceIn(95f, 145f).dp
-                        Box(
+                        if (fontScale < 1.4f) Box(
                             modifier = Modifier.size(width = illustrationWidth, height = illustrationHeight),
                             contentAlignment = Alignment.Center
                         ) {
@@ -207,7 +208,6 @@ fun HomeContextualHero(
                         }
                     }
 
-                    // Bottom Row: Caption and Golden Chevron Indicator
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -216,7 +216,8 @@ fun HomeContextualHero(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = stringResource(R.string.ui_home_contextual_hero_3b7718b1),
+                            text = if (currentPrayerName.isNotBlank() && currentPrayerName != "—")
+                                "وقت $currentPrayerName · تفاصيل الصلاة" else "عرض تفاصيل الصلاة",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = colors.onBrandMuted
                         )

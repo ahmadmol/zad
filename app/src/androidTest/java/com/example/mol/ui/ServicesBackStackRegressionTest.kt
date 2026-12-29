@@ -77,7 +77,7 @@ class ServicesBackStackRegressionTest {
                     val hasBackStack = controller.previousBackStackEntry != null &&
                         controller.previousBackStackEntry?.destination?.route != Screen.Home.route
                     IhsanTopBar(
-                        title = "مجتمع إحسان",
+                        title = "مساهماتي",
                         onNavigateBack = if (hasBackStack) { { controller.popBackStack() } } else null,
                         navigationIconContentDescription = "رجوع"
                     )

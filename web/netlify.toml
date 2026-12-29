@@ -1,2 +1,3 @@
 [build]
   publish = "public"
+  command = "node verify-content.mjs && node prepare-build.mjs"

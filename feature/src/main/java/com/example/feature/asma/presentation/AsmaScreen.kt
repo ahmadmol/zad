@@ -109,6 +109,7 @@ fun AsmaScreen(
     androidx.compose.runtime.LaunchedEffect(initialNameId, uiState.asmaList) {
         if (!initialTargetHandled) uiState.asmaList.firstOrNull { it.id == initialNameId }?.let { name ->
             initialTargetHandled = true
+            if (!name.isFavorite && uiState.showFavoritesOnly) viewModel.onAction(AsmaAction.OnToggleFavoritesOnly(false))
             viewModel.onAction(AsmaAction.OnNameClick(name)); viewModel.onAction(AsmaAction.OnOpenDetails)
         }
     }
@@ -161,7 +162,28 @@ fun AsmaScreen(
                                 )
                             }
 
-                            if (uiState.searchQuery.isNotBlank()) {
+                            item {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    androidx.compose.material3.FilterChip(
+                                        selected = !uiState.showFavoritesOnly,
+                                        onClick = { viewModel.onAction(AsmaAction.OnToggleFavoritesOnly(false)) },
+                                        label = { Text("الكل") }
+                                    )
+                                    androidx.compose.material3.FilterChip(
+                                        selected = uiState.showFavoritesOnly,
+                                        onClick = { viewModel.onAction(AsmaAction.OnToggleFavoritesOnly(true)) },
+                                        label = { Text("المفضلة · " + uiState.asmaList.count { it.isFavorite }) }
+                                    )
+                                }
+                            }
+                            if (uiState.showFavoritesOnly && uiState.visibleAsmaList.isEmpty()) {
+                                item {
+                                    IhsanEmptyState(title = "المفضلة فارغة",
+                                        message = "افتح تفاصيل أحد الأسماء واضغط القلب لحفظه هنا.",
+                                        primaryActionLabel = "عرض الكل",
+                                        onPrimaryAction = { viewModel.onAction(AsmaAction.OnToggleFavoritesOnly(false)) })
+                                }
+                            } else if (uiState.searchQuery.isNotBlank()) {
                                 if (uiState.searchResults.isNotEmpty()) {
                                     item {
                                         Text(
@@ -185,6 +207,7 @@ fun AsmaScreen(
                                             asma = item,
                                             onClick = {
                                                 viewModel.onAction(AsmaAction.OnNameClick(item))
+                                                viewModel.onAction(AsmaAction.OnOpenDetails)
                                             }
                                         )
                                     }
@@ -219,7 +242,10 @@ fun AsmaScreen(
                                     }
                                 }
                                 items(uiState.visibleAsmaList, key = { "name-${it.id}" }) { name ->
-                                    AsmaSearchResultCard(name, onClick = { viewModel.onAction(AsmaAction.OnNameClick(name)) })
+                                    AsmaSearchResultCard(name, onClick = {
+                                        viewModel.onAction(AsmaAction.OnNameClick(name))
+                                        viewModel.onAction(AsmaAction.OnOpenDetails)
+                                    })
                                 }
                             }
                         }

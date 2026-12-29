@@ -62,7 +62,7 @@ object PrayerScheduleBuilder {
                     }
                 }
 
-                if (instant.epochMillis > nowEpochMillis) {
+                if (instant.epochMillis > nowEpochMillis && !policy.modes.isMuted(instant.name)) {
                     alarms += PrayerAlarmRequest(
                         stableId = baseId + OFFSET_EXACT,
                         prayerName = instant.name,

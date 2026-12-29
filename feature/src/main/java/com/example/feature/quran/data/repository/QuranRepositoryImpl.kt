@@ -7,6 +7,7 @@ import com.example.feature.quran.data.local.dao.QuranDao
 import com.example.feature.quran.data.local.entity.BookmarkEntity
 import com.example.feature.quran.data.local.entity.DownloadedAyahEntity
 import com.example.feature.quran.data.local.entity.toDomain
+import com.example.feature.quran.domain.model.RecitationPosition
 import com.example.feature.quran.domain.model.Surah
 import com.example.feature.quran.domain.model.Verse
 import com.example.feature.quran.domain.repository.QuranRepository
@@ -57,6 +58,10 @@ class QuranRepositoryImpl(
 
     override suspend fun saveLastRead(surahId: Int, ayahNumber: Int) {
         userPreferences.saveLastRead(surahId, ayahNumber)
+    }
+
+    override suspend fun saveLastRecitation(position: RecitationPosition) {
+        userPreferences.saveLastRecitation(position)
     }
 
     override suspend fun getKhatmaProgress(): Float {

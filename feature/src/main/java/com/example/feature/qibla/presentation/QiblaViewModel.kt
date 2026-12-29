@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
@@ -31,6 +33,8 @@ data class QiblaUiState(
     val calibrationMessage: String? = null,
     val sensorAccuracy: Int? = null,
     val hasCompassSensors: Boolean = true,
+    val hasFreshHeading: Boolean = false,
+    val locationUnavailable: Boolean = false,
     val isAligned: Boolean = false
 )
 
@@ -41,7 +45,19 @@ class QiblaViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(QiblaUiState(hasCompassSensors = qiblaManager.hasCompassSensors))
     val uiState: StateFlow<QiblaUiState> = _uiState.asStateFlow()
-    private var alignedState = false
+    internal var elapsedMillis: () -> Long = { System.nanoTime() / 1_000_000L }
+    private var centeredSince: Long? = null
+    private var lastSample: Long? = null
+
+    private fun resetHeading() {
+        centeredSince = null
+        lastSample = null
+        _uiState.update { it.copy(isAligned = false, hasFreshHeading = false) }
+    }
+
+    private fun reliable(accuracy: Int?) = accuracy == SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM ||
+        accuracy == SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+
     private var compassJob: kotlinx.coroutines.Job? = null
     private var accuracyJob: kotlinx.coroutines.Job? = null
     private var locationJob: kotlinx.coroutines.Job? = null
@@ -53,43 +69,53 @@ class QiblaViewModel(
 
     fun setCompassActive(active: Boolean) {
         if (active) {
-            if (compassJob?.isActive != true) compassJob = observeCompass()
+            if (compassJob?.isActive != true) {
+                _uiState.update { it.copy(hasCompassSensors = qiblaManager.hasCompassSensors) }
+                compassJob = observeCompass()
+            }
             if (accuracyJob?.isActive != true) accuracyJob = observeSensorAccuracy()
         } else {
             compassJob?.cancel(); accuracyJob?.cancel()
-            alignedState = false
-            _uiState.update { it.copy(isAligned = false, sensorAccuracy = null) }
+            resetHeading()
+            _uiState.update { it.copy(sensorAccuracy = null, calibrationMessage = null) }
         }
     }
 
     private fun observeCompass() = viewModelScope.launch {
         qiblaManager.getRotationFlow().catch { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
-            alignedState = false
-            _uiState.update { it.copy(isAligned=false,hasCompassSensors=false,error="تعذر قراءة مستشعر الاتجاه؛ أعد فتح الشاشة للمحاولة") }
-        }.collect { rotation ->
-            val qibla = _uiState.value.qiblaAngle
-            val difference = abs((rotation - qibla + 540f) % 360f - 180f)
-            alignedState = when {
-                !_uiState.value.hasCalculatedBearing -> false
-                !alignedState && difference < 3f -> true
-                alignedState && difference > 5f -> false
-                else -> alignedState
+            resetHeading()
+            _uiState.update { it.copy(hasCompassSensors = false, error = "تعذر قراءة مستشعر الاتجاه، أعد فتح الشاشة للمحاولة") }
+        }.collectLatest { rotation ->
+            val state = _uiState.value
+            if (!rotation.isFinite() || !state.hasCompassSensors || !state.hasCalculatedBearing ||
+                state.locationUnavailable || state.isLoading || !reliable(state.sensorAccuracy)) {
+                resetHeading()
+                return@collectLatest
             }
-            _uiState.update { it.copy(compassRotation = rotation, isAligned = alignedState) }
+            val now = elapsedMillis()
+            val continuous = lastSample?.let { now - it in 0L..750L } == true
+            lastSample = now
+            val difference = abs((rotation - state.qiblaAngle + 540f) % 360f - 180f)
+            if (!continuous || difference > QIBLA_ENTER_DEGREES) centeredSince = null
+            if (difference <= QIBLA_ENTER_DEGREES && centeredSince == null) centeredSince = now
+            val aligned = if (continuous && state.isAligned) difference <= QIBLA_EXIT_DEGREES
+                else centeredSince?.let { now - it >= 1_500L } == true
+            _uiState.update { it.copy(compassRotation = rotation, hasFreshHeading = true, isAligned = aligned) }
+            // A new sample cancels this timeout. A stalled sensor clears the arrow and haptic lock.
+            delay(1_000L)
+            resetHeading()
         }
     }
 
     private fun observeSensorAccuracy() = viewModelScope.launch {
         qiblaManager.getAccuracyFlow().catch { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
+            resetHeading()
             _uiState.update { it.copy(sensorAccuracy=null,calibrationMessage="تعذر قراءة دقة المستشعر") }
         }.collect { accuracy ->
-            val message = when (accuracy) {
-                SensorManager.SENSOR_STATUS_UNRELIABLE,
-                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة"
-                else -> null
-            }
+            if (!reliable(accuracy)) resetHeading()
+            val message = if (reliable(accuracy)) null else "حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة"
             _uiState.update { it.copy(calibrationMessage = message, sensorAccuracy = accuracy) }
         }
     }
@@ -99,14 +125,20 @@ class QiblaViewModel(
         locationJob = viewModelScope.launch {
         locationRepository.observeLocation().catch { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
-            _uiState.update { it.copy(isLoading=false,error="تعذر قراءة الموقع المحفوظ؛ أعد المحاولة دون مسح البيانات") }
+            resetHeading()
+            _uiState.update { it.copy(isLoading=false,locationUnavailable=true,error="تعذر قراءة الموقع المحفوظ؛ أعد المحاولة دون مسح البيانات") }
         }.collect { state ->
             when (state) {
-                PrayerLocationState.Loading -> _uiState.update { it.copy(isLoading = true) }
+                PrayerLocationState.Loading -> {
+                    resetHeading()
+                    _uiState.update { it.copy(isLoading = true) }
+                }
                 is PrayerLocationState.Available -> applyLocation(state.location, state.source)
-                is PrayerLocationState.Unavailable -> if (!_uiState.value.hasCalculatedBearing) {
+                is PrayerLocationState.Unavailable -> {
+                    resetHeading()
                     _uiState.update {
-                        it.copy(isLoading = false, error = unavailableMessage(state.reason))
+                        it.copy(isLoading = false, locationUnavailable = true,
+                            error = if (it.hasCalculatedBearing) null else unavailableMessage(state.reason))
                     }
                 }
             }
@@ -145,6 +177,7 @@ class QiblaViewModel(
     }
 
     private fun applyLocation(location: PrayerLocation, source: PrayerLocationSource) {
+        resetHeading()
         qiblaManager.updateDeclinationFromLocation(location.latitude, location.longitude)
         val angle = QiblaManager.calculateQiblaDirection(location.latitude, location.longitude)
         val sourceLabel = when (source) {
@@ -156,6 +189,7 @@ class QiblaViewModel(
             it.copy(
                 qiblaAngle = angle,
                 hasCalculatedBearing = true,
+                locationUnavailable = false,
                 locationName = location.displayName,
                 cityAndCountry = sourceLabel,
                 isLoading = false,

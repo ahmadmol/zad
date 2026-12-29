@@ -11,7 +11,7 @@ import org.koin.compose.koinInject
 
 /** Refreshes the shared civil date and system zone while visible, including returning from background. */
 @Composable
-fun currentHijriDateText(): String {
+fun currentHijriDateText(date: java.time.LocalDate? = null): String {
     val preferences: UserPreferences = koinInject()
     val flow = remember(preferences) { preferences.hijriDayOffset.map { it as Int? }.catch { e ->
         if (e is CancellationException) throw e
@@ -19,7 +19,7 @@ fun currentHijriDateText(): String {
     } }
     val offset by flow.collectAsStateWithLifecycle(initialValue = null)
     val provider = remember { HijriDateProvider() }
-    val civil = currentCivilDate()
+    val civil = date ?: currentCivilDate()
     if (offset == null) return "التاريخ الهجري غير متاح حاليًا"
     return remember(civil, offset) { runCatching { HijriDateProvider.format(provider.date(civil, offset ?: 0)) }
         .getOrElse { "التاريخ الهجري غير متاح • $civil" } }

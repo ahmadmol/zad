@@ -1,5 +1,6 @@
 package com.example.feature.dashboard.domain.usecase
 
+import com.example.feature.dashboard.domain.model.HomeDhikrPeriodProgress
 import com.example.feature.asma.domain.usecase.GetAsmaUseCase
 import com.example.feature.asma.domain.util.AsmaTodayResolver
 import com.example.feature.azkar.domain.usecase.GetAzkarUseCase
@@ -66,7 +67,7 @@ class ObserveHomePrayerSummaryUseCase(
             val zone = day?.timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
             val now = System.currentTimeMillis()
             val prayers = day?.instants?.map { instant ->
-                val isActive = PrayerActivityWindow.isActive(instant.epochMillis, now)
+                val isActive = instant.name.isNotifiable && PrayerActivityWindow.isActive(instant.epochMillis, now)
                 HomePrayerItem(
                     nameAr = instant.name.arabic,
                     nameEn = instant.name.english,
@@ -83,7 +84,7 @@ class ObserveHomePrayerSummaryUseCase(
             }
 
             val remaining = next?.let { n ->
-                val diff = n.remainingMillis
+                val diff = n.remainingMillis + 999L
                 val hours = diff / (1000 * 60 * 60)
                 val minutes = (diff / (1000 * 60)) % 60
                 val seconds = (diff / 1000) % 60
@@ -114,6 +115,7 @@ class ObserveHomePrayerSummaryUseCase(
                     prayers = prayers,
                     isLocationUnavailable = location is PrayerLocationState.Unavailable,
                     nextPrayerEpochMillis = next?.epochMillis,
+                    prayerDate = day?.let { java.time.LocalDate.ofEpochDay(it.dateEpochDay) },
                     nextPrayerTimeLabel = next?.let { com.example.feature.dashboard.presentation.ArabicClockFormatter.format(Date(it.epochMillis), zone = zone) }.orEmpty()
                 )
             )
@@ -167,6 +169,7 @@ class ObserveHomeDhikrSummaryUseCase(
                     // Only daily azkar with a target count: free tasbih (target 0) would cap the
                     // average below 100%, and the tasbih category keeps its count across days.
                     val daily = azkar.filter { it.targetCount > 0 && it.category != TASBIH_CATEGORY }
+                    val morning = daily.filter { it.category == "أذكار الصباح" }
                     val totalProgress = if (daily.isEmpty()) 0f else daily.map {
                         (it.currentCount.toFloat() / it.targetCount).coerceIn(0f, 1f)
                     }.average().toFloat()
@@ -174,6 +177,11 @@ class ObserveHomeDhikrSummaryUseCase(
                         HomeDhikrSummary(
                             title = dailyZikr.text.ifBlank { DEFAULT_ZIKR_TITLE },
                             progress = totalProgress,
+                            morningProgress = if (morning.isEmpty()) 0f
+                                else morning.count { it.isCompleted }.toFloat() / morning.size,
+                            periods = daily.groupBy { it.category }.mapValues { (_, items) ->
+                                HomeDhikrPeriodProgress(items.count { it.isCompleted }, items.size)
+                            },
                             percentageLabel = "${(totalProgress * 100).toInt()}٪",
                             previewItems = azkar.take(5).map {
                                 HomeDhikrPreviewItem(it.id, it.text, it.category)

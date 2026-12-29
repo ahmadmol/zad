@@ -8,7 +8,7 @@
 :root[data-theme="dark"]{color-scheme:dark;--bg:#14241e;--surface:#1b3027;--paper:#22352a;--ink:#f3f1e5;--muted:#b5c4b8;--line:#354b40;--green:#a8d5bc;--accent:#b4dcc4;--mint:#294838;--warm:#4b3e22;--warm-ink:#f6d694;--shadow:0 2px 8px #0002}
 *,*::before,*::after{box-sizing:border-box}
 html{min-width:280px;scroll-padding-top:95px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Plex,Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 Plex,Tahoma,sans-serif}
 h1,h2,h3,p,blockquote{margin:0}
 h1,h2,h3,strong,b{font-weight:600}
 img{max-width:100%;display:block}
@@ -77,6 +77,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .city-chip:hover{background:#ffffff30}
 .hero-tag .icon,.city-chip .icon{width:15px;height:15px}
 .hero-main{margin-block:14px 14px}
+.hero-appointment{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-appointment span{font-size:clamp(1rem,1.8vw,1.33rem);font-weight:500;border-inline-start:1px solid #ffffff54;padding-inline-start:12px}
+.hero-cta .icon{width:17px;height:17px;margin-inline-end:6px}
+.hero-shortcuts{display:none}
+.hero .city-chip{background:#0b302aa6;min-height:40px}
+.hero .city-chip:hover{background:#0b302ae6}
 .hero-main h2{line-height:1.18;font-size:clamp(1.7rem,3vw,2.65rem);font-weight:700}
 .hero-count{display:flex;align-items:baseline;gap:9px;margin-top:1px;color:#f4e2b8}
 .hero-count bdi{font-size:clamp(1.6rem,2.4vw,2.35rem);line-height:1.16;font-weight:600;letter-spacing:.045em}
@@ -186,10 +192,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hadith-text{font:400 clamp(1.42rem,2.3vw,1.8rem)/1.95 Plex,Tahoma,sans-serif;white-space:pre-wrap;margin-block:9px}
 .detail-copy{white-space:pre-wrap}
 .step-line{display:flex;justify-content:space-between;gap:12px;margin-block:14px}
-.prayer-list .list-row{padding:10px 13px}
+.prayer-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(295px,1fr);align-items:start;gap:16px;margin-top:17px}
+.prayer-layout .panel{min-width:0;margin:0}
+.prayer-layout .panel-heading{margin-bottom:13px;flex-wrap:wrap}
+.prayer-layout .panel-heading>.icon{color:var(--accent)}
+.prayer-list .list-row{padding:10px 12px;justify-content:start;border-color:transparent;gap:12px}
+.prayer-list .icon-tile{width:36px;height:36px}
 .prayer-list .is-next{border-color:var(--accent);background:var(--mint)}
-.prayer-list .list-row + .list-row{margin-top:6px}
-.prayer-settings{margin-top:17px}
+.prayer-list .list-row bdi{margin-inline-start:auto;font-size:1.13rem;font-weight:600;white-space:nowrap}
+.prayer-list .list-row small{color:var(--accent);font-weight:500;font-size:.81rem}
+.prayer-list .is-next small{color:var(--surface);background:var(--green);border-radius:8px;padding:3px 8px}
+.prayer-list .list-row:not(.is-next)+.list-row:not(.is-next){position:relative}
+.prayer-list .list-row:not(.is-next)+.list-row:not(.is-next)::before{position:absolute;content:"";inset:0 12px auto;height:1px;background:var(--line)}
+.prayer-place{display:flex;align-items:center;gap:7px;background:var(--mint);color:var(--accent);padding:11px 12px;border-radius:12px;margin-bottom:16px}
+.prayer-place .icon{width:18px;height:18px}
+.prayer-place bdi{font-size:.84rem;margin-inline-start:auto}
+.prayer-settings .method-note{margin-block:12px;line-height:1.65}
+.prayer-settings .button,.prayer-settings .field{width:100%;max-width:none}
+.prayer-settings .text-button{margin-top:10px;min-height:44px}
+.prayer-settings .button:disabled{background:var(--mint);color:var(--muted);opacity:1}
+.prayer-preview{border-radius:12px;padding:10px 14px;background:var(--warm);color:var(--warm-ink);margin-bottom:12px;font-size:.9rem}
+.prayer-preview div{display:flex;justify-content:space-between;margin-top:5px}
+@media(max-width:930px){.prayer-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){
+  .prayer-list .list-row{padding:9px 5px;gap:7px}
+  .prayer-list .list-row bdi{font-size:1rem}
+  .prayer-list .icon-tile{width:28px;height:31px}
+  .prayer-list .is-next small{padding:2px 4px}
+  .hero-appointment{gap:7px}
+}
 .log-panel{max-width:740px;padding:clamp(9px,2.5vw,24px)}
 .log-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .log-stat{display:grid;background:var(--mint);border-radius:13px;padding:8px 12px;color:var(--accent)}
@@ -298,6 +329,15 @@ dialog::backdrop{background:#0b261ed0}
   .city-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-main{margin-block:12px}
   .hero-cta{display:none}
+  .prayer-hero .hero-times{display:none}
+  .prayer-hero{padding:14px 15px 3px}
+  .prayer-hero::before{background-position:left center}
+  .hero-shortcuts{border-top:1px solid #ffffff36;display:flex;justify-content:space-between}
+  .hero-shortcuts .text-button{color:#fffaf0;min-height:44px}
+  .hero-shortcuts .icon{color:#efcf90}
+  .prayer-layout{margin-top:11px;gap:11px}
+  .prayer-table .prayer-list .list-row{padding-block:7px}
+  .prayer-settings{scroll-margin-bottom:80px}
   .hero-times{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}
   .hero-time{padding-block:3px;gap:5px}
   .hero-time .icon{display:inline-block;width:15px;height:15px}
@@ -314,5 +354,54 @@ dialog::backdrop{background:#0b261ed0}
   .day-title{font-size:.68rem}
   .log-table{font-size:.78rem}
   .log-toggle{height:37px}
+}
+.filter-tools{position:relative;max-width:570px;flex-wrap:nowrap}
+.filter-tools>.icon{position:absolute;inset-inline-start:14px;color:var(--muted);pointer-events:none}
+.filter-tools .filter-input{width:100%;min-width:0;padding-inline-start:46px}
+.filter-tools input::-webkit-search-cancel-button{display:none}
+.filter-tools .text-button{min-height:44px}
+.service-group{margin-block:20px 30px}
+.service-group h2{font-size:1.16rem;margin-block-end:12px}
+@media(min-width:1180px){
+  .service-group .all-services{grid-template-columns:repeat(auto-fit,minmax(166px,1fr));gap:12px}
+  .service-group .service-card{padding:16px}
+}
+.service-choice{position:relative;min-width:0}
+.service-choice .service-card{height:100%;justify-content:start;gap:6px}
+.service-choice .icon-button{position:absolute;inset-block-start:12px;inset-inline-end:12px;border-color:transparent;background:transparent;color:var(--muted)}
+.service-choice .icon-button[aria-pressed=true]{color:var(--warm-ink);background:var(--warm)}
+.service-choice .icon-button[aria-pressed=true] .icon{fill:currentColor}
+.pin-count{color:var(--accent);font-weight:600;font-size:.95rem}
+.dialog-results{grid-template-columns:minmax(0,1fr)}
+.dialog-results .row-link>span:nth-child(2){flex:1;min-width:0}
+.dialog-results strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dialog-results small{margin-top:5px;color:var(--accent)}
+.list-row>.icon-button,.dialog-heading .icon-button,.service-choice .icon-button{width:44px;height:44px;flex-shrink:0}
+.list-row,.panel,.hadith-text,.credit{overflow-wrap:anywhere}
+.list-row:focus-within,.list-row:has(a:hover),.selected-card{border-color:var(--accent);box-shadow:0 0 0 2px var(--mint)}
+.initiative-row .actions{display:flex;gap:5px}
+.initiative-row .actions [aria-pressed=true]{color:var(--accent);background:var(--mint)}
+.initiative-row small{white-space:pre-wrap}
+.initiative-row{margin-top:10px}
+.initiative-row>.row-link{overflow-wrap:anywhere}
+.counter-arc strong{font-size:clamp(3.2rem,12vw,4.9rem)}
+.counter-arc strong:has(+small){max-width:100%;overflow-wrap:anywhere}
+.azkar-card .actions,.counter-actions{flex-wrap:wrap}
+.day{background:var(--surface);padding:4px 1px;color:var(--ink);width:100%;min-width:0;aspect-ratio:auto;min-height:70px}
+.day:hover,.day:focus-visible{background:var(--mint);border-color:var(--accent)}
+.day.today{background:var(--green);color:var(--surface)}
+.day.today small{color:inherit}
+.day small,.day-title{overflow-wrap:anywhere;min-width:0}
+.day-title:nth-child(6){color:var(--warm-ink)}
+@media(max-width:600px){
+  .initiative-row{flex-direction:column;align-items:stretch}
+  .initiative-row .actions{justify-content:flex-end}
+  .service-choice .service-card{padding:12px}
+  .service-choice .icon-button{inset-block-start:8px;inset-inline-end:6px}
+  .section-header,.panel-heading{flex-wrap:wrap}
+  .calendar-grid{gap:2px}
+  .day{min-height:62px}
+  .day small{font-size:.64rem}
+  .calendar-head .button{padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}

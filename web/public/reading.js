@@ -2,6 +2,8 @@ import { arNum, state } from './state.js';
 
 const storageKey = 'ihsan-reading-v1';
 const readingGap = 12;
+const scrollRoundingTolerance = 1;
+const readingScrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 let unsaved;
 
 export function readReading() {
@@ -53,8 +55,7 @@ export function trackReading(reader, chapter, starts, initial) {
   let lastPosition;
   let saved;
   let timer;
-  let interacted = false;
-  let stopped = false;
+  let awaitingFonts = initial.scrollToVerse;
   let routeHash = location.hash;
 
   function commit(ayah, offset) {
@@ -74,16 +75,18 @@ export function trackReading(reader, chapter, starts, initial) {
 
   function align(ayah, offset) {
     const verse = verses[ayah - 1].getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + verse.top + verse.height * offset - toolbar.offsetHeight - readingGap,
+    window.scrollTo({ top: window.scrollY + verse.top + verse.height * offset - toolbar.getBoundingClientRect().height - readingGap,
       behavior: 'instant' });
     lastY = window.scrollY;
   }
 
   function flush() {
     clearTimeout(timer);
+    // A font swap can move the viewport through scroll anchoring. Preserve the
+    // requested verse until it has been aligned using the final font metrics.
+    if (awaitingFonts) return;
     const y = window.scrollY;
     if (y === lastY) return;
-    interacted = true;
     lastY = y;
     const line = Math.max(readingGap, toolbar.getBoundingClientRect().bottom + readingGap);
     let first = 0;
@@ -94,7 +97,7 @@ export function trackReading(reader, chapter, starts, initial) {
     }
     while (first < last) {
       const middle = (first + last) >>> 1;
-      if (verses[middle].getBoundingClientRect().bottom <= line) first = middle + 1;
+      if (verses[middle].getBoundingClientRect().bottom <= line + scrollRoundingTolerance) first = middle + 1;
       else last = middle;
     }
     const verse = verses[first].getBoundingClientRect();
@@ -108,28 +111,43 @@ export function trackReading(reader, chapter, starts, initial) {
     timer = setTimeout(flush, 120);
   }
 
+  function startUserScroll() { awaitingFonts = false; }
+  function onKeyDown(event) {
+    if (readingScrollKeys.has(event.key)) startUserScroll();
+  }
+  function stopWaitingForFonts() {
+    awaitingFonts = false;
+    window.removeEventListener('wheel', startUserScroll);
+    window.removeEventListener('touchmove', startUserScroll);
+    window.removeEventListener('keydown', onKeyDown);
+  }
+
   const offset = Number.isFinite(initial.offset) ? Math.max(0, Math.min(.99, initial.offset)) : 0;
   if (initial.scrollToVerse) align(initial.ayah, offset);
   else lastY = window.scrollY;
   commit(initial.ayah, offset);
   window.addEventListener('scroll', onScroll, { passive: true });
   if (initial.scrollToVerse) {
+    window.addEventListener('wheel', startUserScroll, { passive: true });
+    window.addEventListener('touchmove', startUserScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
     document.fonts.ready.then(() => {
-      if (!stopped && !interacted && window.scrollY === lastY) align(initial.ayah, offset);
+      if (awaitingFonts) align(initial.ayah, offset);
+      stopWaitingForFonts();
     });
   }
   return {
     flush,
     choose(ayah) {
       clearTimeout(timer);
-      interacted = true;
+      stopWaitingForFonts();
       lastY = window.scrollY;
       routeHash = location.hash;
       return commit(ayah, 0);
     },
     stop() {
       flush();
-      stopped = true;
+      stopWaitingForFonts();
       window.removeEventListener('scroll', onScroll);
     },
   };

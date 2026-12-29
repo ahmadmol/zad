@@ -14,8 +14,14 @@ class BottomBarDestinationTest {
     }
 
     @Test
-    fun `Ehsan root resolves to EHSAN`() {
-        assertEquals(BottomBarDestination.EHSAN, resolveBottomBarDestination(Screen.Donations.route))
+    fun `azkar is a root with or without a chosen period`() {
+        assertEquals(BottomBarDestination.AZKAR, resolveBottomBarDestination(Screen.Azkar.route))
+        assertEquals(BottomBarDestination.AZKAR, resolveBottomBarDestination("${Screen.Azkar.route}?period=EVENING"))
+    }
+
+    @Test
+    fun `contributions open from profile and are not a root`() {
+        assertNull(resolveBottomBarDestination(Screen.Donations.route))
     }
 
     @Test
@@ -45,7 +51,6 @@ class BottomBarDestinationTest {
         assertNull(resolveBottomBarDestination(Screen.DuaDetail.route))
         assertNull(resolveBottomBarDestination(Screen.HaramLive.route))
         assertNull(resolveBottomBarDestination(Screen.NabawiLive.route))
-        assertNull(resolveBottomBarDestination(Screen.Azkar.route))
         assertNull(resolveBottomBarDestination(Screen.Hadith.route))
         assertNull(resolveBottomBarDestination(Screen.Asma.route))
         assertNull(resolveBottomBarDestination(Screen.GlobalSearch.route))
@@ -68,7 +73,7 @@ class BottomBarDestinationTest {
     fun `enum always includes Profile حسابي destination`() {
         val routes = BottomBarDestination.entries.map { it.route }.toSet()
         assertTrue(routes.contains(Screen.Home.route))
-        assertTrue(routes.contains(Screen.Donations.route))
+        assertTrue(routes.contains(Screen.Azkar.route))
         assertTrue(routes.contains(Screen.Profile.route))
         assertTrue(routes.contains(Screen.Quran.route))
         assertTrue(routes.contains(Screen.Prayer.route))
@@ -77,7 +82,7 @@ class BottomBarDestinationTest {
 
     @Test
     fun `exactly one root is selected for each known route`() {
-        val roots = listOf(Screen.Home.route, Screen.Quran.route, Screen.Prayer.route, Screen.Donations.route, Screen.Profile.route)
+        val roots = listOf(Screen.Home.route, Screen.Quran.route, Screen.Prayer.route, Screen.Azkar.route, Screen.Profile.route)
         roots.forEach { route ->
             val matches = BottomBarDestination.entries.count { it.route == route }
             assertEquals("Expected exactly one match for $route", 1, matches)

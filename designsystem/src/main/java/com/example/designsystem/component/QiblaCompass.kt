@@ -38,18 +38,17 @@ fun QiblaCompass(
     modifier: Modifier = Modifier,
     isAligned: Boolean = false
 ) {
-    val isDark = IhsanTheme.isDark
-    val mandalaColor = if (isDark) IhsanTheme.colors.textBody.copy(alpha = .14f) else Color(0x22003B46)
-    val activeTeal = if (isDark) IhsanTheme.colors.accentContent else if (isAligned) Color(0xFF10B981) else Color(0xFF0F766E)
-    val alignGlow = if (isDark) IhsanTheme.colors.selectedContainer.copy(alpha = .20f) else if (isAligned) Color(0x3310B981) else Color(0x1A0F766E)
-    val dialBg = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White
-    val dialBorder = if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFE2E8F0)
-    val rosetteColor = if (isDark) IhsanTheme.colors.surfaceMuted else Color(0xFFF1F5F9)
-    val cardinalTextColor = if (isDark) IhsanTheme.colors.textPrimary else Color(0xFF0F172A)
-
-    val majorTick = if (isDark) IhsanTheme.colors.textSecondary else Color(0xFF64748B)
-    val minorTick = if (isDark) IhsanTheme.colors.textDisabled else Color(0xFFCBD5E1)
-    val kiswaGold = if (isDark) IhsanTheme.colors.goldAccent else Color(0xFFD4AF37)
+    val colors = IhsanTheme.colors
+    val mandalaColor = colors.textPrimary.copy(alpha = .10f)
+    val activeTeal = if (isAligned) colors.goldContent else colors.accentContent
+    val alignGlow = activeTeal.copy(alpha = if (isAligned) .24f else .10f)
+    val dialBg = colors.surfaceElevated
+    val dialBorder = colors.borderSubtle
+    val rosetteColor = colors.borderSubtle
+    val cardinalTextColor = colors.textPrimary
+    val majorTick = colors.textSecondary
+    val minorTick = colors.textDisabled
+    val kiswaGold = colors.goldAccent
 
     Box(
         modifier = modifier.aspectRatio(1f),
@@ -64,7 +63,7 @@ fun QiblaCompass(
                 .border(1.dp, activeTeal.copy(alpha = 0.25f), CircleShape)
         )
 
-        // Dial Body (Neutral Charcoal in Dark / White in Light)
+        // Dial Body 
         Box(
             modifier = Modifier
                 .fillMaxSize(0.92f)
@@ -105,15 +104,10 @@ fun QiblaCompass(
 
                     val tickLength = if (isCardinal) 12.dp.toPx() else if (isMajor) 8.dp.toPx() else 4.dp.toPx()
                     val tickWidth = if (isCardinal) 2.dp.toPx() else if (isMajor) 1.5.dp.toPx() else 1.dp.toPx()
-                    val tickColor = if (isDark) {
-                        if (isCardinal) cardinalTextColor else if (isMajor) majorTick else minorTick
-                    } else {
-                        if (isCardinal) Color(0xFF334155) else if (isMajor) Color(0xFF64748B) else Color(0xFFCBD5E1)
-                    }
+                    val tickColor = if (isCardinal) cardinalTextColor else if (isMajor) majorTick else minorTick
 
                     val startR = radius - tickLength
                     val endR = radius
-
                     val rad = Math.toRadians(angleDeg.toDouble() - 90.0)
                     val x1 = cx + startR * cos(rad).toFloat()
                     val y1 = cy + startR * sin(rad).toFloat()

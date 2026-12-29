@@ -86,6 +86,12 @@ class QuranViewModel(
         }.take(1).onEach { id ->
             defaultReaders.firstOrNull { it.id == id }?.let { reader -> _uiState.update { it.copy(selectedReader = reader) } }
         }.launchIn(viewModelScope)
+        userPreferences.lastRecitationPosition.catch { error ->
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            emit(null)
+        }.onEach { position ->
+            _uiState.update { it.copy(lastRecitation = position) }
+        }.launchIn(viewModelScope)
         observeLastRead()
         observeAudioState()
         if (_uiState.value.searchQuery.isNotBlank()) search(_uiState.value.searchQuery)
@@ -135,6 +141,7 @@ class QuranViewModel(
                 }
             }
             is QuranAction.TogglePlay -> togglePlay()
+            is QuranAction.ResumeRecitation -> resumeRecitation()
             is QuranAction.PlayAyah -> playAyah(action.ayahNumber, action.surahId)
             is QuranAction.PlayNext -> playNext()
             is QuranAction.PlayPrevious -> playPrevious()
@@ -472,6 +479,18 @@ class QuranViewModel(
             if (current != null && audioHandler.hasActiveMedia() && current.readerId == reader) audioHandler.togglePlay()
             else if (current != null) audioHandler.playPosition(current.copy(readerId = reader))
             else playAyah(_uiState.value.currentReadingAyah ?: _uiState.value.initialAyahScroll ?: 1)
+        }
+    }
+
+    private fun resumeRecitation() {
+        val position = _uiState.value.lastRecitation ?: return
+        viewModelScope.launch {
+            val alreadyLoaded = audioHandler.currentRecitation.value == position && audioHandler.hasActiveMedia()
+            if (!alreadyLoaded) {
+                audioHandler.playPosition(position)
+            } else if (!_uiState.value.isPlaying && !_uiState.value.isBuffering) {
+                audioHandler.togglePlay()
+            }
         }
     }
 

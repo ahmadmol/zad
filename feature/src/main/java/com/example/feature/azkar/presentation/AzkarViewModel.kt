@@ -1,5 +1,6 @@
 package com.example.feature.azkar.presentation
 
+import com.example.feature.azkar.domain.model.AzkarPeriod
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.azkar.data.local.SettingsManager
@@ -22,7 +23,12 @@ class AzkarViewModel @JvmOverloads constructor(
     private val handle: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle()
 ) : ViewModel() {
 
-    private val _selectedCategory = MutableStateFlow(handle.get<String>("category"))
+    val initialCategory = AzkarPeriod.from(handle.get<String>("period"))?.category
+    private val _selectedCategory = MutableStateFlow<String?>(
+        handle.get<String>("category") ?: initialCategory ?: AzkarPeriod.current(
+            java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+        ).category
+    )
     private val _showFavoritesOnly = MutableStateFlow(handle.get<Boolean>("favorites") ?: false)
     private val _searchQuery = MutableStateFlow(handle.get<String>("query") ?: "")
     private val _isLoading = MutableStateFlow(false)
@@ -49,8 +55,8 @@ class AzkarViewModel @JvmOverloads constructor(
         val (loading, error) = loadingError
 
         val filtered = allAzkar.filter { zikr ->
-            (category == null || zikr.category == category) &&
-                (!favoritesOnly || zikr.isFavorite) &&
+            // Searching looks through every collection; otherwise favourites replace the chosen one.
+            (query.isNotBlank() || (if (favoritesOnly) zikr.isFavorite else category == null || zikr.category == category)) &&
                 (query.isBlank() ||
                     com.example.feature.core.search.ArabicSearch.matches(zikr.title, query) ||
                     com.example.feature.core.search.ArabicSearch.matches(zikr.text, query) ||
@@ -81,6 +87,8 @@ class AzkarViewModel @JvmOverloads constructor(
         when (action) {
             AzkarAction.Retry -> { _error.value = null; refresh.value++ }
             is AzkarAction.OnIncrement -> handleIncrement(action.zikrId)
+            is AzkarAction.OnUndo -> handleUndo(action.zikrId)
+            AzkarAction.OnErrorShown -> _error.value = null
             is AzkarAction.OnReset -> handleReset(action.zikrId)
             is AzkarAction.OnResetCategory -> handleResetCategory(action.category)
             is AzkarAction.OnCategorySelected -> {
@@ -102,6 +110,32 @@ class AzkarViewModel @JvmOverloads constructor(
                 _error.value = "تعذر حفظ التغيير؛ أعد المحاولة"
                     }
                 }
+            }
+        }
+    }
+
+    /** The collection a linked or searched zikr belongs to, or null when it no longer exists. */
+    suspend fun categoryOf(zikrId: Long): String? = try {
+        getAzkarUseCase().first().firstOrNull { it.id == zikrId }?.category
+    } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        null
+    }
+
+    fun selectTasbih(zikrId: Long) {
+        viewModelScope.launch {
+            try { settingsManager.selectTasbih(zikrId) }
+            catch (e: java.io.IOException) { _error.value = "تعذّر حفظ الذكر المختار" }
+        }
+    }
+
+    private fun handleUndo(zikrId: Long) {
+        viewModelScope.launch {
+            try {
+                repository.decrementCounter(zikrId)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _error.value = "تعذر حفظ التغيير؛ أعد المحاولة"
             }
         }
     }

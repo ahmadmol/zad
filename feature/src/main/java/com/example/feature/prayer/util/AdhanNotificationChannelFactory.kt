@@ -11,6 +11,8 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.example.feature.R
+import com.example.feature.reminders.ReminderNotifications
+import com.example.feature.reminders.ReminderTarget
 
 /**
  * Shared adhan/prayer notification channel + builder helpers.
@@ -129,11 +131,12 @@ object AdhanNotificationChannelFactory {
         title: String,
         message: String,
         soundType: String,
-        soundUri: Uri?
+        soundUri: Uri?,
+        showAdhanDua: Boolean = false
     ): android.app.Notification {
         val silent = soundType == "SILENT" || soundType == "NOTICE"
         val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentIntent(ReminderNotifications.open(context, 781001, ReminderTarget.PRAYER))
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(
@@ -144,6 +147,10 @@ object AdhanNotificationChannelFactory {
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
 
+        ReminderNotifications.decorate(context, builder, channelId, R.drawable.notice_prayer)
+        if (showAdhanDua) ReminderNotifications.open(context, 781002, ReminderTarget.ADHAN_DUA)?.let {
+            builder.addAction(0, context.getString(R.string.notice_adhan_action), it)
+        }
         when {
             silent -> builder.setSilent(true)
             soundUri != null -> {
@@ -164,7 +171,8 @@ object AdhanNotificationChannelFactory {
         message: String,
         soundType: String,
         customAdhanUri: String?,
-        notificationId: Int = System.currentTimeMillis().toInt()
+        notificationId: Int = System.currentTimeMillis().toInt(),
+        showAdhanDua: Boolean = false
     ) {
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -176,7 +184,8 @@ object AdhanNotificationChannelFactory {
             title = title,
             message = message,
             soundType = soundType,
-            soundUri = soundUri
+            soundUri = soundUri,
+            showAdhanDua = showAdhanDua
         )
         notificationManager.notify(notificationId, notification)
     }

@@ -37,4 +37,21 @@ class AzkarCounterTransactionTest {
             assertFalse(dao.incrementCounterAndStat(999,"2026-11-02"))
         } finally {db.close()}
     }
+    @Test fun undoLowersOnlyTodaysStatisticsAndTasbihCountsPastItsGoal()=runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),IhsanDatabase::class.java).build()
+        try {
+            val dao=db.azkarDao()
+            dao.insertZikr(ZikrEntity(id=1,text="synthetic",category="تسبيح",targetCount=3))
+            repeat(5) {assertTrue(dao.incrementCounterAndStat(1,"2026-11-02"))}
+            assertEquals(5,dao.getZikrById(1)?.currentCount)
+            assertTrue(dao.decrementCounterAndStat(1,"2026-11-02"))
+            assertEquals(4,dao.getAllDailyStats().first().single().totalCount)
+            assertTrue(dao.decrementCounterAndStat(1,"2026-11-03"))
+            assertEquals(3,dao.getZikrById(1)?.currentCount)
+            assertEquals(4,dao.getAllDailyStats().first().single().totalCount)
+            repeat(3) {dao.decrementCounterAndStat(1,"2026-11-02")}
+            assertFalse(dao.decrementCounterAndStat(1,"2026-11-02"))
+            assertEquals(0,dao.getZikrById(1)?.currentCount)
+        } finally {db.close()}
+    }
 }

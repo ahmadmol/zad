@@ -2,6 +2,7 @@ package com.example.mol.ui
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.feature.prayer.domain.facade.PrayerTimesFacade
+import com.example.feature.prayer.domain.clock.PrayerClock
 import com.example.feature.prayer.domain.model.PrayerLocationState
 import java.io.File
 import java.time.ZoneId
@@ -18,23 +19,25 @@ class AuditTimezoneChangeTest {
     private fun shell(command: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
         inst.uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
 
-    @Test fun existingPrayerFacadeRecalculatesAfterRealAndroidTimezoneChange() = runBlocking {
+    @Test fun existingPrayerFacadeUsesLocationZoneAfterRealAndroidTimezoneChange() = runBlocking {
         check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
         val original = shell("getprop persist.sys.timezone")
         require(original.isNotBlank())
         val auto = shell("settings get global auto_time_zone")
         val facade = GlobalContext.get().get<PrayerTimesFacade>()
+        val clock = GlobalContext.get().get<PrayerClock>()
         withTimeout(30_000) { while (facade.locationState.value !is PrayerLocationState.Available) delay(200) }
         val observations = mutableListOf<String>()
         try {
             shell("settings put global auto_time_zone 0")
             for (zone in listOf("UTC", "Asia/Tokyo")) {
                 shell("cmd alarm set-timezone $zone")
+                val prayerZone = clock.zoneFor(facade.locationState.value as PrayerLocationState.Available)
                 withTimeout(30_000) {
-                    while (ZoneId.systemDefault().id != zone || facade.prayerDay.value?.timeZoneId != zone) delay(200)
+                    while (ZoneId.systemDefault().id != zone || facade.prayerDay.value?.timeZoneId != prayerZone.id) delay(200)
                 }
                 val day = checkNotNull(facade.prayerDay.value)
-                assertEquals(java.time.LocalDate.now(ZoneId.of(zone)).toEpochDay(), day.dateEpochDay)
+                assertEquals(java.time.LocalDate.now(prayerZone).toEpochDay(), day.dateEpochDay)
                 assertEquals(6, day.instants.size)
                 assertTrue(day.instants.zipWithNext().all { (a, b) -> a.epochMillis < b.epochMillis })
                 observations += "PASS zone=$zone dateEpochDay=${day.dateEpochDay} prayers=${day.instants.size} next=${facade.nextPrayer.value?.name}"
@@ -45,7 +48,7 @@ class AuditTimezoneChangeTest {
             shell("cmd alarm set-timezone $original")
             if (auto == "null") shell("settings delete global auto_time_zone")
             else shell("settings put global auto_time_zone $auto")
-            withTimeout(30_000) { while (facade.prayerDay.value?.timeZoneId != original) delay(200) }
+            withTimeout(30_000) { while (ZoneId.systemDefault().id != original) delay(200) }
         }
     }
 }

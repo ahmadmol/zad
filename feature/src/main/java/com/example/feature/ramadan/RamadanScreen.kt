@@ -3,133 +3,319 @@ package com.example.feature.ramadan
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.*
 import com.example.designsystem.theme.IhsanTheme
-import com.example.feature.core.util.*
+import com.example.designsystem.theme.ihsanTextButtonColors
+import com.example.feature.R
+import com.example.feature.core.preferences.UserPreferences
+import com.example.feature.core.util.HijriDateProvider
+import com.example.feature.core.util.rememberCurrentDate
 import com.example.feature.fasting.domain.FastingStatus
+import com.example.feature.prayer.domain.model.PrayerName
 import com.example.feature.prayer.presentation.PrayerTimeFormatter
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.*
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoField
 import java.util.Locale
-import androidx.compose.ui.res.stringResource
-import com.example.feature.R
 
 @Composable
-fun RamadanScreen(onBack: () -> Unit, onPrayer: () -> Unit, onQuran: () -> Unit,
-    onReadingPlan: () -> Unit, onAzkar: () -> Unit, onDuas: () -> Unit, onFasting: () -> Unit,
-    onCalendar: () -> Unit, viewModel: RamadanViewModel=koinViewModel()) {
+fun RamadanScreen(
+    onBack: () -> Unit,
+    onPrayer: () -> Unit,
+    onQuran: () -> Unit,
+    onReadingPlan: () -> Unit,
+    onAzkar: () -> Unit,
+    onDuas: () -> Unit,
+    onFasting: () -> Unit,
+    onCalendar: () -> Unit,
+    viewModel: RamadanViewModel = koinViewModel(),
+    onRetryLocation: (() -> Unit) -> Unit = { it() }
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val today by rememberCurrentDate()
-    val prayer=RamadanSummary.prayer(state.day,state.location,today,ZoneId.systemDefault())
-    val calculatedMonth=if(state.preferencesLoading || state.preferencesError!=null) null else
-        runCatching { HijriDateProvider().date(today,state.offset).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
-    Scaffold(topBar={IhsanTopBar(stringResource(R.string.ui_ramadan_screen_e926b39b),onNavigateBack=onBack)}) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            item { IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, 22.dp) {
-                Icon(Icons.Default.NightsStay, null, tint = IhsanTheme.colors.goldOnBrand)
-                Text(stringResource(R.string.ui_ramadan_screen_66440a35), style = MaterialTheme.typography.headlineSmall)
-                Text(currentHijriDateText(), style = MaterialTheme.typography.titleMedium)
-                Text(if (calculatedMonth == 9) "رمضان حسب التقويم الهجري المحسوب"
-                    else "موعد بداية رمضان يتبع إعلان الرؤية الرسمي.", color = IhsanTheme.colors.onBrandMuted,
-                    style = MaterialTheme.typography.bodySmall)
-                FilledTonalButton(onClick = onCalendar) { Text(stringResource(R.string.ui_ramadan_screen_a7e3c580)) }
-            } }
-            item { IhsanContentCard {
-                Text(stringResource(R.string.ui_ramadan_screen_340d0832),style=MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.ui_ramadan_screen_3c38666d),style=MaterialTheme.typography.bodySmall)
-                if(prayer.loading || state.prayerBusy) IhsanLoadingState()
-                if(prayer.locationName.isNotBlank()) Text(prayer.locationName)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("الفجر" to prayer.fajrMillis, "المغرب" to prayer.maghribMillis).forEach { (name, time) ->
-                        val label = if (time == null || prayer.zoneId == null) "—"
-                        else PrayerTimeFormatter.format(time, ZoneId.of(prayer.zoneId), Locale.forLanguageTag("ar"))
-                        Surface(Modifier.weight(1f), color = IhsanTheme.colors.surfaceMint, shape = MaterialTheme.shapes.medium) {
-                            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(name, style = MaterialTheme.typography.labelLarge)
-                                Text(label, style = MaterialTheme.typography.titleLarge)
-                            }
+    val hijriDate = remember(today, state.preferencesLoading, state.preferencesError, state.offset) {
+        if (state.preferencesLoading || state.preferencesError != null) null
+        else runCatching { HijriDateProvider().date(today, state.offset) }.getOrNull()
+    }
+    val prayerZone = state.day?.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+        ?: ZoneId.systemDefault()
+    val prayer = RamadanSummary.prayer(state.day, state.location, LocalDate.now(prayerZone), prayerZone)
+
+    Scaffold(topBar = {
+        IhsanTopBar(stringResource(R.string.ui_ramadan_screen_e926b39b), onNavigateBack = onBack)
+    }) { padding ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "ramadan_date") {
+                IhsanBentoTile(Modifier.fillMaxWidth(), IhsanBentoTone.Brand, contentPadding = 20.dp) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val dateText = hijriDate?.let { HijriDateProvider.format(it) }
+                                ?: stringResource(if (state.preferencesLoading) R.string.home_section_loading else R.string.ui_ramadan_screen_e0578dbd)
+                            Text(dateText, style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                stringResource(
+                                    if (hijriDate?.get(ChronoField.MONTH_OF_YEAR) == 9) R.string.ramadan_calculated_date
+                                    else R.string.ramadan_official_date
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = IhsanTheme.colors.onBrandMuted
+                            )
+                        }
+                        IhsanIconContainer(Icons.Outlined.NightsStay, color = IhsanTheme.colors.goldOnBrand)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    IhsanButton(
+                        onCalendar,
+                        containerColor = IhsanTheme.colors.brandElevated,
+                        contentColor = IhsanTheme.colors.onBrand
+                    ) { Text(stringResource(R.string.ui_ramadan_screen_a7e3c580)) }
+                }
+            }
+            item(key = "ramadan_times") {
+                RamadanTimesCard(prayer, state.prayerBusy, state.prayerError, onPrayer) {
+                    onRetryLocation(viewModel::refreshPrayer)
+                }
+            }
+            item(key = "ramadan_fasting") {
+                IhsanContentCard {
+                    RamadanSectionTitle(R.string.ui_ramadan_screen_8af19705, Icons.Outlined.EventAvailable)
+                    val error = state.fastingError
+                    when {
+                        state.fastingLoading -> IhsanLoadingState()
+                        error != null -> IhsanErrorState(
+                            stringResource(R.string.ui_ramadan_screen_37b7fcf8),
+                            message = error, onRetry = viewModel::reloadData
+                        )
+                        else -> {
+                            val recordedDays = state.fasting.filter { it.date <= today }
+                            val fasted = recordedDays.count { it.status == FastingStatus.FASTED }
+                            Text(
+                                if (recordedDays.isEmpty()) stringResource(R.string.ramadan_fasting_empty)
+                                else stringResource(R.string.ramadan_fasting_total, fasted, recordedDays.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = IhsanTheme.colors.textSecondary
+                            )
                         }
                     }
-                }
-                prayer.message?.let { Text(it) }
-                state.prayerError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-                IhsanSecondaryButton(onClick=viewModel::refreshPrayer,enabled=!state.prayerBusy) { Text(stringResource(R.string.ui_ramadan_screen_b1415680)) }
-                IhsanSecondaryButton(onClick=onPrayer) { Text(stringResource(R.string.ui_ramadan_screen_ddf65462)) }
-            } }
-            item { IhsanContentCard {
-                Text(stringResource(R.string.ui_ramadan_screen_7d0217e2),style=MaterialTheme.typography.titleLarge)
-                when {
-                    state.readingLoading -> IhsanLoadingState()
-                    state.readingError!=null -> IhsanErrorState(stringResource(R.string.ui_ramadan_screen_042277b0),message=state.readingError!!,onRetry=viewModel::reloadData)
-                    state.plan==null -> Text(stringResource(R.string.ui_ramadan_screen_5d939941))
-                    else -> {
-                        val plan=state.plan!!
-                        val confirmed=RamadanSummary.confirmedPages(plan,state.pages)
-                        Text("$confirmed من ${plan.pageCount} صفحة مؤكدة يدويًا")
-                        LinearProgressIndicator(progress={confirmed.toFloat()/plan.pageCount},modifier=Modifier.fillMaxWidth(),
-                            color=IhsanTheme.colors.progressActive,trackColor=IhsanTheme.colors.progressTrack)
-                        Text(stringResource(R.string.ui_ramadan_screen_840bee03, plan.firstPage, plan.lastPage, java.time.LocalDate.ofEpochDay(plan.dueEpochDay)))
+                    IhsanPrimaryButton(onFasting, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.ramadan_open_fasting))
                     }
                 }
-                IhsanSecondaryButton(onClick=onReadingPlan) { Text(stringResource(R.string.ui_ramadan_screen_1e71c458)) }
-            } }
-            item { IhsanContentCard {
-                Text(stringResource(R.string.ui_ramadan_screen_8af19705),style=MaterialTheme.typography.titleLarge)
-                when {
-                    state.fastingLoading -> IhsanLoadingState()
-                    state.fastingError!=null -> IhsanErrorState(stringResource(R.string.ui_ramadan_screen_37b7fcf8),message=state.fastingError!!,onRetry=viewModel::reloadData)
-                    else -> {
-                        val past=state.fasting.filter { it.date<=today }
-                        if(past.isEmpty()) Text(stringResource(R.string.ui_ramadan_screen_320274dd))
-                        else Text(stringResource(R.string.ui_ramadan_screen_6c576dee, past.count {it.status==FastingStatus.FASTED}, past.size))
+            }
+            item(key = "ramadan_reading") {
+                IhsanContentCard {
+                    RamadanSectionTitle(R.string.ui_ramadan_screen_7d0217e2, Icons.AutoMirrored.Outlined.MenuBook)
+                    val error = state.readingError
+                    val plan = state.plan
+                    when {
+                        state.readingLoading -> IhsanLoadingState()
+                        error != null -> IhsanErrorState(
+                            stringResource(R.string.ui_ramadan_screen_042277b0),
+                            message = error, onRetry = viewModel::reloadData
+                        )
+                        plan == null -> Text(
+                            stringResource(R.string.ui_ramadan_screen_5d939941),
+                            color = IhsanTheme.colors.textSecondary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        else -> {
+                            val confirmed = RamadanSummary.confirmedPages(plan, state.pages)
+                            Text(stringResource(R.string.ramadan_reading_progress, confirmed, plan.pageCount))
+                            IhsanBentoProgress(confirmed.toFloat() / plan.pageCount)
+                            Text(
+                                stringResource(
+                                    R.string.ui_ramadan_screen_840bee03,
+                                    plan.firstPage, plan.lastPage, LocalDate.ofEpochDay(plan.dueEpochDay)
+                                ),
+                                color = IhsanTheme.colors.textSecondary,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    IhsanSecondaryButton(onReadingPlan, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.ui_ramadan_screen_1e71c458))
                     }
                 }
-                IhsanSecondaryButton(onClick=onFasting) { Text(stringResource(R.string.ui_ramadan_screen_8d31f778)) }
-            } }
-            item { IhsanActionCard(title="القرآن الكريم",subtitle=stringResource(R.string.ui_ramadan_screen_5a081267),icon=Icons.AutoMirrored.Filled.MenuBook,onClick=onQuran) }
-            item { IhsanActionCard(title="الأذكار",subtitle=stringResource(R.string.ui_ramadan_screen_a2d2bcf4),icon=Icons.Default.Favorite,onClick=onAzkar) }
-            item { IhsanActionCard(title="الأدعية",subtitle=stringResource(R.string.ui_ramadan_screen_0cce4a04),icon=Icons.Default.Bookmark,onClick=onDuas) }
-            item { IhsanContentCard {
-                if(state.preferencesLoading) IhsanLoadingState()
-                state.preferencesError?.let { IhsanErrorState(stringResource(R.string.ui_ramadan_screen_423344fd),message=it,onRetry=viewModel::reloadData) }
-                Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(state.highlight,role=Role.Switch,
-                    enabled=!state.preferencesLoading && !state.preferencesBusy && state.preferencesError==null,
-                    onValueChange=viewModel::highlight),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-                    Text(stringResource(R.string.ui_ramadan_screen_2b052ba3),Modifier.weight(1f))
-                    IhsanSwitch(state.highlight,onCheckedChange=null)
+            }
+            item(key = "ramadan_services") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IhsanActionCard(stringResource(R.string.polish_service_quran), "", Icons.AutoMirrored.Outlined.MenuBook, onQuran)
+                    IhsanActionCard(stringResource(R.string.polish_service_azkar), "", Icons.Outlined.FavoriteBorder, onAzkar)
+                    IhsanActionCard(stringResource(R.string.polish_service_dua), "", Icons.Outlined.BookmarkBorder, onDuas)
                 }
-                Text(stringResource(R.string.ui_ramadan_screen_34219608),style=MaterialTheme.typography.bodySmall)
-            } }
-            item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
+            }
+            item(key = "ramadan_settings") {
+                IhsanContentCard {
+                    if (state.preferencesLoading) IhsanLoadingState()
+                    state.preferencesError?.let {
+                        IhsanErrorState(
+                            stringResource(R.string.ui_ramadan_screen_423344fd),
+                            message = it, onRetry = viewModel::reloadData
+                        )
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                            state.highlight,
+                            role = Role.Switch,
+                            enabled = !state.preferencesLoading && !state.preferencesBusy && state.preferencesError == null,
+                            onValueChange = viewModel::highlight
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.ramadan_seasonal_setting), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stringResource(R.string.ramadan_seasonal_setting_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = IhsanTheme.colors.textSecondary
+                            )
+                        }
+                        IhsanSwitch(state.highlight, onCheckedChange = null)
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun RamadanHomeEntry(onOpen: () -> Unit) {
-    val preferences: com.example.feature.core.preferences.UserPreferences=koinInject()
-    val flow=remember(preferences) {
-        combine(preferences.ramadanHighlightEnabled,preferences.hijriDayOffset) { enabled,offset -> enabled to offset }
-            .catch { e -> if(e is CancellationException) throw e;emit(false to 0) }
+private fun RamadanTimesCard(
+    prayer: RamadanPrayerSummary,
+    refreshing: Boolean,
+    error: String?,
+    onPrayer: () -> Unit,
+    onRetry: () -> Unit
+) {
+    IhsanContentCard {
+        RamadanSectionTitle(R.string.ramadan_fasting_times, Icons.Outlined.Schedule)
+        if (prayer.locationName.isNotBlank()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.LocationOn, null, Modifier.size(16.dp), tint = IhsanTheme.colors.accentContent)
+                Text(prayer.locationName, style = MaterialTheme.typography.bodyMedium, color = IhsanTheme.colors.textSecondary)
+            }
+        }
+        if (prayer.loading || refreshing) {
+            IhsanLoadingState()
+        } else {
+            val zone = prayer.zoneId?.let(ZoneId::of)
+            if (zone != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RamadanTime(PrayerName.FAJR, prayer.fajrMillis, zone, Modifier.weight(1f))
+                    RamadanTime(PrayerName.MAGHRIB, prayer.maghribMillis, zone, Modifier.weight(1f))
+                }
+            }
+            (error ?: prayer.message)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
+            }
+        }
+        if (error != null || prayer.message != null) {
+            IhsanSecondaryButton(onRetry, Modifier.fillMaxWidth(), enabled = !refreshing) {
+                Text(stringResource(R.string.home_retry))
+            }
+        } else {
+            TextButton(onClick = onRetry, enabled = !refreshing && !prayer.loading,
+                modifier = Modifier.fillMaxWidth(), colors = ihsanTextButtonColors()) {
+                Text(stringResource(R.string.ramadan_refresh_times))
+            }
+        }
+        TextButton(onClick = onPrayer, modifier = Modifier.fillMaxWidth(), colors = ihsanTextButtonColors()) {
+            Text(stringResource(R.string.ui_ramadan_screen_ddf65462))
+        }
     }
-    val setting by flow.collectAsStateWithLifecycle(initialValue=false to 0)
-    val today=currentCivilDate()
-    val month=runCatching { HijriDateProvider().date(today,setting.second).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
-    if(RamadanSummary.shouldHighlight(setting.first,month)) IhsanActionCard(title=stringResource(R.string.ui_ramadan_screen_e926b39b),
-        subtitle=stringResource(R.string.ui_ramadan_screen_dade70e8),icon=Icons.Default.Star,onClick=onOpen)
-    else IhsanSecondaryButton(onClick=onOpen) { Text(stringResource(R.string.ui_ramadan_screen_f4a7aae3)) }
+}
+
+@Composable
+private fun RamadanTime(prayer: PrayerName, time: Long?, zone: ZoneId, modifier: Modifier = Modifier) {
+    val label = time?.let { PrayerTimeFormatter.format(it, zone, Locale.forLanguageTag("ar")) } ?: "—"
+    val fajr = prayer == PrayerName.FAJR
+    Surface(
+        modifier = modifier,
+        color = if (fajr) IhsanTheme.colors.surfaceMint else IhsanTheme.colors.surfaceWarm,
+        contentColor = IhsanTheme.colors.textPrimary,
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(
+            Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                if (fajr) Icons.Outlined.WbTwilight else Icons.Outlined.NightsStay,
+                null, Modifier.size(20.dp),
+                tint = if (fajr) IhsanTheme.colors.accentContent else IhsanTheme.colors.goldContent
+            )
+            Text(prayer.arabic, style = MaterialTheme.typography.labelLarge)
+            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun RamadanSectionTitle(title: Int, icon: ImageVector) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        IhsanIconContainer(icon)
+        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+fun RamadanHomeEntry(onOpen: () -> Unit) {
+    val preferences: UserPreferences = koinInject()
+    val flow = remember(preferences) {
+        combine(preferences.ramadanHighlightEnabled, preferences.hijriDayOffset) { enabled, offset -> enabled to offset }
+            .catch { emit(false to 0) }
+    }
+    val setting by flow.collectAsStateWithLifecycle(initialValue = false to 0)
+    val (enabled, offset) = setting
+    val today by rememberCurrentDate()
+    val month = remember(today, offset) {
+        runCatching { HijriDateProvider().date(today, offset).get(ChronoField.MONTH_OF_YEAR) }.getOrNull()
+    }
+    // Seasonal: outside Ramadan the hub stays in the services list and leaves the home screen alone.
+    if (!RamadanSummary.shouldHighlight(enabled, month)) return
+    IhsanBentoTile(
+        Modifier.fillMaxWidth(),
+        tone = IhsanBentoTone.Gold,
+        onClick = onOpen
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IhsanIconContainer(Icons.Outlined.NightsStay, color = IhsanTheme.colors.goldContent)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.ui_ramadan_screen_e926b39b), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.ramadan_home_subtitle),
+                    color = IhsanTheme.colors.textSecondary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = IhsanTheme.colors.goldContent)
+        }
+    }
 }

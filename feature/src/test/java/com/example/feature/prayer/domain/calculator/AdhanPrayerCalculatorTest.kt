@@ -74,6 +74,17 @@ class NextPrayerSelectorTest {
     private val mecca = PrayerLocation(21.4225, 39.8262, "Mecca")
 
     @Test
+    fun `sunrise stays on the timetable and never becomes the next adhan`() {
+        val fajr = today.instant(PrayerName.FAJR)!!.epochMillis
+        val sunrise = today.instant(PrayerName.SUNRISE)!!.epochMillis
+        for (now in listOf(fajr, sunrise - 1, sunrise, sunrise + 1)) {
+            val next = NextPrayerSelector.select(today, today.copy(instants = emptyList()), now)!!
+            assertEquals(PrayerName.DHUHR, next.name)
+            assertEquals(fajr, next.previousEpochMillis)
+        }
+    }
+
+    @Test
     fun `after isha selects tomorrow fajr`() {
         val settings = PrayerCalculationSettings()
         val today = calculator.calculate(

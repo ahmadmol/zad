@@ -7,3 +7,6 @@
 
 /assets/*
   Cache-Control: public, max-age=86400
+
+/build.json
+  Cache-Control: no-store

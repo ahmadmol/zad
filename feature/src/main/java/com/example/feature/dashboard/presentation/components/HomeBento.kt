@@ -74,8 +74,9 @@ internal fun HomeBento(
                 Icon(painterResource(DesignR.drawable.ihsan_icon_sunrise), null, Modifier.size(22.dp), tint = colors.goldContent)
                 Text(com.example.feature.duas.presentation.DuaSections.MORNING, style = MaterialTheme.typography.titleMedium)
                 if (state.dhikr is HomeSectionState.Content) {
-                    Text(data.dailyZikrPercentage, style = MaterialTheme.typography.bodySmall, color = colors.goldContent)
-                    IhsanBentoProgress(data.dailyZikrProgress, color = colors.goldContent)
+                    val morning = state.dhikr.value.morningProgress
+                    Text("${(morning * 100).toInt()}٪", style = MaterialTheme.typography.bodySmall, color = colors.goldContent)
+                    IhsanBentoProgress(morning, color = colors.goldContent)
                 }
             }
         }

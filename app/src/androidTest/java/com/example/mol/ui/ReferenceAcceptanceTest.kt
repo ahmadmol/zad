@@ -91,7 +91,7 @@ class ReferenceAcceptanceTest {
                                 8 -> DonationHistoryScreen(onBack = {}, onItemClick = {})
                                 9 -> GlobalSearchScreen(onNavigateToDuaLibrary = {}, onOpenResult = { _, _ -> }, onBack = {}, onNavigateToQuran = { _, _ -> }, onNavigateToDua = {})
                                 10 -> OnboardingScreen(onFinish = {})
-                                11 -> SplashScreenContent(isDark = value.dark)
+                                11 -> SplashScreenContent()
                                 12 -> EhsanScreen()
                             }
                         }

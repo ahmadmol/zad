@@ -1,5 +1,10 @@
 package com.example.feature.quran.presentation
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.painterResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -19,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoStories
@@ -56,6 +63,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
+import com.example.designsystem.R as DesignR
 
 /**
  * Enhanced, stable Quran Reader Screen.
@@ -104,22 +112,14 @@ fun QuranReaderScreen(
         }
     }
 
+    val pageScope = rememberCoroutineScope()
     val pager = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
     var selectedVerseForTafsir by remember { mutableStateOf<Verse?>(null) }
     var activeActionVerse by remember { mutableStateOf<Verse?>(null) }
-    var showFontSettings by remember { mutableStateOf(false) }
+    var showOptions by remember { mutableStateOf(false) }
     var showReaderPicker by remember { mutableStateOf(false) }
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
-    val playVerse: (Verse) -> Unit = { verse ->
-        if (com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED) {
-            onPlayAyah(verse.surahId, verse.verseNumber)
-            playerExpanded = true
-            chromeVisible = true
-        } else {
-            activeActionVerse = verse
-        }
-    }
 
     val targetSurahId = state.currentReadingSurahId ?: state.selectedSurah?.id ?: 1
     val targetAyahNumber = state.currentReadingAyah ?: state.initialAyahScroll ?: 1
@@ -139,10 +139,9 @@ fun QuranReaderScreen(
     val isWaitingForInitialLanding = pages.isNotEmpty() && !initialLandingDone && targetPageIndex != pager.currentPage
 
     BackHandler(
-        enabled = showFontSettings || showReaderPicker || activeActionVerse != null || selectedVerseForTafsir != null || playerExpanded
+        enabled = showReaderPicker || activeActionVerse != null || selectedVerseForTafsir != null || playerExpanded
     ) {
         when {
-            showFontSettings -> showFontSettings = false
             showReaderPicker -> showReaderPicker = false
             selectedVerseForTafsir != null -> selectedVerseForTafsir = null
             activeActionVerse != null -> activeActionVerse = null
@@ -201,6 +200,13 @@ fun QuranReaderScreen(
                 pager.animateScrollToPage(playingPage)
             }
         }
+    }
+
+    // Turning the page by hand means reading: put the tools away. Zoomed pages turn with those tools, so keep them.
+    LaunchedEffect(pager, initialLandingDone) {
+        if (!initialLandingDone) return@LaunchedEffect
+        pager.interactionSource.interactions.filter { it is androidx.compose.foundation.interaction.DragInteraction.Start }
+            .collect { if (QuranZoomPolicy.canSwipe(latestState.fontSize)) chromeVisible = false }
     }
 
     // Track user page flips ONLY after initial landing for the current request is settled.
@@ -271,186 +277,10 @@ fun QuranReaderScreen(
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Scaffold(
-            containerColor = bgCanvas,
-            topBar = {
-                AnimatedVisibility(visible = chromeVisible, enter = slideInVertically { -it }, exit = slideOutVertically { -it }) {
-                    val reference = if (state.readingMode == QuranReadingMode.Mushaf) {
-                        stringResource(R.string.quran_reader_page, toArabicNumerals(pager.currentPage + 1))
-                    } else {
-                        stringResource(R.string.home_quran_ayah_format, state.currentReadingAyah ?: 1)
-                    }
-                    val verseNumber = activeSurahOnPage?.verseNumber ?: state.currentReadingAyah ?: 1
-                    val surahId = activeSurahOnPage?.surahId ?: state.currentReadingSurahId ?: selectedSurah?.id ?: 1
-                    val isBookmarked = state.bookmarks.any { it.surahId == surahId && it.verseNumber == verseNumber }
-                    QuranReadingHeader(
-                        title = stringResource(R.string.quran_reader_surah, displayedSurahName),
-                        reference = reference,
-                        bookmarked = isBookmarked,
-                        mushafMode = state.readingMode == QuranReadingMode.Mushaf,
-                        canDownload = selectedSurah != null && !state.isDownloading && !state.isSurahDownloaded &&
-                            com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED,
-                        onBack = onBack,
-                        onBookmark = { onToggleBookmark(surahId, verseNumber) },
-                        onChooseReader = { showReaderPicker = true },
-                        onDownload = onDownloadSurah,
-                        onTextSize = { showFontSettings = !showFontSettings },
-                        onToggleView = {
-                            onSetReadingMode(if (state.readingMode == QuranReadingMode.Mushaf)
-                                QuranReadingMode.ContinuousText else QuranReadingMode.Mushaf)
-                        }
-                    )
-                }
-            },
-            bottomBar = {
-                AnimatedVisibility(visible = chromeVisible, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
-                Column {
-                    AnimatedVisibility(visible = showFontSettings) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = colors.surfaceElevated,
-                            shadowElevation = 8.dp,
-                            border = BorderStroke(1.dp, colors.borderSubtle)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = if (state.readingMode == QuranReadingMode.Mushaf) stringResource(R.string.ui_quran_reader_screen_c0c916df) else stringResource(R.string.font_size_label),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = topBarIconTint
-                                )
-                                Slider(
-                                    value = state.fontSize,
-                                    onValueChange = onUpdateFontSize,
-                                    valueRange = 20f..48f,
-                                    colors = SliderDefaults.colors(
-                                        thumbColor = topBarIconTint,
-                                        activeTrackColor = topBarIconTint,
-                                        inactiveTrackColor = topBarIconTint.copy(alpha = 0.2f)
-                                    ),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 14.dp)
-                                )
-                                Text(
-                                    text = "${(state.fontSize / 28f * 100f).toInt()}%",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = topBarIconTint
-                                )
-                                if (state.fontSize != 28f) {
-                                    TextButton(
-                                        onClick = { onUpdateFontSize(28f) },
-                                        colors = com.example.designsystem.theme.ihsanTextButtonColors()
-                                    ) {
-                                        Text(stringResource(R.string.settings_clear_data_confirm_btn))
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = state.ayahs.isNotEmpty(),
-                        enter = slideInVertically { it },
-                        exit = slideOutVertically { it }
-                    ) {
-                        if (playerExpanded) {
-                            AudioBar(
-                                isPlaying = state.isPlaying,
-                                isBuffering = state.isBuffering,
-                                playbackPosition = state.playbackPosition,
-                                playbackDuration = state.playbackDuration,
-                                surahName = state.surahs.firstOrNull { it.id == state.currentPlayingSurahId }?.name
-                                    ?: selectedSurah?.name
-                                    ?: "الفاتحة",
-                                readerName = state.selectedReader?.name ?: "قارئ غير محدد",
-                                onTogglePlay = onTogglePlay,
-                                onNext = onPlayNext,
-                                onPrevious = onPlayPrevious,
-                                onSeek = onSeekTo,
-                                onExpandReader = { playerExpanded = false }
-                            )
-                        } else {
-                            Surface(
-                                color = IhsanTheme.colors.surfaceElevated,
-                                border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .navigationBarsPadding()
-                                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    IconButton(onClick = onTogglePlay) {
-                                        Icon(
-                                            imageVector = if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                            contentDescription = if (state.isPlaying) stringResource(R.string.ui_quran_reader_screen_1e5093f2) else "تشغيل",
-                                            tint = topBarIconTint
-                                        )
-                                    }
-                                    Text(
-                                        text = state.selectedReader?.name ?: stringResource(R.string.quran_reader_player),
-                                        modifier = Modifier.weight(1f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = IhsanTheme.colors.textBody
-                                    )
-                                    TextButton(
-                                        onClick = { playerExpanded = true },
-                                        colors = com.example.designsystem.theme.ihsanTextButtonColors()
-                                    ) {
-                                        Text(stringResource(R.string.quran_reader_expand_player))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                }
-            }
-        ) { insets ->
-            Column(
-                modifier = Modifier
-                    .padding(insets)
-                    .consumeWindowInsets(insets)
-                    .fillMaxSize()
-                    .background(bgCanvas)
-            ) {
-                QuranDownloadStatusPanel(state = state, onRetry = onDownloadSurah)
-
-                if (state.errorMessage != null && state.ayahs.isNotEmpty() &&
-                    state.errorMessage != com.example.feature.quran.util.RecitationAvailability.MESSAGE
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = state.errorMessage,
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        TextButton(
-                            onClick = onTogglePlay,
-                            colors = com.example.designsystem.theme.ihsanTextButtonColors()
-                        ) {
-                            Text(stringResource(R.string.ui_quran_reader_screen_01f24559))
-                        }
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                ) {
+        Box(Modifier.fillMaxSize().background(bgCanvas)) {
+            // The page owns the whole safe area at all times. Tools are drawn over it, so showing or
+            // hiding them never changes the size of the Quran text or the line the reader is on.
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
                     when {
                         state.isLoading && state.ayahs.isEmpty() -> {
                             CircularProgressIndicator(
@@ -490,7 +320,6 @@ fun QuranReaderScreen(
                                     onVerseClick = { verse ->
                                         activeActionVerse = verse
                                     },
-                                    onPlayVerse = playVerse,
                                     onVisibleAyahChanged = { sId, aNum ->
                                         saveLastRead(sId, aNum)
                                         updateActivePosition(sId, aNum)
@@ -509,7 +338,7 @@ fun QuranReaderScreen(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .alpha(if (isWaitingForInitialLanding) 0f else 1f),
-                                        userScrollEnabled = state.fontSize <= 28.5f,
+                                        userScrollEnabled = QuranZoomPolicy.canSwipe(state.fontSize),
                                         key = { it },
                                         beyondViewportPageCount = 1
                                     ) { index ->
@@ -518,8 +347,7 @@ fun QuranReaderScreen(
                                             requestedFontSize = state.fontSize,
                                             activeSurahId = state.currentPlayingSurahId ?: state.currentReadingSurahId,
                                             activeVerseNumber = state.currentPlayingAyah ?: state.currentReadingAyah,
-                                            onPlayVerse = playVerse,
-                                            onVerse = { verse ->
+                                                    onVerse = { verse ->
                                                 updateActivePosition(verse.surahId, verse.verseNumber)
                                                 saveLastRead(verse.surahId, verse.verseNumber)
                                                 activeActionVerse = state.ayahs.firstOrNull {
@@ -539,46 +367,82 @@ fun QuranReaderScreen(
                                         )
                                     }
 
-                                    // Floating Quick Reset Zoom Pill when zoomed in or out from 100%
-                                    if (chromeVisible && kotlin.math.abs(state.fontSize - 28f) > 1f) {
-                                        Surface(
-                                            onClick = { onUpdateFontSize(28f) },
-                                            shape = RoundedCornerShape(20.dp),
-                                            color = IhsanTheme.colors.surfaceElevated,
-                                            border = BorderStroke(1.dp, topBarIconTint.copy(alpha = 0.3f)),
-                                            shadowElevation = 6.dp,
-                                            modifier = Modifier
-                                                .align(Alignment.TopCenter)
-                                                .padding(top = 10.dp)
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .heightIn(min = 40.dp)
-                                                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Refresh,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(15.dp),
-                                                    tint = topBarIconTint
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.ui_quran_reader_screen_dde32537),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = topBarIconTint
-                                                )
-                                            }
-                                        }
-                                    }
                                 }
                             }
                         }
                     }
+            }
+
+            AnimatedVisibility(visible = chromeVisible, modifier = Modifier.align(Alignment.TopCenter),
+                enter = slideInVertically { -it }, exit = slideOutVertically { -it }) {
+                val verseNumber = activeSurahOnPage?.verseNumber ?: state.currentReadingAyah ?: 1
+                val surahId = activeSurahOnPage?.surahId ?: state.currentReadingSurahId ?: selectedSurah?.id ?: 1
+                QuranReadingHeader(
+                    title = stringResource(R.string.quran_reader_surah, displayedSurahName),
+                    reference = "الجزء ${toArabicNumerals(juzFor(surahId, verseNumber))}",
+                    bookmarked = state.bookmarks.any { it.surahId == surahId && it.verseNumber == verseNumber },
+                    onBack = onBack,
+                    onBookmark = { onToggleBookmark(surahId, verseNumber) },
+                    onOptions = { showOptions = true }
+                )
+            }
+
+            Column(Modifier.align(Alignment.BottomCenter)) {
+                if (state.errorMessage != null && state.ayahs.isNotEmpty() &&
+                    state.errorMessage != com.example.feature.quran.util.RecitationAvailability.MESSAGE
+                ) {
+                    Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer) {
+                        Row(
+                            Modifier.fillMaxWidth().then(if (chromeVisible) Modifier else Modifier.navigationBarsPadding())
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(state.errorMessage, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = onTogglePlay) { Text(stringResource(R.string.ui_quran_reader_screen_01f24559)) }
+                        }
+                    }
+                }
+                AnimatedVisibility(visible = chromeVisible, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+                    Column {
+                        QuranDownloadStatusPanel(state = state, onRetry = onDownloadSurah)
+                        // While zoomed, swiping moves the page itself, so turning needs its own buttons.
+                        if (state.readingMode == QuranReadingMode.Mushaf && pages.isNotEmpty() &&
+                            QuranZoomPolicy.showControls(state.fontSize) && !isWaitingForInitialLanding) {
+                            ZoomedPageControls(
+                                canGoBack = !pager.isScrollInProgress && pager.currentPage > 0,
+                                canGoForward = !pager.isScrollInProgress && pager.currentPage < pages.lastIndex,
+                                onReset = { onUpdateFontSize(QuranZoomPolicy.FIT_FONT) },
+                                onTurn = { step -> pageScope.launch {
+                                    pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, pages.lastIndex))
+                                } }
+                            )
+                        }
+                        ReaderTools(
+                            state = state,
+                            page = if (state.readingMode == QuranReadingMode.Mushaf && pages.isNotEmpty()) pager.currentPage + 1 else null,
+                            playerExpanded = playerExpanded,
+                            surahName = state.surahs.firstOrNull { it.id == state.currentPlayingSurahId }?.name ?: displayedSurahName,
+                            onPage = { page -> pageScope.launch { pager.scrollToPage(page - 1) } },
+                            onExpandPlayer = { playerExpanded = it },
+                            onTogglePlay = onTogglePlay,
+                            onPlayNext = onPlayNext,
+                            onPlayPrevious = onPlayPrevious,
+                            onSeekTo = onSeekTo,
+                            onChooseReader = { showReaderPicker = true }
+                        )
+                    }
                 }
             }
+
+            if (showOptions) ReadingOptionsSheet(
+                state = state,
+                canDownload = selectedSurah != null && !state.isDownloading && !state.isSurahDownloaded &&
+                    com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED,
+                onUpdateFontSize = onUpdateFontSize,
+                onSetReadingMode = { showOptions = false; onSetReadingMode(it) },
+                onDownload = { showOptions = false; onDownloadSurah() },
+                onDismiss = { showOptions = false }
+            )
 
             selectedVerseForTafsir?.let { verse ->
                 TafsirBottomSheet(
@@ -677,7 +541,7 @@ private fun QuranDownloadStatusPanel(
     }
 }
 
-/** Quick Action Sheet on Verse Interaction */
+/** What can be done with one ayah: four actions, then a private note and copying. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VerseQuickActionSheet(
@@ -693,97 +557,71 @@ private fun VerseQuickActionSheet(
     onPrivateNote: () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = IhsanTheme.colors
+    val approved = com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED
     val shareText = "${verse.text}\n\nسورة $surahName (${verse.surahId}:${verse.verseNumber})\nالمصدر: Tanzil Project — Uthmani 1.1، CC BY 3.0، النص دون تعديل\nhttps://tanzil.net"
-    val isDark = IhsanTheme.isDark
-    val sheetBg = IhsanTheme.colors.surfaceElevated
-    val titleColor = if (isDark) IhsanTheme.colors.textPrimary else IhsanTheme.colors.accentContent
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = sheetBg
-    ) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surfaceElevated,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
-            modifier = Modifier
-                .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * .85f)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "سورة $surahName • الآية ${toArabicNumerals(verse.verseNumber)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = titleColor
-            )
-            // Reference line: where this ayah sits in the 604-page Madinah mushaf.
-            Text(
-                text = buildString {
-                    append(stringResource(R.string.ui_quran_reader_screen_8ff6ed44, verse.surahId, verse.verseNumber))
-                    pageNumber?.let { append(" • الصفحة ${toArabicNumerals(it)}") }
-                    append(" • الجزء ${toArabicNumerals(juzFor(verse.surahId, verse.verseNumber))}")
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = IhsanTheme.colors.textSecondary,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Button(
-                    onClick = onPlayClick,
-                    enabled = contentReady && com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null)
-                        Text("تشغيل", fontSize = 12.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("$surahName، الآية ${toArabicNumerals(verse.verseNumber)}", style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary)
+                // Where this ayah sits in the 604-page Madinah mushaf.
+                Text(listOfNotNull(pageNumber?.let { "صفحة ${toArabicNumerals(it)}" },
+                    "الجزء ${toArabicNumerals(juzFor(verse.surahId, verse.verseNumber))}").joinToString("، "),
+                    style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+            Text(verse.text, style = IhsanTheme.readingTypography.devotional.copy(fontSize = 22.sp, lineHeight = 42.sp),
+                color = colors.textPrimary, textAlign = TextAlign.Center)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                VerseAction(DesignR.drawable.ihsan_icon_play, stringResource(R.string.quran_action_listen),
+                    enabled = contentReady && approved, onClick = onPlayClick)
+                VerseAction(if (isBookmarked) DesignR.drawable.ihsan_icon_bookmark_filled else DesignR.drawable.ihsan_icon_bookmark,
+                    stringResource(if (isBookmarked) R.string.quran_action_saved else R.string.quran_action_save), onClick = onBookmarkToggle)
+                VerseAction(DesignR.drawable.ihsan_icon_quran, stringResource(R.string.quran_action_tafsir)) {
+                    if (!verse.tafsir.isNullOrBlank()) onTafsirClick()
+                    else com.example.feature.quran.util.OfficialRecitationLink.quranComTafsir(verse.surahId, verse.verseNumber)?.let { url ->
+                        com.example.feature.core.util.openExternalActivity(context, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
                     }
                 }
-                Button(
-                    onClick = onBookmarkToggle,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, contentDescription = null)
-                        Text(if (isBookmarked) "محفوظة" else "حفظ", fontSize = 12.sp)
-                    }
-                }
-                Button(
-                    onClick = {
-                        if (!verse.tafsir.isNullOrBlank()) onTafsirClick()
-                        else com.example.feature.quran.util.OfficialRecitationLink.quranComTafsir(verse.surahId, verse.verseNumber)?.let { url ->
-                            com.example.feature.core.util.openExternalActivity(context, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null)
-                        Text(stringResource(R.string.ui_tafsir_bottom_sheet_7f07413a), fontSize = 12.sp)
+                VerseAction(DesignR.drawable.ihsan_icon_share, stringResource(R.string.quran_action_share)) {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent.createChooser(
+                                android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                                },
+                                "مشاركة الآية"
+                            )
+                        )
+                    }.onFailure {
+                        com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح المشاركة")
                     }
                 }
             }
-            com.example.designsystem.component.IhsanSecondaryButton(
-                onClick = onPrivateNote,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-            ) {
-                Text(stringResource(R.string.ui_quran_reader_screen_8ab15291))
+            if (verse.tafsir.isNullOrBlank()) {
+                Text(stringResource(R.string.ui_quran_reader_screen_bd3de9f0), style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary, textAlign = TextAlign.Center)
             }
-            if (!com.example.feature.quran.util.RecitationAvailability.RECORDINGS_APPROVED) {
-                val officialUrl = com.example.feature.quran.util.OfficialRecitationLink.quranComVerse(verse.surahId, verse.verseNumber)
-                Text(
-                    text = stringResource(R.string.ui_quran_reader_screen_b6725103),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IhsanTheme.colors.textSecondary,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                if (officialUrl != null) {
+            com.example.designsystem.component.IhsanGroupedCard {
+                com.example.designsystem.component.IhsanListRow(stringResource(R.string.quran_action_note), onPrivateNote,
+                    icon = DesignR.drawable.ihsan_icon_edit)
+                HorizontalDivider(color = colors.borderSubtle)
+                com.example.designsystem.component.IhsanListRow(stringResource(R.string.ui_quran_reader_screen_6ef466d2), {
+                    (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("آية قرآنية", shareText))
+                    com.example.feature.core.notification.UserMessageNotifier.notify(context, "نُسخت الآية مع مرجعها")
+                }, icon = DesignR.drawable.ihsan_icon_scroll, trailing = {})
+            }
+            if (!approved) {
+                Text(stringResource(R.string.ui_quran_reader_screen_b6725103), style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                com.example.feature.quran.util.OfficialRecitationLink.quranComVerse(verse.surahId, verse.verseNumber)?.let { officialUrl ->
                     TextButton(
                         onClick = {
                             runCatching {
@@ -796,50 +634,158 @@ private fun VerseQuickActionSheet(
                     ) { Text(stringResource(R.string.ui_quran_reader_screen_a73ac753)) }
                 }
             }
-            if (verse.tafsir.isNullOrBlank()) {
-                Text(
-                    text = stringResource(R.string.ui_quran_reader_screen_bd3de9f0),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IhsanTheme.colors.textSecondary,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.VerseAction(icon: Int, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val colors = IhsanTheme.colors
+    Surface(onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f).fillMaxHeight().alpha(if (enabled) 1f else .45f),
+        shape = RoundedCornerShape(18.dp), color = colors.surfaceBase, contentColor = colors.textPrimary,
+        border = BorderStroke(1.dp, colors.borderSubtle)) {
+        Column(Modifier.heightIn(min = 76.dp).padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
+            Icon(painterResource(icon), null, tint = colors.accentContent)
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun ZoomedPageControls(canGoBack: Boolean, canGoForward: Boolean, onReset: () -> Unit, onTurn: (Int) -> Unit) {
+    Surface(color = IhsanTheme.colors.surfaceElevated, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(enabled = canGoBack, onClick = { onTurn(-1) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.mushaf_previous_page))
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            TextButton(onClick = onReset, modifier = Modifier.weight(1f), colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
+                Text(stringResource(R.string.ui_quran_reader_screen_dde32537), textAlign = TextAlign.Center)
+            }
+            IconButton(enabled = canGoForward, onClick = { onTurn(1) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.mushaf_next_page))
+            }
+        }
+    }
+}
+
+/** Page slider and recitation. The full player, with seeking, opens from the ayah line. */
+@Composable
+private fun ReaderTools(
+    state: QuranUiState,
+    page: Int?,
+    playerExpanded: Boolean,
+    surahName: String,
+    onPage: (Int) -> Unit,
+    onExpandPlayer: (Boolean) -> Unit,
+    onTogglePlay: () -> Unit,
+    onPlayNext: () -> Unit,
+    onPlayPrevious: () -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onChooseReader: () -> Unit
+) {
+    val colors = IhsanTheme.colors
+    Surface(color = colors.surfaceElevated, contentColor = colors.textPrimary) {
+        Column {
+            HorizontalDivider(color = colors.borderSubtle)
+            if (page != null) {
+                // Follows the finger while dragging and the pager otherwise; the page opens on release.
+                var dragged by remember { mutableStateOf<Float?>(null) }
+                val shown = dragged?.roundToInt() ?: page
+                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.quran_page_number, toArabicNumerals(shown)), Modifier.widthIn(min = 76.dp),
+                        style = MaterialTheme.typography.labelLarge)
+                    Slider(
+                        value = dragged ?: page.toFloat(),
+                        onValueChange = { dragged = it },
+                        onValueChangeFinished = { dragged?.let { onPage(it.roundToInt().coerceIn(1, 604)) }; dragged = null },
+                        valueRange = 1f..604f,
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "الصفحة"; stateDescription = "$shown من 604" }
+                    )
+                }
+            }
+            if (state.ayahs.isEmpty()) Spacer(Modifier.navigationBarsPadding())
+            else if (playerExpanded) AudioBar(
+                isPlaying = state.isPlaying,
+                isBuffering = state.isBuffering,
+                playbackPosition = state.playbackPosition,
+                playbackDuration = state.playbackDuration,
+                surahName = surahName,
+                readerName = state.selectedReader?.name ?: "قارئ غير محدد",
+                onTogglePlay = onTogglePlay,
+                onNext = onPlayNext,
+                onPrevious = onPlayPrevious,
+                onSeek = onSeekTo,
+                onExpandReader = { onExpandPlayer(false) }
+            ) else Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                TextButton(
-                    colors = com.example.designsystem.theme.ihsanTextButtonColors(),
-                    onClick = {
-                        (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                            .setPrimaryClip(android.content.ClipData.newPlainText("آية قرآنية", shareText))
-                        com.example.feature.core.notification.UserMessageNotifier.notify(context, "نُسخت الآية مع مرجعها")
-                    }
-                ) {
-                    Text(stringResource(R.string.ui_quran_reader_screen_6ef466d2))
+                FilledIconButton(onClick = onTogglePlay, modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = colors.brand, contentColor = colors.onBrand)) {
+                    if (state.isBuffering) CircularProgressIndicator(Modifier.size(20.dp), color = colors.onBrand, strokeWidth = 2.dp)
+                    else Icon(painterResource(if (state.isPlaying) DesignR.drawable.ihsan_icon_pause else DesignR.drawable.ihsan_icon_play),
+                        if (state.isPlaying) stringResource(R.string.ui_quran_reader_screen_1e5093f2) else "تشغيل")
                 }
-                TextButton(
-                    colors = com.example.designsystem.theme.ihsanTextButtonColors(),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                android.content.Intent.createChooser(
-                                    android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(android.content.Intent.EXTRA_TEXT, shareText)
-                                    },
-                                    "مشاركة الآية"
-                                )
-                            )
-                        }.onFailure {
-                            com.example.feature.core.notification.UserMessageNotifier.notify(context, "تعذر فتح المشاركة")
-                        }
-                    }
+                Column(
+                    Modifier.weight(1f).heightIn(min = 48.dp)
+                        .clickable(onClickLabel = stringResource(R.string.quran_reader_expand_player)) { onExpandPlayer(true) }
+                        .padding(horizontal = 6.dp),
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Text(stringResource(R.string.ui_quran_reader_screen_c4eab754))
+                    val playing = state.currentPlayingAyah
+                    Text(if (state.isPlaying && playing != null) "الآية ${toArabicNumerals(playing)}" else stringResource(R.string.quran_listen_from_here),
+                        style = MaterialTheme.typography.titleSmall)
+                    Text(state.selectedReader?.name ?: stringResource(R.string.quran_reader_player),
+                        style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                }
+                TextButton(onClick = onChooseReader, colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
+                    Text(stringResource(R.string.quran_change_reciter))
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReadingOptionsSheet(
+    state: QuranUiState,
+    canDownload: Boolean,
+    onUpdateFontSize: (Float) -> Unit,
+    onSetReadingMode: (QuranReadingMode) -> Unit,
+    onDownload: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = IhsanTheme.colors
+    val mushaf = state.readingMode == QuranReadingMode.Mushaf
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surfaceElevated) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+            Text(stringResource(R.string.quran_reading_options), Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(DesignR.drawable.ihsan_icon_textsize), null, tint = colors.accentContent)
+                Text(stringResource(R.string.quran_text_zoom), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text("${toArabicNumerals((state.fontSize / QuranZoomPolicy.FIT_FONT * 100f).roundToInt())}٪", style = MaterialTheme.typography.labelLarge)
+                if (QuranZoomPolicy.showControls(state.fontSize)) TextButton({ onUpdateFontSize(QuranZoomPolicy.FIT_FONT) },
+                    colors = com.example.designsystem.theme.ihsanTextButtonColors()) {
+                    Text(stringResource(R.string.ui_quran_reader_screen_dde32537))
+                }
+            }
+            Slider(value = state.fontSize, onValueChange = onUpdateFontSize, valueRange = 20f..48f,
+                modifier = Modifier.padding(horizontal = 14.dp).semantics { contentDescription = "تكبير النص" })
+            com.example.designsystem.component.IhsanListRow(
+                stringResource(if (mushaf) R.string.quran_view_continuous else R.string.quran_view_mushaf),
+                { onSetReadingMode(if (mushaf) QuranReadingMode.ContinuousText else QuranReadingMode.Mushaf) },
+                icon = if (mushaf) DesignR.drawable.ihsan_icon_scroll else DesignR.drawable.ihsan_icon_quran)
+            if (canDownload || state.isSurahDownloaded || state.isDownloading) com.example.designsystem.component.IhsanListRow(
+                stringResource(if (state.isSurahDownloaded) R.string.quran_downloaded else R.string.quran_download_recitation),
+                { if (canDownload) onDownload() },
+                subtitle = if (state.isDownloading) "${toArabicNumerals(state.downloadProgress)}٪" else null,
+                icon = DesignR.drawable.ihsan_icon_headphones,
+                trailing = {})
         }
     }
 }

@@ -4,6 +4,7 @@ import com.example.feature.quran.domain.model.Surah
 import com.example.feature.quran.domain.model.Verse
 import com.example.feature.quran.domain.model.Bookmark
 import com.example.feature.quran.domain.model.Reader
+import com.example.feature.quran.domain.model.RecitationPosition
 import com.example.feature.quran.domain.usecase.QuranDownloadStatus
 
 enum class QuranReadingMode {
@@ -32,6 +33,7 @@ data class QuranUiState(
     val surahReadingProgress: Map<Int, Float> = emptyMap(),
 
     // Audio State
+    val lastRecitation: RecitationPosition? = null,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val currentPlayingSurahId: Int? = null,
@@ -75,6 +77,7 @@ sealed interface QuranAction {
 
     // Audio Actions
     object TogglePlay : QuranAction
+    object ResumeRecitation : QuranAction
     data class PlayAyah(val ayahNumber: Int, val surahId: Int? = null) : QuranAction
     object PlayNext : QuranAction
     object PlayPrevious : QuranAction

@@ -112,7 +112,6 @@ internal fun MushafPageSurface(
     activeSurahId: Int?,
     activeVerseNumber: Int?,
     onVerse: (Verse) -> Unit,
-    onPlayVerse: (Verse) -> Unit,
     onZoomFontSize: (Float) -> Unit = {},
     onToggleChrome: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -121,18 +120,17 @@ internal fun MushafPageSurface(
     val ink = if (isDark) IhsanTheme.colors.textPrimary else QuranInk
     val accent = if (isDark) IhsanTheme.colors.accentContent else QuranDecorativeGreen
     val muted = IhsanTheme.colors.textSecondary
-    val highlight = accent.copy(alpha = if (isDark) 0.14f else 0.08f)
+    val highlight = accent.copy(alpha = if (isDark) 0.30f else 0.20f)
     val font = remember { FontFamily(Font(R.font.amiri_quran)) }
 
-    val zoom = (requestedFontSize / 28f).coerceIn(.7f, 2f)
+    val zoom = (requestedFontSize / QuranZoomPolicy.FIT_FONT).coerceIn(.7f, 2f)
     var gestureScale by remember(page.number) { mutableFloatStateOf(1f) }
-    val liveZoom = (zoom * gestureScale).coerceIn(.7f, 2f)
-    var pan by remember(page.number, liveZoom <= 1.01f) { mutableStateOf(Offset.Zero) }
+    val liveZoom by rememberUpdatedState((zoom * gestureScale).coerceIn(.7f, 2f))
+    var pan by remember(page.number) { mutableStateOf(Offset.Zero) }
     val currentFontSize by rememberUpdatedState(requestedFontSize)
     val updateFontSize by rememberUpdatedState(onZoomFontSize)
     val toggleChrome by rememberUpdatedState(onToggleChrome)
     val openVerse by rememberUpdatedState(onVerse)
-    val playVerse by rememberUpdatedState(onPlayVerse)
 
     val first = page.verses.first()
     val headerSurah = page.names[first.surahId].orEmpty()
@@ -145,12 +143,17 @@ internal fun MushafPageSurface(
             }
         }
     }) {
-        val panLimitX = with(LocalDensity.current) { maxWidth.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
-        val panLimitY = with(LocalDensity.current) { maxHeight.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f
+        val panLimitX by rememberUpdatedState(with(LocalDensity.current) { maxWidth.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f)
+        val panLimitY by rememberUpdatedState(with(LocalDensity.current) { maxHeight.toPx() } * (liveZoom - 1f).coerceAtLeast(0f) / 2f)
+        androidx.compose.runtime.LaunchedEffect(requestedFontSize, maxWidth, maxHeight) {
+            pan = if (QuranZoomPolicy.canSwipe(requestedFontSize)) Offset.Zero else Offset(
+                pan.x.coerceIn(-panLimitX, panLimitX), pan.y.coerceIn(-panLimitY, panLimitY)
+            )
+        }
 
         // Pinch updates a local scale only. The fitted text is measured again once, when the
         // gesture ends, instead of on every pointer move. A plain tap toggles the reader chrome.
-        val zoomAndPanGesture = Modifier.pointerInput(page.number) {
+        val zoomAndPanGesture = Modifier.pointerInput(page.number, requestedFontSize) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 var pinched = false
@@ -167,7 +170,7 @@ internal fun MushafPageSurface(
                         if (abs(zoomChange - 1f) > 0.001f || panChange != Offset.Zero) {
                             pinched = true
                             gestureScale = (gestureScale * zoomChange).coerceIn(0.7f / zoom, 2f / zoom)
-                            if (liveZoom > 1.01f) {
+                            if (QuranZoomPolicy.blocksHorizontalPaging(liveZoom, 1)) {
                                 pan = Offset(
                                     (pan.x + panChange.x).coerceIn(-panLimitX, panLimitX),
                                     (pan.y + panChange.y).coerceIn(-panLimitY, panLimitY)
@@ -189,10 +192,10 @@ internal fun MushafPageSurface(
                 } while (event.changes.any { it.pressed })
                 if (pinched && abs(gestureScale - 1f) > 0.01f) {
                     updateFontSize(QuranZoomPolicy.committedFontSize(currentFontSize, gestureScale))
-                    gestureScale = 1f
                 } else if (!pinched && !handled && !dragged) {
                     toggleChrome()
                 }
+                gestureScale = 1f
             }
         }
 
@@ -268,7 +271,8 @@ internal fun MushafPageSurface(
                             return index?.let(page.verses::getOrNull)
                         }
                         detectTapGestures(
-                            onTap = { point -> verseAt(point)?.let(playVerse) ?: toggleChrome() },
+                            // One meaning per gesture: tap shows or hides the tools, long press acts on the ayah.
+                            onTap = { toggleChrome() },
                             onLongPress = { point -> verseAt(point)?.let(openVerse) }
                         )
                     })

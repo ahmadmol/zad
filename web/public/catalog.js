@@ -29,12 +29,18 @@ export const descriptions = {
   live: 'البث الرسمي للمسجدين',
   community: 'دفتر مبادراتك للخير',
   favorites: 'الآيات والأحاديث التي حفظتها',
+  settings: 'الموقع والمظهر وتفضيلات الحساب',
 };
 
 export const cityList = [
   ['aleppo', 'حلب، سوريا', 36.2021, 37.1343, 'Asia/Damascus'],
   ['damascus', 'دمشق، سوريا', 33.5138, 36.2765, 'Asia/Damascus'],
   ['homs', 'حمص، سوريا', 34.7324, 36.7137, 'Asia/Damascus'],
+  ['hama', 'حماة، سوريا', 35.1318, 36.7578, 'Asia/Damascus'],
+  ['tartus', 'طرطوس، سوريا', 34.889, 35.8866, 'Asia/Damascus'],
+  ['daraa', 'درعا، سوريا', 32.6208, 36.103, 'Asia/Damascus'],
+  ['deir-ez-zor', 'دير الزور، سوريا', 35.3359, 40.1408, 'Asia/Damascus'],
+  ['raqqa', 'الرقة، سوريا', 35.9528, 39.0079, 'Asia/Damascus'],
   ['idlib', 'إدلب، سوريا', 35.9306, 36.6339, 'Asia/Damascus'],
   ['latakia', 'اللاذقية، سوريا', 35.5317, 35.7908, 'Asia/Damascus'],
   ['makkah', 'مكة المكرمة، السعودية', 21.4225, 39.8262, 'Asia/Riyadh'],
@@ -53,6 +59,7 @@ export const cityList = [
 ].map(([id, name, lat, lon, zone]) => ({ id, name, lat, lon, zone }));
 
 export const methods = {
+  Auto: 'تلقائي حسب المدينة',
   MuslimWorldLeague: 'رابطة العالم الإسلامي',
   Egyptian: 'الهيئة المصرية العامة للمساحة',
   UmmAlQura: 'جامعة أم القرى',
@@ -60,6 +67,9 @@ export const methods = {
   NorthAmerica: 'الجمعية الإسلامية لأمريكا الشمالية',
   Karachi: 'جامعة العلوم الإسلامية، كراتشي',
   Dubai: 'دبي',
+  Kuwait: 'الكويت',
+  Qatar: 'قطر',
+  Singapore: 'سنغافورة',
 };
 
 export const prayers = [
@@ -114,6 +124,8 @@ const paths = {
   check: '<path d="m5 12 4 4L19 6"/>',
   reset: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  star: '<path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z"/>',
+  edit: '<path d="m4 16 13-13 4 4-13 13-5 1Z M14 6l4 4"/>',
   minus: '<path d="M5 12h14"/>',
   locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
   external: '<path d="M14 4h6v6m0-6-9 9m7 0v6H5V6h6"/>',

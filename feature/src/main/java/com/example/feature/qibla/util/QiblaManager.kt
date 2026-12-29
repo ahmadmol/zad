@@ -5,8 +5,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -32,25 +32,32 @@ class QiblaManager(private val context: Context) : SensorEventListener {
     private var onRotationChanged: ((Float) -> Unit)? = null
 
     // sensor accuracy flow
-    private val accuracyFlow = MutableSharedFlow<Int>(replay = 1)
+    private val accuracyFlow = MutableStateFlow(SensorManager.SENSOR_STATUS_UNRELIABLE)
+    private var gravityAt = 0L
+    private var magneticAt = 0L
 
     fun getRotationFlow(): Flow<Float> = callbackFlow {
         if (!hasCompassSensors) { close(); return@callbackFlow }
         smoothedAzimuth = null
+        gravityAt = 0L
+        magneticAt = 0L
+        accuracyFlow.value = SensorManager.SENSOR_STATUS_UNRELIABLE
         onRotationChanged = { rotation ->
             trySend(rotation)
         }
         
-        sensorManager.registerListener(this@QiblaManager, accelerometer, SensorManager.SENSOR_DELAY_UI)
-        sensorManager.registerListener(this@QiblaManager, magnetometer, SensorManager.SENSOR_DELAY_UI)
-        
-        awaitClose {
+        try {
+            check(sensorManager.registerListener(this@QiblaManager, accelerometer, SensorManager.SENSOR_DELAY_UI) &&
+                sensorManager.registerListener(this@QiblaManager, magnetometer, SensorManager.SENSOR_DELAY_UI))
+            awaitClose { }
+        } finally {
             sensorManager.unregisterListener(this@QiblaManager)
             onRotationChanged = null
+            accuracyFlow.value = SensorManager.SENSOR_STATUS_UNRELIABLE
         }
     }
 
-    fun getAccuracyFlow(): Flow<Int> = accuracyFlow.asSharedFlow()
+    fun getAccuracyFlow(): Flow<Int> = accuracyFlow.asStateFlow()
 
     fun updateDeclinationFromLocation(lat: Double, lng: Double, alt: Double = 0.0) {
         declination = android.hardware.GeomagneticField(
@@ -62,12 +69,17 @@ class QiblaManager(private val context: Context) : SensorEventListener {
         if (event == null) return
         
         if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
+            gravityAt = event.timestamp
             gravity = event.values.copyOf()
         }
         if (event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
+            magneticAt = event.timestamp
+            accuracyFlow.value = event.accuracy
             geomagnetic = event.values.copyOf()
         }
 
+        // Samples from just one functioning sensor must never keep an old heading alive.
+        if (gravityAt == 0L || magneticAt == 0L || abs(gravityAt - magneticAt) > 500_000_000L) return
         if (gravity.all { it == 0f } || geomagnetic.all { it == 0f }) return
         
         val r = FloatArray(9)
@@ -125,10 +137,7 @@ class QiblaManager(private val context: Context) : SensorEventListener {
         // Accelerometer accuracy does not establish magnetic heading accuracy.
         // Do not let its callbacks dismiss the compass calibration warning.
         if (sensor?.type != Sensor.TYPE_MAGNETIC_FIELD) return
-        try {
-            accuracyFlow.tryEmit(accuracy)
-        } catch (_: Exception) {
-        }
+        accuracyFlow.value = accuracy
     }
 
     companion object {

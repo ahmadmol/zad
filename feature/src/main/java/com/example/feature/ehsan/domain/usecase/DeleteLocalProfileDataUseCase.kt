@@ -55,7 +55,10 @@ class DeleteLocalProfileDataUseCase(
         val all = donationDao.getAllDonations().first()
         val toDelete = when (scope) {
             DeleteScope.EVERYTHING_ON_DEVICE -> all
-            DeleteScope.MINE_ONLY -> all.filter { user != null && it.origin == "USER" && it.ownerId == "local-profile:${user.id}" }
+            DeleteScope.MINE_ONLY -> all.filter {
+                it.origin == com.example.feature.ehsan.domain.repository.ContributionsRepository.PRIVATE_ORIGIN ||
+                    (user != null && it.origin == "USER" && it.ownerId == "local-profile:${user.id}")
+            }
         }
 
         // Rows first: an interrupted file cleanup leaves recoverable orphan files,

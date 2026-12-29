@@ -96,7 +96,8 @@ fun GlobalSearchScreen(
     hadithViewModel: HadithViewModel = koinViewModel(),
     asmaViewModel: AsmaViewModel = koinViewModel(),
     ehsanViewModel: EhsanViewModel = koinViewModel(),
-    learningViewModel: GlobalLearningSearchViewModel = koinViewModel()
+    learningViewModel: GlobalLearningSearchViewModel = koinViewModel(),
+    onOpenService: (String) -> Unit = {}
 ) {
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var selectedCategoryFilter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SearchCategory?>(null) }
@@ -114,6 +115,7 @@ fun GlobalSearchScreen(
     val isDark = IhsanTheme.isDark
 
     LaunchedEffect(query) {
+        if (query.isBlank()) selectedCategoryFilter = null
         learningViewModel.search(query)
         run {
             quranViewModel.onAction(QuranAction.Search(query))
@@ -153,7 +155,7 @@ fun GlobalSearchScreen(
                         isDark = isDark,
                         onCategoryClick = { category ->
                             when (category) {
-                                SearchCategory.QURAN -> onNavigateToQuran(1, null)
+                                SearchCategory.QURAN -> onOpenService("quran")
                                 SearchCategory.DUA -> onNavigateToDuaLibrary()
                                 SearchCategory.AZKAR -> onNavigateToAzkar()
                                 SearchCategory.HADITH -> onNavigateToHadith()
@@ -187,7 +189,7 @@ fun GlobalSearchScreen(
                                 )
                             )
                         }
-                        items(SearchCategory.entries.filter { it != SearchCategory.PRAYER }) { category ->
+                        items(SearchCategory.entries) { category ->
                             val isSelected = selectedCategoryFilter == category
                             FilterChip(
                                 selected = isSelected,
@@ -209,6 +211,17 @@ fun GlobalSearchScreen(
 
                     // Active Search Results List
                     val filter = selectedCategoryFilter
+                    val services = remember(query, filter) {
+                        com.example.feature.dashboard.presentation.components.matchingServices(query)
+                            .filter { it.route != "search" && (filter == null ||
+                                filter == SearchCategory.PRAYER && it.route in listOf("prayer", "prayer_journal", "qibla", "mosques", "reminders")) }
+                            .flatMap {
+                                if (it.route == "live_chooser") listOf(
+                                    it.copy(title = "بث المسجد الحرام", route = "haram"),
+                                    it.copy(title = "بث المسجد النبوي", route = "nabawi")
+                                ) else listOf(it)
+                            }
+                    }
                     // Each repository emits independently. Never count an unfiltered or stale
                     // library as a result while its new query is still being processed.
                     val quranResults = quranState.searchResults.takeIf { quranState.searchQuery == query && !quranState.isSearching }.orEmpty().distinctBy { it.surahId to it.verseNumber }
@@ -236,9 +249,9 @@ fun GlobalSearchScreen(
                     val showAsma = (filter == null || filter == SearchCategory.ASMA) && asmaResults.isNotEmpty()
                     val showEhsan = (filter == null || filter == SearchCategory.EHSAN) && communityResults.isNotEmpty()
 
-                    val hasAnyResult = showQuran || showDua || showAzkar || showHadith || showAsma || showEhsan || showLearning
+                    val hasAnyResult = services.isNotEmpty() || showQuran || showDua || showAzkar || showHadith || showAsma || showEhsan || showLearning
 
-                    val resultCount = (if (showQuran) quranResults.size else 0) +
+                    val resultCount = services.size + (if (showQuran) quranResults.size else 0) +
                         (if (showDua) duaResults.size else 0) + (if (showAzkar) visibleAzkar.size else 0) +
                         (if (showHadith) hadithResults.size else 0) + (if (showAsma) asmaResults.size else 0) +
                         (if (showEhsan) communityResults.size else 0) + (if (showLearning) learningResults.size else 0)
@@ -300,6 +313,18 @@ fun GlobalSearchScreen(
                             contentPadding = com.example.designsystem.component.ihsanListContentPadding(top = 16.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            items(services, key = { "service_" + it.route }) { service ->
+                                androidx.compose.material3.OutlinedCard(
+                                    onClick = { onOpenService(service.route) }, modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Icon(service.icon, null, tint = IhsanTheme.colors.accentContent)
+                                        Text(service.title, Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                        Text("خدمة", color = IhsanTheme.colors.textSecondary)
+                                    }
+                                }
+                            }
                             if (showQuran) {
                                 item { SearchCategoryHeader("القرآن الكريم", R.drawable.ic_search_quran, isDark) }
                                 items(quranResults, key = { "quran_${it.surahId}_${it.verseNumber}" }) { verse ->

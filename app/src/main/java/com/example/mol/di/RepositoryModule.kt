@@ -51,6 +51,25 @@ val repositoryModule = module {
 
     single { com.example.feature.ehsan.data.demo.CommunityDemoManager(get()) }
     single<EhsanRepository> { EhsanRepositoryImpl(get(), get(), get(), get(), get()) }
+    single<com.example.feature.ehsan.domain.repository.ContributionsRepository> {
+        com.example.feature.ehsan.data.repository.ContributionsRepositoryImpl(get(), get())
+    }
+    single {
+        com.example.feature.core.backup.BackupManager(
+            context = androidContext(), database = get(), settings = get(), preferences = get(),
+            // Built-in texts must exist before saved favourites and counts can be matched to them.
+            prepareLibraries = {
+                get<com.example.feature.azkar.data.local.database.AzkarSeedManager>().ensureSeeded()
+                get<DuaRepository>().loadDuasIfNeeded()
+                get<HadithRepository>().initialPopulation()
+            },
+            afterRestore = {
+                get<com.example.feature.reminders.AzkarReminderCoordinator>().reconcileAll(force = true)
+                get<com.example.feature.prayer.domain.facade.PrayerTimesFacade>()
+                    .reconcileSchedule(com.example.feature.prayer.domain.model.PrayerReconciliationReason.SettingsChanged)
+            }
+        )
+    }
     single<UserRepository> { UserRepositoryImpl(get()) }
     single { EhsanImageStore(androidContext()) }
     single<HadithRepository> { HadithRepositoryImpl(get(), androidContext()) }

@@ -1,5 +1,6 @@
 package com.example.feature.ehsan.data.repository
 
+import com.example.feature.ehsan.domain.repository.ContributionsRepository
 import com.example.feature.core.observability.AppLogger
 import com.example.feature.core.observability.NoOpAppLogger
 import com.example.feature.ehsan.data.demo.CommunityDemoManager
@@ -22,7 +23,8 @@ class EhsanRepositoryImpl(
 ) : EhsanRepository {
     override fun getAllDonations(): Flow<List<Donation>> = dao.getAllDonations()
         .onStart { demo?.ensureSeeded() }
-        .map { rows -> rows.map { it.toDomain() } }
+        // Private good deeds are not listings; they appear only in the person's own record.
+        .map { rows -> rows.filter { it.origin != ContributionsRepository.PRIVATE_ORIGIN }.map { it.toDomain() } }
         .catch { error -> appLogger.error("EhsanRepository", "get_all_donations_failed", error); throw error }
 
     override suspend fun getDonationById(id: Long): Donation? = dao.getDonationById(id)?.toDomain()

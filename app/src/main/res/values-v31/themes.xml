@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Ihsan" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/ihsan_startup_surface</item>
+        <item name="android:navigationBarColor">@color/ihsan_startup_surface</item>
+        <item name="android:windowBackground">@color/ihsan_startup_surface</item>
         <item name="android:windowSplashScreenBackground">@color/ihsan_startup_surface</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_ihsan_logo_transparent</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ihsan_system_splash_wordmark</item>
     </style>
 </resources>

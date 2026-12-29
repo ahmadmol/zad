@@ -9,6 +9,8 @@ interface AzkarRepository {
     fun getFavoriteAzkar(): Flow<List<Zikr>>
     suspend fun updateZikrCount(zikrId: Long, newCount: Int)
     suspend fun incrementCounter(zikrId: Long): Boolean
+    /** Takes back one count and its share of today's statistics. False when there is nothing to take back. */
+    suspend fun decrementCounter(zikrId: Long): Boolean
     suspend fun toggleFavorite(zikrId: Long)
     suspend fun resetCounter(zikrId: Long)
     suspend fun resetCategoryCounter(category: String)

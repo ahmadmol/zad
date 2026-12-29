@@ -29,9 +29,9 @@ class SettingsViewModel(
     private val secondaryFlow = combine(
         settingsManager.manualLocationCityFlow,
         settingsManager.useAutoLocationFlow,
-        settingsManager.morningReminderEnabledFlow
-    ) { city, autoLoc, morning ->
-        SecondarySettings(city, autoLoc, morning)
+        reminderCoordinator?.configs?.map { list -> list.count { it.enabled } } ?: flowOf(null)
+    ) { city, autoLoc, enabled ->
+        SecondarySettings(city, autoLoc, enabled)
     }
 
     private val reload = MutableStateFlow(0)
@@ -49,7 +49,7 @@ class SettingsViewModel(
             adhanSoundUri = primary.adhanSoundUri,
             locationCity = secondary.city,
             useAutoLocation = secondary.autoLoc,
-            morningReminderEnabled = secondary.morning,
+            enabledReminders = secondary.enabled,
             isLoading = false,
             error = error
         )
@@ -95,20 +95,6 @@ class SettingsViewModel(
             is SettingsAction.SetManualLocation -> change {
                 settingsManager.setManualLocation(action.city, action.lat, action.lng)
             }
-            is SettingsAction.SetMorningReminder -> change {
-                // Keep the times chosen in the Reminders screen; this switch only turns both reminders on or off.
-                settingsManager.setMorningReminder(
-                    action.enabled,
-                    settingsManager.morningReminderHourFlow.first(),
-                    settingsManager.morningReminderMinuteFlow.first()
-                )
-                settingsManager.setEveningReminder(
-                    action.enabled,
-                    settingsManager.eveningReminderHourFlow.first(),
-                    settingsManager.eveningReminderMinuteFlow.first()
-                )
-                reminderCoordinator?.reconcileAll(force = true)
-            }
         }
     }
 
@@ -122,6 +108,6 @@ class SettingsViewModel(
     private data class SecondarySettings(
         val city: String,
         val autoLoc: Boolean,
-        val morning: Boolean
+        val enabled: Int?
     )
 }

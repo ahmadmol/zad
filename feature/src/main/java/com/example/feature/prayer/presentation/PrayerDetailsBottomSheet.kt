@@ -1,5 +1,7 @@
 package com.example.feature.prayer.presentation
 
+import com.example.feature.core.util.withArabicDigits
+import com.example.feature.prayer.shortTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,7 +27,7 @@ import com.example.designsystem.theme.IhsanTheme
 import com.example.feature.azkar.data.local.SettingsManager
 import com.example.feature.prayer.PrayerTime
 import org.koin.compose.koinInject
-import java.text.SimpleDateFormat
+import java.time.format.DateTimeFormatter
 import java.util.*
 import androidx.compose.ui.res.stringResource
 import com.example.feature.R
@@ -37,6 +39,8 @@ fun PrayerDetailsBottomSheet(
     allPrayers: List<PrayerTime>,
     location: String,
     countdown: String,
+    nextPrayerEpochMillis: Long?,
+    prayerDate: java.time.LocalDate?,
     onDismiss: () -> Unit,
     onNavigateToFullPrayer: () -> Unit,
     onSettingsClick: () -> Unit = {},
@@ -52,6 +56,7 @@ fun PrayerDetailsBottomSheet(
     val iqamahMins=state.iqamahMins
 
     val colors = IhsanTheme.colors
+    val isNext = selectedPrayer.timestamp == nextPrayerEpochMillis
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -84,7 +89,12 @@ fun PrayerDetailsBottomSheet(
                             color = IhsanTheme.colors.accentContent
                         )
                         Text(
-                            text = if (selectedPrayer.isActive) "الصلاة القادمة" else "وقت الصلاة",
+                            text = when {
+                                isNext -> "الصلاة القادمة"
+                                selectedPrayer.nameEn == "Sunrise" -> "وقت الشروق"
+                                selectedPrayer.isActive -> "الصلاة الحالية"
+                                else -> "وقت الصلاة"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (selectedPrayer.isActive) {
                                 MaterialTheme.colorScheme.primary
@@ -94,7 +104,7 @@ fun PrayerDetailsBottomSheet(
                         )
                     }
                     Text(
-                        text = selectedPrayer.time,
+                        text = selectedPrayer.time.shortTime(),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = IhsanTheme.colors.accentContent
@@ -103,14 +113,16 @@ fun PrayerDetailsBottomSheet(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                if (selectedPrayer.isActive) {
+                if (isNext) {
                     CountdownSection(countdown)
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 
                 // Info Section
                 InfoRow(Icons.Default.LocationOn, location)
-                InfoRow(Icons.Default.CalendarMonth, "${SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("ar")).format(Date())} - ${com.example.feature.core.util.currentHijriDateText()}")
+                val civil = prayerDate ?: com.example.feature.core.util.currentCivilDate()
+                val dateLabel = civil.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("ar")))
+                InfoRow(Icons.Default.CalendarMonth, "$dateLabel · ${com.example.feature.core.util.currentHijriDateText(civil)}".withArabicDigits())
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -128,7 +140,7 @@ fun PrayerDetailsBottomSheet(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         allPrayers.forEachIndexed { index, prayer ->
-                            PrayerItemRow(prayer, isNext = prayer.isActive)
+                            PrayerItemRow(prayer, isNext = prayer.timestamp == nextPrayerEpochMillis)
                             if (index < allPrayers.size - 1) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp),
@@ -195,7 +207,7 @@ fun CountdownSection(countdown: String) {
         ) {
             Text(stringResource(R.string.ui_prayer_details_bottom_sheet_84a18b6f), style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
             Text(
-                text = countdown,
+                text = countdown.withArabicDigits(),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = IhsanTheme.colors.accentContent
@@ -239,7 +251,7 @@ fun PrayerItemRow(prayer: PrayerTime, isNext: Boolean) {
             )
         }
         Text(
-            text = prayer.time,
+            text = prayer.time.shortTime(),
             fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
             color = if (isNext) IhsanTheme.colors.accentContent else MaterialTheme.colorScheme.onSurface
         )
@@ -259,7 +271,7 @@ fun NotificationSettings(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0, 5, 10, 15, 30).forEach { minutes ->
                 com.example.designsystem.component.IhsanFilterChip(
-                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes), prePrayerMins == minutes,
+                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes).withArabicDigits(), prePrayerMins == minutes,
                     { onUpdatePrePrayer(minutes) })
             }
         }
@@ -267,7 +279,7 @@ fun NotificationSettings(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0, 5, 10, 15, 20).forEach { minutes ->
                 com.example.designsystem.component.IhsanFilterChip(
-                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes), iqamahMins == minutes,
+                    if (minutes == 0) stringResource(R.string.common_disable) else stringResource(R.string.ui_prayer_details_bottom_sheet_abee648f, minutes).withArabicDigits(), iqamahMins == minutes,
                     { onUpdateIqamah(minutes) })
             }
         }

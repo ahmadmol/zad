@@ -176,6 +176,7 @@ class HomeDashboardViewModel(
             }
             is HomeDashboardAction.OnUpdateLocationMode -> change {
                 updatePrayerSettings.updateUseAutoLocation(action.isAuto)
+                if (action.isAuto) prayerLocationRepository.refreshLocation().getOrThrow()
             }
             is HomeDashboardAction.OnSelectCity -> change {
                 prayerLocationRepository.saveManualLocation(action.lat, action.lng, action.name).getOrThrow()

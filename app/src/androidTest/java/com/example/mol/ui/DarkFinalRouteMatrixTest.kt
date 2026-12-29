@@ -34,6 +34,11 @@ class DarkFinalRouteMatrixTest {
     @get:Rule(order = 0) val preservePreferences = PreserveDevicePreferences()
     @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
     private val routes = listOf(
+        "services" to Screen.Services.route, "calendar" to Screen.IslamicCalendar.route,
+        "prayer_settings" to Screen.PrayerSettings.route, "journal" to Screen.PrayerJournal.route,
+        "fasting" to Screen.FastingJournal.route, "ramadan" to Screen.RamadanHub.route,
+        "memorization" to Screen.Memorization.route, "reading" to Screen.ReadingJourney.createRoute(),
+        "goals" to Screen.DailyGoals.route, "visit" to Screen.HaramainVisit.route, "support" to Screen.Support.route,
         "home" to Screen.Home.route, "community" to Screen.Donations.route,
         "profile" to Screen.Profile.route, "prayer" to Screen.Prayer.route,
         "qibla" to Screen.Qibla.route, "quran_list" to Screen.Quran.route,
@@ -70,6 +75,68 @@ class DarkFinalRouteMatrixTest {
         "location" to Screen.LocationPermission.route, "onboarding" to Screen.Onboarding.route
     )
 
+    @Test fun phoneSectionSmoke() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        check(inst.targetContext.packageName == "com.ihsan.app.referenceqa")
+        val night = mutableStateOf(false)
+        lateinit var nav: NavHostController
+        compose.activity.runOnUiThread {
+            compose.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        compose.setContent {
+            val controller = rememberNavController()
+            nav = controller
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalOpenServices provides { controller.navigate(Screen.Services.route) }) {
+                IhsanTheme(darkTheme = night.value) {
+                    AppNavHost(controller, Modifier.fillMaxSize(), skipLocationSetup = true)
+                }
+            }
+        }
+        compose.waitForIdle()
+        SystemClock.sleep(3500)
+        val failed = mutableListOf<String>()
+        val requested = InstrumentationRegistry.getArguments().getString("darkRoutes")?.split(",")?.toSet()
+        for ((name, route) in routes.filter { requested == null || it.first in requested }) {
+            if (name == "controlled_daily" && !com.example.feature.ihsanplus.integration.flags.IhsanPlusFeatureFlags.dailyEnabled) continue
+            inst.sendStatus(0, android.os.Bundle().apply { putString("opening", name) })
+            compose.runOnIdle {
+                night.value = false
+                nav.navigate(route) { popUpTo(nav.graph.id) { inclusive = false } }
+            }
+            for (dark in listOf(false, true)) {
+                compose.runOnIdle { night.value = dark }
+                compose.waitForIdle()
+                SystemClock.sleep(if (dark) 160 else 620)
+                val phase = name + if (dark) "_dark" else "_light"
+                val textNodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+                fun labels() = textNodes.fetchSemanticsNodes().flatMap { node ->
+                    node.config[SemanticsProperties.Text].map { it.text.trim() }
+                }.filter { it.isNotEmpty() }
+                var text = labels()
+                for (i in 1..12) {
+                    if (text.isNotEmpty() && text.none { it.contains("جارٍ") || it.contains("جاري التحميل") }) break
+                    SystemClock.sleep(350)
+                    text = labels()
+                }
+                val current = compose.runOnIdle { nav.currentDestination?.route.orEmpty() }
+                val correct = current.substringBefore('?').substringBefore('/').equals(route.substringBefore('?').substringBefore('/'))
+                val problem = text.filter { it.contains("تعذّر") || it.contains("تعذر") || it.contains("فشل التحميل") }
+                val outcome = when {
+                    !correct -> "redirected to " + current
+                    text.isEmpty() -> "no text"
+                    problem.isNotEmpty() -> "review " + problem.first().take(75)
+                    else -> "ok"
+                }
+                if (outcome != "ok") failed += phase + " " + outcome
+                inst.sendStatus(0, android.os.Bundle().apply {
+                    putString("section", phase + " | " + text.size + " | " + outcome)
+                })
+            }
+        }
+        assertTrue(failed.joinToString("\n"), failed.isEmpty())
+    }
+
     @Test fun allProductionDestinationsInBothThemes() {
         val inst = InstrumentationRegistry.getInstrumentation()
         val args = InstrumentationRegistry.getArguments()
@@ -97,15 +164,17 @@ class DarkFinalRouteMatrixTest {
                     nav = controller
                     val entry by controller.currentBackStackEntryAsState()
                     val selection = resolveBottomBarDestination(entry?.destination?.route)
-                    val items = listOf(Screen.Home, Screen.Donations, Screen.Profile)
+                    val items = Screen.items
                     val selected = items.indexOfFirst { it.route == selection?.route }
                     Scaffold(contentWindowInsets = WindowInsets(0,0,0,0),
                         bottomBar = {
                             if(selected >= 0) Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=8.dp,vertical=4.dp)) {
                                 IhsanBottomNavigation(listOf(
                                     IhsanBottomNavDestination("الرئيسية",Icons.Default.Home,Icons.Default.Home),
-                                    IhsanBottomNavDestination("إحسان",Icons.Default.Favorite,Icons.Default.Favorite),
-                                    IhsanBottomNavDestination("الملف الشخصي",Icons.Default.Person,Icons.Default.Person)),
+                                    IhsanBottomNavDestination("القرآن",Icons.Default.Favorite,Icons.Default.Favorite),
+                                    IhsanBottomNavDestination("الصلاة",Icons.Default.Favorite,Icons.Default.Favorite),
+                                    IhsanBottomNavDestination("الأذكار",Icons.Default.Favorite,Icons.Default.Favorite),
+                                    IhsanBottomNavDestination("حسابي",Icons.Default.Person,Icons.Default.Person)),
                                     selected,{ controller.navigate(items[it].route) },Modifier.fillMaxWidth())
                             }
                         }) { padding ->

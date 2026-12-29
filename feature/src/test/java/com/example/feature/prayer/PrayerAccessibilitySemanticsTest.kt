@@ -1,5 +1,6 @@
 package com.example.feature.prayer
 
+import org.junit.Assert.assertFalse
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,25 +16,20 @@ class PrayerAccessibilitySemanticsTest {
     }
 
     @Test
-    fun `active prayer card merges semantics to prevent double read`() {
-        val body = functionBody("fun ActivePrayerCard(")
+    fun `next prayer name and time left are read together once`() {
+        val body = functionBody("fun PrayerHero(")
         assertTrue(body.contains("semantics(mergeDescendants = true)"))
-        assertTrue(body.contains("contentDescription = \"${'$'}{prayer.nameAr}"))
+        assertTrue(body.contains("uiState.nextPrayerName"))
+        assertTrue(body.contains("arabicTimeLeft("))
+        // The text changes every minute; announcing it by itself would interrupt the person.
+        assertFalse(body.contains("liveRegion"))
     }
 
     @Test
-    fun `active prayer description includes countdown and location`() {
-        val body = functionBody("fun ActivePrayerCard(")
-        assertTrue(body.contains("الوقت المتبقي ${'$'}countdown"))
-        assertTrue(body.contains("${'$'}location"))
-    }
-
-    @Test
-    fun `visible active prayer details remain rendered inside merged semantics`() {
-        val body = functionBody("fun ActivePrayerCard(")
-        assertTrue(body.contains("text = prayer.nameAr"))
-        assertTrue(body.contains("text = \"الوقت المتبقي: ${'$'}countdown\""))
-        assertTrue(body.contains("text = location"))
+    fun `city stays visible and says what tapping it does`() {
+        val body = functionBody("fun PrayerHero(")
+        assertTrue(body.contains("Text(uiState.locationName"))
+        assertTrue(body.contains("onClickLabel = \"تغيير المدينة\""))
     }
 
     private fun functionBody(marker: String): String {

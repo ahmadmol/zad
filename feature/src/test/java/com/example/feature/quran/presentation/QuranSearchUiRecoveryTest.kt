@@ -46,6 +46,7 @@ class QuranSearchUiRecoveryTest {
         coEvery { repository.getKhatmaProgress() } returns 0f
         every { preferences.quranFontSize } returns flowOf(28f)
         every { preferences.quranReaderId } returns flowOf("Alafasy_128kbps")
+        every { preferences.lastRecitationPosition } returns flowOf(null)
         every { audio.isPlaying } returns MutableStateFlow(false)
         every { audio.isBuffering } returns MutableStateFlow(false)
         every { audio.currentRecitation } returns MutableStateFlow<RecitationPosition?>(null)

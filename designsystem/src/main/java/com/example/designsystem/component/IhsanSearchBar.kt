@@ -51,7 +51,7 @@ fun IhsanSearchBar(modifier: Modifier = Modifier, query: String, onQueryChange: 
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         inner()
                     }
-                    if (query.isNotEmpty()) IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
+                    if (query.isNotEmpty()) IconButton(onClick = { onClear?.invoke() ?: onQueryChange("") }) {
                         Icon(painterResource(R.drawable.ihsan_icon_close), stringResource(R.string.ui_ihsan_search_bar_2d8ed610), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     onFilterClick?.let { filter -> IconButton(onClick = filter) {

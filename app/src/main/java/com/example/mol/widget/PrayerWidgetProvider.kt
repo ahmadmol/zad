@@ -65,6 +65,8 @@ class PrayerWidgetCoordinator(private val context: Context, private val facade: 
     private val manager get() = AppWidgetManager.getInstance(context)
     private fun ids() = manager.getAppWidgetIds(ComponentName(context, PrayerWidgetProvider::class.java))
     private data class Snapshot(val day: PrayerDay?, val next: NextPrayer?, val location: PrayerLocationState)
+    private fun zoneFor(location: PrayerLocationState) =
+        (location as? PrayerLocationState.Available)?.let(clock::zoneFor) ?: clock.zoneId()
     @Synchronized fun start(force: Boolean = false) {
         if (ids().isEmpty()) return
         if (job?.isActive != true) {
@@ -81,7 +83,7 @@ class PrayerWidgetCoordinator(private val context: Context, private val facade: 
         val snapshot = withTimeoutOrNull(6000) {
             combine(facade.prayerDay, facade.nextPrayer, facade.locationState) { day, next, location -> Snapshot(day, next, location) }
                 .first { it.location !is PrayerLocationState.Loading && (it.location !is PrayerLocationState.Available ||
-                    PrayerWidgetStateFactory.fromFacade(it.day, it.next, it.location, clock.nowEpochMillis(), clock.zoneId()) is PrayerWidgetState.Ready) }
+                    PrayerWidgetStateFactory.fromFacade(it.day, it.next, it.location, clock.nowEpochMillis(), zoneFor(it.location)) is PrayerWidgetState.Ready) }
         } ?: Snapshot(facade.prayerDay.value, facade.nextPrayer.value, facade.locationState.value)
         safeRender(snapshot)
     }
@@ -100,7 +102,8 @@ class PrayerWidgetCoordinator(private val context: Context, private val facade: 
     private suspend fun render(snapshot: Snapshot) = withContext(Dispatchers.Main) {
         if (ids().isEmpty()) return@withContext
         val now = clock.nowEpochMillis()
-        val state = PrayerWidgetStateFactory.fromFacade(snapshot.day, snapshot.next, snapshot.location, now, clock.zoneId())
+        val zone = zoneFor(snapshot.location)
+        val state = PrayerWidgetStateFactory.fromFacade(snapshot.day, snapshot.next, snapshot.location, now, zone)
         val views = RemoteViews(context.packageName, R.layout.widget_prayer)
         views.setOnClickPendingIntent(R.id.widget_prayer, openIntent(WIDGET_OPEN_PRAYER, 4121))
         views.setOnClickPendingIntent(R.id.widget_quran, openIntent(WIDGET_CONTINUE_QURAN, 4122))
@@ -111,7 +114,7 @@ class PrayerWidgetCoordinator(private val context: Context, private val facade: 
             views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + (snapshot.next.epochMillis - now), null, true)
             views.setChronometerCountDown(R.id.widget_countdown, true)
             views.setTextViewText(R.id.widget_location, context.getString(R.string.widget_updated_at,
-                java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.forLanguageTag("ar")).format(java.time.Instant.ofEpochMilli(now).atZone(clock.zoneId()))))
+                java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.forLanguageTag("ar")).format(java.time.Instant.ofEpochMilli(now).atZone(zone))))
         } else {
             views.setTextViewText(R.id.widget_next_prayer, context.getString(R.string.widget_prayer_unavailable_title))
             views.setTextViewText(R.id.widget_next_time, context.getString(if ((state as PrayerWidgetState.Unavailable).reason == PrayerWidgetState.Unavailable.Reason.NO_LOCATION) R.string.widget_prayer_no_location else R.string.widget_prayer_not_ready))
@@ -122,7 +125,7 @@ class PrayerWidgetCoordinator(private val context: Context, private val facade: 
         manager.updateAppWidget(ids(), views)
         // Separate inexact, prayer-boundary/midnight alarm; does not touch the adhan alarm ledger.
         context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
-            PrayerWidgetStateFactory.refreshAt(now, snapshot.next, clock.zoneId()), refreshIntent())
+            PrayerWidgetStateFactory.refreshAt(now, snapshot.next, zone), refreshIntent())
     }
     private fun openIntent(action: String, code: Int) = PendingIntent.getActivity(context, code,
         Intent(context, MainActivity::class.java).setAction(action).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),

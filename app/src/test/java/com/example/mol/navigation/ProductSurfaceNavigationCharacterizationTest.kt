@@ -33,8 +33,8 @@ class ProductSurfaceNavigationCharacterizationTest {
     @Test
     fun `inbox route is removed from Screen definitions`() {
         assertFalse(Screen.items.any { it.route == "inbox_screen" })
-        // Compile-time: Screen.Inbox no longer exists; bottom nav stays three tabs.
-        assertEquals(3, Screen.items.size)
+        // Compile-time: Screen.Inbox no longer exists; bottom nav holds the five daily roots.
+        assertEquals(5, Screen.items.size)
     }
 
     @Test
@@ -58,10 +58,11 @@ class ProductSurfaceNavigationCharacterizationTest {
     }
 
     @Test
-    fun `bottom nav remains home donations profile`() {
+    fun `bottom nav holds home quran prayer azkar profile`() {
         assertEquals(
-            listOf(Screen.Home.route, Screen.Donations.route, Screen.Profile.route),
+            listOf(Screen.Home.route, Screen.Quran.route, Screen.Prayer.route, Screen.Azkar.route, Screen.Profile.route),
             Screen.items.map { it.route }
         )
+        assertEquals(Screen.items.map { it.route }, BottomBarDestination.entries.map { it.route })
     }
 }

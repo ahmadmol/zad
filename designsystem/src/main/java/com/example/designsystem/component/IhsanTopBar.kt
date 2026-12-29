@@ -1,6 +1,10 @@
 package com.example.designsystem.component
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +28,8 @@ import com.example.designsystem.theme.IhsanTheme
  */
 enum class IhsanHeaderMode { Compact, Expanded }
 
+val LocalOpenServices = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /** Compatibility styles map deterministically to the two canonical header modes: Compact and Expanded. */
 enum class IhsanTopBarStyle { Hero, Surface, CompactSkyline, Minimal }
 
@@ -45,7 +51,10 @@ fun IhsanTopBar(
     leadingContent: @Composable (() -> Unit)? = null
 ) {
     val mode = style.toHeaderMode()
-    val expanded = mode == IhsanHeaderMode.Expanded
+    val services = LocalOpenServices.current
+    val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val expanded = mode == IhsanHeaderMode.Expanded || width / fontScale < 360
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = containerColor ?: IhsanTheme.colors.surfaceBase
@@ -105,10 +114,17 @@ fun IhsanTopBar(
                     }
                 }
                 Row(
+                    modifier = Modifier.widthIn(max = (if (expanded) width - 98 else width / 2).coerceAtLeast(48).dp)
+                        .horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    content = actions
-                )
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    actions()
+                    if (services != null) {
+                        IhsanHeaderAction(icon = Icons.AutoMirrored.Outlined.List,
+                            contentDescription = "كل الخدمات", onClick = services)
+                    }
+                }
             }
             if (expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

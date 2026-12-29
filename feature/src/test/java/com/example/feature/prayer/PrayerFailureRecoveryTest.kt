@@ -60,6 +60,43 @@ class PrayerFailureRecoveryTest {
         vm.onAction(PrayerAction.OnUpdatePrePrayerMinutes(5));advanceUntilIdle()
         assertNull(vm.uiState.value.error)
     }
+    @Test fun `Aleppo preset requires a tap and reschedules alarms without changing location`() = runTest(dispatcher) {
+        val location = PrayerLocationState.Available(PrayerLocation(36.21, 37.14, "GPS"), PrayerLocationSource.Device)
+        every { facade.locationState } returns MutableStateFlow(location)
+        val prefs = MutableStateFlow(PrayerCalculationSettings(madhhab = PrayerMadhhab.HANAFI))
+        every { settings.observeSettings() } returns prefs
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.showAleppoPreset)
+        coVerify(exactly = 0) { settings.updateCalculationPreferences(any(), any()) }
+        vm.onAction(PrayerAction.OnApplyAleppoPreset)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { settings.updateCalculationPreferences(PrayerCalculationMethod.AUTO, PrayerMadhhab.SHAFI) }
+        coVerify(exactly = 0) { settings.updateUseAutoLocation(any()) }
+        coVerify { facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged) }
+        prefs.value = PrayerCalculationSettings(method = PrayerCalculationMethod.AUTO)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.showAleppoPreset)
+    }
+
+    @Test fun `a bell mutes only its prayer and reschedules`()=runTest(dispatcher) {
+        val vm=vm();advanceUntilIdle()
+        vm.onAction(PrayerAction.OnToggleBell(PrayerName.FAJR));advanceUntilIdle()
+        val saved=slot<PrayerNotificationModes>()
+        coVerify(exactly=1) {settings.updateNotificationModes(capture(saved),true)}
+        assertTrue(saved.captured.isMuted(PrayerName.FAJR));assertFalse(saved.captured.isMuted(PrayerName.DHUHR))
+        coVerify {facade.reconcileSchedule(PrayerReconciliationReason.SettingsChanged)}
+    }
+
+    @Test fun `with every alert off a bell turns on only its own prayer`()=runTest(dispatcher) {
+        every { settings.observeSettings() } returns flowOf(PrayerCalculationSettings(notificationsEnabled=false))
+        val vm=vm();advanceUntilIdle()
+        vm.onAction(PrayerAction.OnToggleBell(PrayerName.ASR));advanceUntilIdle()
+        val saved=slot<PrayerNotificationModes>()
+        coVerify(exactly=1) {settings.updateNotificationModes(capture(saved),true)}
+        assertEquals(listOf(PrayerName.ASR),PrayerName.entries.filter {it.isNotifiable&&!saved.captured.isMuted(it)})
+    }
+
     @Test fun `iqamah selection writes the existing setting and reconciles alarms`()=runTest(dispatcher) {
         val vm=vm();advanceUntilIdle()
         vm.onAction(PrayerAction.OnUpdateIqamahMinutes(15));advanceUntilIdle()

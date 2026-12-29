@@ -36,7 +36,8 @@ data class NextPrayer(
 data class PrayerLocation(
     val latitude: Double,
     val longitude: Double,
-    val displayName: String
+    val displayName: String,
+    val timeZoneId: String? = null
 )
 
 sealed interface PrayerLocationSource {
@@ -114,14 +115,17 @@ data class PrayerCalculationSettings(
     val useAutoLocation: Boolean = true,
     val prePrayerNotificationMinutes: Int = 0,
     val iqamahNotificationMinutes: Int = 0,
-    val notificationsEnabled: Boolean = true
+    val notificationsEnabled: Boolean = true,
+    /** The bell next to each prayer. Muting one silences its adhan only; reminders keep their own setting. */
+    val notificationModes: PrayerNotificationModes = PrayerNotificationModes.DEFAULT
 )
 
 data class PrayerSchedulePolicy(
     val includeSunrise: Boolean = true,
     val prePrayerMinutes: Int = 0,
     val iqamahMinutes: Int = 0,
-    val endOfPrayerReminderMinutesBeforeNext: Int = 0
+    val endOfPrayerReminderMinutesBeforeNext: Int = 0,
+    val modes: PrayerNotificationModes = PrayerNotificationModes.DEFAULT
 )
 
 enum class PrayerAlarmKind {

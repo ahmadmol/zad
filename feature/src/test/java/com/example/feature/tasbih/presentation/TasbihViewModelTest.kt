@@ -1,5 +1,6 @@
 package com.example.feature.tasbih.presentation
 
+import com.example.feature.azkar.domain.usecase.DecrementCounterUseCase
 import com.example.feature.azkar.data.local.SettingsManager
 import com.example.feature.azkar.domain.model.Zikr
 import com.example.feature.azkar.domain.usecase.GetAzkarUseCase
@@ -43,6 +44,9 @@ class TasbihViewModelTest {
         )
     )
     private val vibration = MutableStateFlow(true)
+    private val selection = MutableStateFlow<Long?>(null)
+    private val goals = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    private val decrementCounterUseCase: DecrementCounterUseCase = mockk(relaxed = true)
     private val dispatcher = UnconfinedTestDispatcher()
     private lateinit var viewModel: TasbihViewModel
     private lateinit var collectJob: Job
@@ -52,6 +56,9 @@ class TasbihViewModelTest {
         Dispatchers.setMain(dispatcher)
         every { getAzkarUseCase() } returns azkarFlow
         every { settingsManager.vibrationEnabledFlow } returns vibration
+        every { settingsManager.selectedTasbihId } returns selection
+        every { settingsManager.tasbihGoalsFlow } returns goals
+        coEvery { settingsManager.selectTasbih(any()) } answers { selection.value = firstArg<Long>() }
         coEvery { incrementCounterUseCase(any()) } returns true
         coEvery { resetCounterUseCase(any()) } returns Unit
         coEvery { userPreferences.incrementDailyActivityCount(any()) } returns Unit
@@ -60,7 +67,8 @@ class TasbihViewModelTest {
             incrementCounterUseCase,
             resetCounterUseCase,
             settingsManager,
-            userPreferences
+            userPreferences,
+            decrementCounterUseCase = decrementCounterUseCase
         )
         collectJob = CoroutineScope(dispatcher).launch {
             viewModel.uiState.collect { }
@@ -71,6 +79,20 @@ class TasbihViewModelTest {
     fun tearDown() {
         collectJob.cancel()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun selectedCounterFollowsIdentityAfterReorderingAndRemoval() = runTest {
+        val original = azkarFlow.value.first()
+        val extra = original.copy(id = 9L, currentCount = 12)
+        azkarFlow.value = listOf(original, extra)
+        viewModel.onAction(TasbihAction.OnSelectTasbih(1))
+        advanceUntilIdle()
+        assertEquals(9L, selection.value)
+        azkarFlow.value = listOf(extra, original)
+        assertEquals(12, viewModel.uiState.value.currentTasbih?.currentCount)
+        azkarFlow.value = listOf(original)
+        assertEquals(1L, viewModel.uiState.value.currentTasbih?.id)
     }
 
     @Test
@@ -100,6 +122,28 @@ class TasbihViewModelTest {
     }
 
     @Test
+    fun `reaching the goal starts another round and a chosen goal is kept per dhikr`() = runTest {
+        azkarFlow.value = listOf(azkarFlow.value.first().copy(currentCount = 70))
+        advanceUntilIdle()
+        with(viewModel.uiState.value) { assertEquals(listOf(33, 2, 4), listOf(goal, rounds, count)) }
+        goals.value = mapOf(1L to 100)
+        advanceUntilIdle()
+        with(viewModel.uiState.value) { assertEquals(listOf(100, 0, 70), listOf(goal, rounds, count)) }
+        viewModel.onAction(TasbihAction.OnSetGoal(1L, 99))
+        advanceUntilIdle()
+        coVerify { settingsManager.setTasbihGoal(1L, 99) }
+    }
+
+    @Test
+    fun `undo takes back one tap and restore puts back a cleared total`() = runTest {
+        viewModel.onAction(TasbihAction.OnUndo(1L))
+        viewModel.onAction(TasbihAction.OnRestore(1L, 70))
+        advanceUntilIdle()
+        coVerify(exactly = 1) { decrementCounterUseCase(1L) }
+        coVerify(exactly = 1) { decrementCounterUseCase.restore(1L, 70) }
+    }
+
+    @Test
     fun `reset writes through reset use case`() = runTest {
         viewModel.onAction(TasbihAction.OnReset(1L))
         advanceUntilIdle()
@@ -116,7 +160,8 @@ class TasbihViewModelTest {
             incrementCounterUseCase,
             resetCounterUseCase,
             settingsManager,
-            userPreferences
+            userPreferences,
+            decrementCounterUseCase = decrementCounterUseCase
         )
         val job = CoroutineScope(dispatcher).launch { recreated.uiState.collect { } }
         advanceUntilIdle()

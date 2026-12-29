@@ -56,7 +56,6 @@ fun QuranContinuousTextSurface(
     activeSurahId: Int?,
     activeVerseNumber: Int?,
     onVerseClick: (Verse) -> Unit,
-    onPlayVerse: (Verse) -> Unit = onVerseClick,
     onVisibleAyahChanged: (surahId: Int, ayahNumber: Int) -> Unit,
     modifier: Modifier = Modifier,
     initialAyah: Int = 1,
@@ -208,7 +207,7 @@ fun QuranContinuousTextSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .combinedClickable(onClick = { onPlayVerse(verse) }, onLongClick = { onVerseClick(verse) })
+                    .combinedClickable(onClick = { toggleChrome() }, onLongClick = { onVerseClick(verse) })
                     .semantics {
                         customActions = listOf(
                             CustomAccessibilityAction("خيارات الآية ${verse.verseNumber}") {

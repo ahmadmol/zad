@@ -69,13 +69,15 @@ fun SettingsScreen(
     onAction: (SettingsAction) -> Unit,
     onBack: () -> Unit,
     onSupport: () -> Unit = {},
-    onPrayerSettings: () -> Unit = {}
+    onPrayerSettings: () -> Unit = {},
+    onReminders: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val backCd = stringResource(R.string.cd_back)
     val isDark = IhsanTheme.isDark
 
-    var showFontSizeSlider by remember { mutableStateOf(false) }
+    var settingsQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var showFontSizeSlider by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showCitySheet by remember { mutableStateOf(false) }
     var showSourcesDialog by remember { mutableStateOf(false) }
     val appVersion = remember(context) {
@@ -89,11 +91,6 @@ fun SettingsScreen(
             runCatching { RingtoneManager.getRingtone(context, Uri.parse(uri))?.getTitle(context) }.getOrNull()
         } ?: defaultSoundLabel
     }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        onAction(SettingsAction.SetMorningReminder(granted))
-        if (!granted) com.example.feature.core.notification.UserMessageNotifier.notify(context, "لم يُمنح إذن الإشعارات؛ التذكيرات غير مفعلة")
-    }
-
     val soundPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -152,8 +149,26 @@ fun SettingsScreen(
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // --- SECTION 1: المظهر ---
-                    SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
+                    com.example.designsystem.component.IhsanSearchBar(
+                        query = settingsQuery,
+                        onQueryChange = { settingsQuery = it },
+                        placeholder = "ابحث في الإعدادات"
+                    )
+                    val visibleSections = mutableSetOf<Int>()
+                    for ((id, words) in settingsKeywords) {
+                        val title = stringResource(id)
+                        if (com.example.feature.core.search.ArabicSearch.matches("$title $words", settingsQuery)) {
+                            visibleSections += id
+                        }
+                    }
+                    if (visibleSections.isEmpty()) {
+                        com.example.designsystem.component.IhsanEmptyState(
+                            title = "لم نجد إعدادًا مطابقًا", message = "جرّب كلمات مثل الخط أو الموقع أو التذكيرات.",
+                            primaryActionLabel = "عرض الكل", onPrimaryAction = { settingsQuery = "" }
+                        )
+                    }
+
+                    if (R.string.settings_section_appearance in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
                         CardGroup {
                             PaletteRow(uiState.palette) { onAction(SettingsAction.SetPalette(it)) }
                             ThemeModeRow(
@@ -220,7 +235,7 @@ fun SettingsScreen(
                     }
 
                     // --- SECTION 2: الإشعارات ---
-                    SettingsSection(title = stringResource(R.string.settings_section_notifications)) {
+                    if (R.string.settings_section_notifications in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_notifications)) {
                         CardGroup {
                             // Adhan Sound Picker Row
                             SettingsClickableRow(
@@ -260,27 +275,22 @@ fun SettingsScreen(
 
                             HorizontalDivider(color = IhsanTheme.colors.divider)
 
-                            // Azkar Reminders Toggle Row
-                            SettingsSwitchRow(
+                            SettingsClickableRow(
                                 icon = Icons.Default.AccessTime,
-                                title = stringResource(R.string.settings_reminders_title),
-                                subtitle = stringResource(R.string.settings_reminders_subtitle),
-                                checked = uiState.morningReminderEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (enabled && Build.VERSION.SDK_INT >= 33 &&
-                                        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                    } else onAction(SettingsAction.SetMorningReminder(enabled))
-                                }
+                                title = stringResource(R.string.notice_center),
+                                subtitle = uiState.enabledReminders?.let {
+                                    stringResource(R.string.notice_settings_count, it)
+                                } ?: stringResource(R.string.notice_center_summary),
+                                onClick = onReminders
                             )
                         }
                     }
 
-                    SettingsSection(title = stringResource(R.string.ui_settings_screen_d76522a0)) {
+                    if (R.string.ui_settings_screen_d76522a0 in visibleSections) SettingsSection(title = stringResource(R.string.ui_settings_screen_d76522a0)) {
                         CardGroup { Text(stringResource(R.string.ui_settings_screen_cf29a19e), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge) }
                     }
                     // --- SECTION 3: الصلاة والموقع ---
-                    SettingsSection(title = stringResource(R.string.settings_section_prayer_location)) {
+                    if (R.string.settings_section_prayer_location in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_prayer_location)) {
                         CardGroup {
                             SettingsClickableRow(
                                 icon = Icons.Default.AccessTime,
@@ -300,7 +310,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    SettingsSection(title = stringResource(R.string.settings_section_privacy)) {
+                    if (R.string.settings_section_privacy in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_privacy)) {
                         CardGroup {
                             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.ui_settings_screen_4fef2ed0), style = MaterialTheme.typography.titleMedium)
@@ -311,7 +321,7 @@ fun SettingsScreen(
                     }
 
                     // --- SECTION 4: عام ---
-                    SettingsSection(title = stringResource(R.string.settings_section_general)) {
+                    if (R.string.settings_section_general in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_general)) {
                         CardGroup {
                             SettingsClickableRow(
                                 icon = Icons.Default.Share,
@@ -345,7 +355,7 @@ fun SettingsScreen(
                     }
 
                     // --- SECTION 5: الدعم وحول التطبيق ---
-                    SettingsSection(title = stringResource(R.string.settings_section_support_about)) {
+                    if (R.string.settings_section_support_about in visibleSections) SettingsSection(title = stringResource(R.string.settings_section_support_about)) {
                         CardGroup {
                             SettingsClickableRow(
                                 icon = Icons.AutoMirrored.Outlined.HelpOutline,
@@ -607,3 +617,13 @@ private fun PaletteRow(selected: com.example.designsystem.theme.IhsanPalette,
         Text(stringResource(R.string.ui_settings_screen_fa720042), style = MaterialTheme.typography.bodySmall, color = IhsanTheme.colors.textSecondary)
     }
 }
+
+private val settingsKeywords = mapOf(
+    R.string.settings_section_appearance to "حجم الخط القراءة النص الألوان اللون الثيم الوضع الداكن الليلي الفاتح النظام",
+    R.string.settings_section_notifications to "التنبيهات الإشعارات التذكيرات صوت الأذان النغمة الاهتزاز مركز التنبيهات",
+    R.string.ui_settings_screen_d76522a0 to "العربية لغة الواجهة",
+    R.string.settings_section_prayer_location to "المدينة تحديد الموقع مواقيت الأذان طريقة الحساب العصر مذهب GPS",
+    R.string.settings_section_privacy to "حفظ التخزين البيانات الخصوصية",
+    R.string.settings_section_general to "مشاركة التطبيق تقييم المتجر",
+    R.string.settings_section_support_about to "المصادر الإصدار الدعم المساعدة اقتراح مشكلة الإبلاغ"
+)

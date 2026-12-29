@@ -16,12 +16,35 @@ interface AzkarDao {
     suspend fun incrementCounterAndStat(zikrId: Long, date: String): Boolean {
         val zikr = getZikrById(zikrId) ?: return false
         val current = if (zikr.category != "تسبيح" && zikr.lastUpdatedDate != date) 0 else zikr.currentCount
-        if (zikr.targetCount != 0 && current >= zikr.targetCount) return false
+        // The tasbih counter runs in rounds, so it keeps counting past one goal.
+        if (zikr.category != "تسبيح" && zikr.targetCount != 0 && current >= zikr.targetCount) return false
         incrementZikrCount(zikrId,date)
         if (getStatByDate(date) == null) insertOrUpdateDailyStat(DailyStatEntity(date=date,totalCount=1))
         else incrementDailyTotal(date)
         return true
     }
+
+    /** Reverses one accepted tap. A count from an earlier day never lowers today's statistics. */
+    @Transaction
+    suspend fun decrementCounterAndStat(zikrId: Long, date: String): Boolean {
+        val zikr = getZikrById(zikrId) ?: return false
+        val countedToday = zikr.lastUpdatedDate == date
+        if (zikr.currentCount <= 0 || (zikr.category != "تسبيح" && !countedToday)) return false
+        decrementZikrCount(zikrId, date)
+        if (countedToday && zikr.dailyProgress > 0) decrementDailyTotal(date)
+        return true
+    }
+
+    @Query("""
+        UPDATE azkar_table
+        SET currentCount = currentCount - 1,
+            dailyProgress = CASE WHEN lastUpdatedDate = :date THEN MAX(dailyProgress - 1, 0) ELSE dailyProgress END
+        WHERE id = :zikrId AND currentCount > 0
+    """)
+    suspend fun decrementZikrCount(zikrId: Long, date: String)
+
+    @Query("UPDATE daily_stats SET totalCount = totalCount - 1 WHERE id = (SELECT MIN(id) FROM daily_stats WHERE date = :date AND totalCount > 0)")
+    suspend fun decrementDailyTotal(date: String)
 
     @Query("SELECT * FROM azkar_table ORDER BY id ASC")
     fun getAllAzkar(): Flow<List<ZikrEntity>>

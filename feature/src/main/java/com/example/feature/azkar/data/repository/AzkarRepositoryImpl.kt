@@ -52,6 +52,13 @@ class AzkarRepositoryImpl(
         } finally { incrementMutex.unlock() }
     }
 
+    override suspend fun decrementCounter(zikrId: Long): Boolean {
+        incrementMutex.lock()
+        try {
+            return dao.decrementCounterAndStat(zikrId, dateProvider.getCurrentDate())
+        } finally { incrementMutex.unlock() }
+    }
+
     override suspend fun toggleFavorite(zikrId: Long) {
         dao.toggleFavorite(zikrId)
     }

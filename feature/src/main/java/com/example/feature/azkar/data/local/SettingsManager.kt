@@ -1,6 +1,9 @@
 package com.example.feature.azkar.data.local
 
 import android.content.Context
+import com.example.feature.reminders.AzkarReminderKind
+import com.example.feature.reminders.AzkarReminderConfig
+import com.example.feature.reminders.ReminderStyle
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
@@ -29,11 +32,14 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     internal val dataStoreInternal: DataStore<Preferences> = store
 
     companion object {
+        private const val TASBIH_GOAL_PREFIX = "tasbih_goal_"
         val FONT_SIZE = floatPreferencesKey("font_size")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PRAYER_NOTIFICATIONS_ENABLED = booleanPreferencesKey("prayer_notifications_enabled")
+        private val PRAYER_NOTIFICATION_MODES =
+            androidx.datastore.preferences.core.stringSetPreferencesKey("prayer_notification_modes")
         private val PRAYER_OFFSET_KEYS = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
             .map { intPreferencesKey("prayer_offset_$it") }
         val CALCULATION_METHOD = stringPreferencesKey("calculation_method")
@@ -72,6 +78,24 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         store.edit { prefs -> PRAYER_OFFSET_KEYS.zip(values).forEach { (key, value) -> prefs[key] = value } }
     }
 
+    private val lastTasbih = longPreferencesKey("tasbih_selected_id")
+    val selectedTasbihId = store.data.map { it[lastTasbih] }
+    suspend fun selectTasbih(id: Long) {
+        store.edit { it[lastTasbih] = id }
+    }
+
+    /** Goal of one tasbih round, per dhikr id. Dhikrs without a saved goal use their own default. */
+    val tasbihGoalsFlow: Flow<Map<Long, Int>> = store.data.map { prefs ->
+        prefs.asMap().entries.mapNotNull { (key, value) ->
+            val id = key.name.takeIf { it.startsWith(TASBIH_GOAL_PREFIX) }?.removePrefix(TASBIH_GOAL_PREFIX)?.toLongOrNull()
+            if (id != null && value is Int && value > 0) id to value else null
+        }.toMap()
+    }
+    suspend fun setTasbihGoal(id: Long, goal: Int) {
+        require(goal > 0)
+        store.edit { it[intPreferencesKey(TASBIH_GOAL_PREFIX + id)] = goal }
+    }
+
     val vibrationEnabledFlow: Flow<Boolean> = store.data.map { preferences ->
         preferences[VIBRATION_ENABLED] ?: true
     }
@@ -94,7 +118,7 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
     }
 
     val calculationMethodFlow: Flow<String> = store.data.map { preferences ->
-        preferences[CALCULATION_METHOD] ?: "UMM_AL_QURA"
+        preferences[CALCULATION_METHOD] ?: "AUTO"
     }
 
     val madhabFlow: Flow<String> = store.data.map { preferences ->
@@ -103,6 +127,15 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
 
     val useAutoLocationFlow: Flow<Boolean> = store.data.map { preferences ->
         preferences[USE_AUTO_LOCATION] ?: true
+    }
+
+    val configuredManualCityFlow: Flow<String?> = store.data.map { preferences ->
+        val lat = preferences[MANUAL_LOCATION_LAT]
+        val lng = preferences[MANUAL_LOCATION_LNG]
+        preferences[MANUAL_LOCATION_CITY]?.takeIf {
+            preferences[USE_AUTO_LOCATION] == false && it.isNotBlank() &&
+                lat != null && lat in -90.0..90.0 && lng != null && lng in -180.0..180.0
+        }
     }
 
     val manualLocationCityFlow: Flow<String> = store.data.map { preferences ->
@@ -140,6 +173,12 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         preferences[PRAYER_NOTIFICATIONS_ENABLED] ?: true
     }
 
+    val prayerNotificationModesFlow: Flow<com.example.feature.prayer.domain.model.PrayerNotificationModes> =
+        store.data.map { preferences ->
+            com.example.feature.prayer.domain.model.PrayerNotificationModes
+                .fromStorage(preferences[PRAYER_NOTIFICATION_MODES].orEmpty())
+        }
+
     val morningReminderEnabledFlow = store.data.map { it[MORNING_REMINDER_ENABLED] ?: true }
     val morningReminderHourFlow = store.data.map { it[MORNING_REMINDER_HOUR] ?: 7 }
     val morningReminderMinuteFlow = store.data.map { it[MORNING_REMINDER_MINUTE] ?: 0 }
@@ -172,6 +211,13 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         store.edit { preferences ->
             preferences[THEME_MODE] = mode.name
             if (mode != ThemeMode.SYSTEM) preferences[DARK_MODE] = mode == ThemeMode.DARK
+        }
+    }
+
+    suspend fun setCalculationPreferences(method: String, madhab: String) {
+        store.edit { preferences ->
+            preferences[CALCULATION_METHOD] = method
+            preferences[MADHAB] = madhab
         }
     }
 
@@ -222,6 +268,16 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
 
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean) {
         store.edit { it[PRAYER_NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun setPrayerNotificationModes(
+        modes: com.example.feature.prayer.domain.model.PrayerNotificationModes,
+        enabled: Boolean
+    ) {
+        store.edit {
+            it[PRAYER_NOTIFICATION_MODES] = modes.toStorage()
+            it[PRAYER_NOTIFICATIONS_ENABLED] = enabled
+        }
     }
 
     suspend fun setMorningReminder(enabled: Boolean, hour: Int, minute: Int) {
@@ -276,6 +332,52 @@ class SettingsManager internal constructor(private val store: DataStore<Preferen
         store.data.map { it[reminderMinuteKey(kind)] ?: defaultMinute }
     fun reminderLastRunFlow(kind: String): Flow<Long?> =
         store.data.map { it[reminderLastRunKey(kind)] }
+
+    // Preserve implicit defaults on upgrade and on restore, including untouched reminder types.
+    suspend fun initializeReminders(freshInstall: Boolean) {
+        if (!freshInstall) return
+        store.edit { prefs ->
+            if (prefs.asMap().keys.all { it == AZKAR_SEED_VERSION }) {
+                AzkarReminderKind.entries.forEach { prefs[reminderEnabledKey(it.name)] = false }
+            }
+        }
+    }
+
+    private fun remainingKey(kind: String) = booleanPreferencesKey("reminder_only_remaining_$kind")
+    suspend fun setOnlyRemaining(kind: AzkarReminderKind, enabled: Boolean) {
+        store.edit { it[remainingKey(kind.name)] = enabled }
+    }
+
+    private fun styleKey(kind: String) = stringPreferencesKey("reminder_style_$kind")
+    private fun pauseKey(kind: String) = longPreferencesKey("reminder_pause_day_$kind")
+    private fun eventKey(kind: String) = longPreferencesKey("reminder_last_event_$kind")
+
+    fun reminderConfig(kind: AzkarReminderKind): Flow<AzkarReminderConfig> = store.data.map { prefs ->
+        val name = kind.name
+        AzkarReminderConfig(
+            prefs[reminderEnabledKey(name)] ?: kind.defaultEnabled,
+            (prefs[reminderHourKey(name)] ?: kind.defaultHour).coerceIn(0, 23),
+            (prefs[reminderMinuteKey(name)] ?: kind.defaultMinute).coerceIn(0, 59),
+            prefs[reminderLastRunKey(name)],
+            ReminderStyle.entries.find { it.name == prefs[styleKey(name)] } ?: ReminderStyle.STANDARD,
+            prefs[pauseKey(name)], prefs[eventKey(name)], prefs[remainingKey(name)] ?: false
+        )
+    }
+
+    suspend fun setReminderStyle(kind: AzkarReminderKind, style: ReminderStyle) {
+        store.edit { it[styleKey(kind.name)] = style.name }
+    }
+
+    suspend fun pauseReminder(kind: AzkarReminderKind, day: Long?) {
+        store.edit { if (day != null) it[pauseKey(kind.name)] = day else it.remove(pauseKey(kind.name)) }
+    }
+
+    suspend fun recordNotification(kind: AzkarReminderKind, event: Long, postedAt: Long) {
+        store.edit {
+            it[reminderLastRunKey(kind.name)] = postedAt
+            it[eventKey(kind.name)] = event
+        }
+    }
 
     suspend fun setReminder(kind: String, enabled: Boolean, hour: Int, minute: Int) {
         store.edit {

@@ -1,5 +1,6 @@
 package com.example.feature.tasbih.presentation
 
+import com.example.feature.azkar.domain.usecase.DecrementCounterUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.azkar.data.local.SettingsManager
@@ -21,11 +22,10 @@ class TasbihViewModel(
     private val resetCounterUseCase: ResetCounterUseCase,
     private val settingsManager: SettingsManager,
     private val userPreferences: UserPreferences,
-    private val getLast7DaysStatsUseCase: GetLast7DaysStatsUseCase? = null
+    private val getLast7DaysStatsUseCase: GetLast7DaysStatsUseCase? = null,
+    private val decrementCounterUseCase: DecrementCounterUseCase? = null
 ) : ViewModel() {
 
-    private val _selectedTasbihIndex = MutableStateFlow(0)
-    private val _isLoading = MutableStateFlow(false)
     private val _error = MutableStateFlow<String?>(null)
 
     private val statsFlow: Flow<List<DailyStat>> = flow { emitAll(getLast7DaysStatsUseCase?.currentPeriodStats() ?: flowOf(emptyList())) }
@@ -34,12 +34,12 @@ class TasbihViewModel(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<TasbihUiState> = refresh.flatMapLatest { combine(
         flow { emitAll(getAzkarUseCase()) },
-        _selectedTasbihIndex,
+        combine(settingsManager.selectedTasbihId, settingsManager.tasbihGoalsFlow) { id, goals -> id to goals },
         settingsManager.vibrationEnabledFlow,
         statsFlow, _error
-    ) { allAzkar: List<Zikr>, selectedIndex: Int, vibration: Boolean, statsList: List<DailyStat>, error: String? ->
+    ) { allAzkar: List<Zikr>, selection: Pair<Long?, Map<Long, Int>>, vibration: Boolean, statsList: List<DailyStat>, error: String? ->
         val tasbihList = allAzkar.filter { it.category == "تسبيح" }
-        val safeIndex = selectedIndex.coerceIn(0, maxOf(0, tasbihList.size - 1))
+        val safeIndex = tasbihList.indexOfFirst { it.id == selection.first }.coerceAtLeast(0)
         val today = java.time.LocalDate.now()
         val weekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
         val monthStart = today.withDayOfMonth(1)
@@ -60,7 +60,8 @@ class TasbihViewModel(
             todayCount = todayCount,
             weekCount = weekCount,
             monthCount = monthCount,
-            hijriDate = HijriDateFormatter.nowFormatted()
+            hijriDate = HijriDateFormatter.nowFormatted(),
+            goals = selection.second
         )
     }.onStart { emit(TasbihUiState(isLoading = true)) }
       .catch { error -> if (error is kotlinx.coroutines.CancellationException) throw error
@@ -88,6 +89,14 @@ class TasbihViewModel(
                     }
                 }
             }
+            is TasbihAction.OnUndo -> save {
+                if (decrementCounterUseCase?.invoke(action.tasbihId) == true) {
+                    userPreferences.incrementDailyActivityCount(DailyActivityIds.TASBEEH, -1)
+                }
+            }
+            is TasbihAction.OnRestore -> save { decrementCounterUseCase?.restore(action.tasbihId, action.total) }
+            is TasbihAction.OnSetGoal -> save { settingsManager.setTasbihGoal(action.tasbihId, action.goal) }
+            TasbihAction.OnErrorShown -> _error.value = null
             is TasbihAction.OnReset -> {
                 viewModelScope.launch {
                     try {
@@ -99,7 +108,11 @@ class TasbihViewModel(
                 }
             }
             is TasbihAction.OnSelectTasbih -> {
-                _selectedTasbihIndex.value = action.index
+                val id = uiState.value.tasbihList.getOrNull(action.index)?.id ?: return
+                viewModelScope.launch {
+                    try { settingsManager.selectTasbih(id) }
+                    catch (e: java.io.IOException) { _error.value = "تعذّر حفظ الذكر المختار" }
+                }
             }
             TasbihAction.OnToggleVibration -> {
                 viewModelScope.launch {
@@ -107,6 +120,16 @@ class TasbihViewModel(
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                     catch (error: Exception) { _error.value = "تعذر حفظ إعداد الاهتزاز" }
                 }
+            }
+        }
+    }
+
+    private fun save(write: suspend () -> Unit) {
+        viewModelScope.launch {
+            try { write() }
+            catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _error.value = "تعذر حفظ التسبيح؛ أعد المحاولة"
             }
         }
     }

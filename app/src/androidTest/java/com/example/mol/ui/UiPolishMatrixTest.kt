@@ -78,10 +78,8 @@ class UiPolishMatrixTest {
                 }
                 val name = "${width}_${if (dark) "dark" else "light"}_${scale}_$page"
                 if (page == 1) {
-                    // Assert the rendered row placement, including fractional pixel rounding.
-                    val quranTop = compose.onNodeWithText("القرآن").fetchSemanticsNode().boundsInRoot.top
-                    val qiblaTop = compose.onNodeWithText("القبلة").fetchSemanticsNode().boundsInRoot.top
-                    assertEquals("Reference phone services must use three columns", quranTop, qiblaTop, 1f)
+                    compose.onNodeWithText("القبلة").assertIsDisplayed()
+                    compose.onNodeWithText("كل الخدمات").assertIsDisplayed()
                 }
                 capture(output, "${name}_top")
                 // Text layout, rather than source-code shape, detects actual Arabic clipping.
@@ -122,9 +120,10 @@ class UiPolishMatrixTest {
                     }
                 }
                 if (page == 1) {
-                    compose.onNodeWithText("عرض الكل").performScrollTo().performClick()
-                    compose.onNodeWithText("الأسماء الحسنى").performScrollTo().performClick()
-                    compose.runOnIdle { assertEquals("asma", selectedRoute) }
+                    compose.onNodeWithText("القبلة").performScrollTo().performClick()
+                    compose.runOnIdle { assertEquals("qibla", selectedRoute) }
+                    compose.onNodeWithText("كل الخدمات").performScrollTo().performClick()
+                    compose.runOnIdle { assertEquals("all", selectedRoute) }
                 }
             }
         }
@@ -141,9 +140,11 @@ class UiPolishMatrixTest {
         Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
             IhsanBottomNavigation(listOf(
                 IhsanBottomNavDestination("الرئيسية", Icons.Outlined.Home, Icons.Default.Home),
-                IhsanBottomNavDestination("إحسان", Icons.Outlined.FavoriteBorder, Icons.Default.Favorite),
+                IhsanBottomNavDestination("القرآن", Icons.Outlined.FavoriteBorder, Icons.Default.Favorite),
+                IhsanBottomNavDestination("الصلاة", Icons.Outlined.FavoriteBorder, Icons.Default.Favorite),
+                IhsanBottomNavDestination("الأذكار", Icons.Outlined.FavoriteBorder, Icons.Default.Favorite),
                 IhsanBottomNavDestination("حسابي", Icons.Outlined.Person, Icons.Default.Person)
-            ), if (page >= 4) 2 else if (page >= 2) 1 else 0, {},
+            ), if (page >= 4) 4 else 0, {},
                 Modifier.fillMaxWidth().heightIn(min = 60.dp * scale).navigationBarsPadding())
         }) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
@@ -159,7 +160,7 @@ class UiPolishMatrixTest {
                             HomeDiscoverServicesGrid({ selectedRoute = it })
                         }
                     }
-                    1 -> HomeDiscoverServicesGrid({ selectedRoute = it }, Modifier.padding(16.dp))
+                    1 -> HomeDiscoverServicesGrid({ selectedRoute = it }, Modifier.padding(16.dp)) { selectedRoute = "all" }
                     2, 3 -> {
                         EhsanHeaderBanner("حلب", "الأربعاء، ٢٦ ربيع الآخر ١٤٤٨")
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

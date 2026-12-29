@@ -1,5 +1,6 @@
 package com.example.feature.quran.domain.repository
 
+import com.example.feature.quran.domain.model.RecitationPosition
 import com.example.feature.quran.domain.model.Surah
 import com.example.feature.quran.domain.model.Verse
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,7 @@ interface QuranRepository {
     suspend fun getAyahBySurahAndVerse(surahId: Int, verseNumber: Int): Verse?
 
     suspend fun saveLastRead(surahId: Int, ayahNumber: Int)
+    suspend fun saveLastRecitation(position: RecitationPosition)
     fun observeLastRead(): Flow<Pair<Int, Int>?>
     suspend fun getKhatmaProgress(): Float
 

@@ -81,13 +81,12 @@ fun IhsanIconContainer(icon: ImageVector, modifier: Modifier = Modifier, descrip
 
 @Composable
 fun IhsanServiceCard(title: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val isDark = IhsanTheme.isDark
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 104.dp),
         shape = RoundedCornerShape(18.dp),
-        color = if (isDark) IhsanTheme.colors.surfaceElevated else Color.White,
-        border = BorderStroke(1.dp, if (isDark) IhsanTheme.colors.borderSubtle else Color(0xFFF0F0F0))
+        color = IhsanTheme.colors.surfaceElevated,
+        border = BorderStroke(1.dp, IhsanTheme.colors.borderSubtle)
     ) {
         Column(
             Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
@@ -97,14 +96,14 @@ fun IhsanServiceCard(title: String, icon: ImageVector, onClick: () -> Unit, modi
             Surface(
                 modifier = Modifier.size(46.dp),
                 shape = RoundedCornerShape(14.dp),
-                color = if (isDark) Color(0xFF1E302C) else Color(0xFFEDF4FA)
+                color = IhsanTheme.colors.accentContent.copy(alpha = .09f)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
-                        tint = if (isDark) Color(0xFF6ED9C5) else Color(0xFF2C6D9E)
+                        tint = IhsanTheme.colors.accentContent
                     )
                 }
             }
@@ -113,7 +112,8 @@ fun IhsanServiceCard(title: String, icon: ImageVector, onClick: () -> Unit, modi
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 textAlign = TextAlign.Center,
                 color = IhsanTheme.colors.textPrimary,
-                maxLines = 1
+                maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }

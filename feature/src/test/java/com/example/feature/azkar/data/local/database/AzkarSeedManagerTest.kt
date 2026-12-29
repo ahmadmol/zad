@@ -264,6 +264,12 @@ private class FakeAzkarDao(initial: List<ZikrEntity>) : AzkarDao {
         }
     }
 
+    override suspend fun decrementZikrCount(zikrId: Long, date: String) {
+        rows.value = rows.value.map { if (it.id == zikrId && it.currentCount > 0) it.copy(currentCount = it.currentCount - 1) else it }
+    }
+
+    override suspend fun decrementDailyTotal(date: String) = Unit
+
     override suspend fun resetZikrCount(zikrId: Long) {
         rows.value = rows.value.map { if (it.id == zikrId) it.copy(currentCount = 0) else it }
     }

@@ -48,6 +48,7 @@ data class HomeDashboardUiState(
                 nextPrayerTimeLeft = prayerContent?.remainingLabel.orEmpty(),
                 nextPrayerTimeLabel = prayerContent?.nextPrayerTimeLabel.orEmpty(),
                 nextPrayerEpochMillis = prayerContent?.nextPrayerEpochMillis,
+                prayerDate = prayerContent?.prayerDate,
                 prayerProgress = prayerContent?.progress ?: 0f,
                 allPrayers = prayerContent?.prayers?.map {
                     PrayerTime(
@@ -120,6 +121,7 @@ data class HomeDashboardData(
     val nextPrayerTimeLeft: String = "",
     val nextPrayerTimeLabel: String = "",
     val nextPrayerEpochMillis: Long? = null,
+    val prayerDate: java.time.LocalDate? = null,
     val prayerProgress: Float = 0f,
     val allPrayers: List<PrayerTime> = emptyList(),
     val dailyVerse: String = "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ",

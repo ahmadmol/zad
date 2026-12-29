@@ -50,6 +50,8 @@ class Batch05RecoveryTest {
   val get=mockk<GetAzkarUseCase>();every { get() } returns flowOf(emptyList())
   val increment=mockk<IncrementCounterUseCase>();coEvery { increment(any()) } throws IOException()
   val settings=mockk<SettingsManager>();every { settings.vibrationEnabledFlow } returns flowOf(false)
+  every { settings.selectedTasbihId } returns flowOf(null)
+  every { settings.tasbihGoalsFlow } returns flowOf(emptyMap())
   val vm=TasbihViewModel(get,increment,mockk<ResetCounterUseCase>(),settings,mockk<UserPreferences>())
   val job=backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
   runCurrent();vm.onAction(TasbihAction.OnIncrement(1));runCurrent();assertNotNull(vm.uiState.value.error)

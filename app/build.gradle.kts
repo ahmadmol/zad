@@ -7,6 +7,13 @@ plugins {
 }
 
 val physicalQa = providers.gradleProperty("ihsanPhysicalQa").orNull == "true"
+val releaseVersion = Properties().apply {
+    rootProject.file("version.properties").inputStream().use(::load)
+}
+val buildId = providers.environmentVariable("IHSAN_BUILD_ID")
+    .orElse(providers.environmentVariable("GITHUB_SHA"))
+    .map { it.take(16).filter { char -> char.isLetterOrDigit() || char == '-' } }
+    .orElse("local")
 
 android {
     namespace = "com.example.mol"
@@ -22,8 +29,8 @@ android {
         }
         minSdk = 25
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersion.getProperty("versionCode").toInt()
+        versionName = "${releaseVersion.getProperty("versionName")}+${buildId.get()}"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -88,6 +95,13 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions.managedDevices.localDevices {
+        create("ihsanSmokeApi34") {
+            device = "Pixel 2"
+            apiLevel = 34
+            systemImageSource = "google"
+        }
     }
 }
 

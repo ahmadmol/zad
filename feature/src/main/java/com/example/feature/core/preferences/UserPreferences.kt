@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.feature.prayer.domain.model.PrayerLocation
+import com.example.feature.quran.domain.model.RecitationPosition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,6 +18,8 @@ private val Context.dataStore by preferencesDataStore(name = "user_preferences")
 class UserPreferences internal constructor(private val store: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>, private val clock: java.time.Clock?) {
     internal constructor(store: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>) : this(store, null)
     constructor(context: Context) : this(context.dataStore, null)
+
+    internal val dataStoreInternal: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> = store
 
     // Additive versioned key in the existing store. All historical keys and Room 11 stay intact.
     private val goalLedgerKey = stringPreferencesKey("personal_daily_goals_v1")
@@ -45,6 +49,27 @@ class UserPreferences internal constructor(private val store: androidx.datastore
 
 
 
+    private val shortcutsKey = stringPreferencesKey("home_shortcuts_v1")
+    val homeShortcuts: Flow<List<String>> = store.data.map { prefs ->
+        prefs[shortcutsKey].orEmpty().split(',').filter(String::isNotBlank).distinct().take(6)
+    }
+
+    suspend fun toggleHomeShortcut(route: String): Boolean {
+        require(route.isNotBlank() && ',' !in route)
+        var changed = false
+        store.edit { prefs ->
+            val routes = prefs[shortcutsKey].orEmpty().split(',').filter(String::isNotBlank).distinct()
+            val updated = when {
+                route in routes -> routes - route
+                routes.size < 6 -> routes + route
+                else -> return@edit
+            }
+            prefs[shortcutsKey] = updated.joinToString(",")
+            changed = true
+        }
+        return changed
+    }
+
     val userName: Flow<String> = store.data
         .map { it[KEY_USER_NAME] ?: DEFAULT_USER_NAME }
 
@@ -69,11 +94,22 @@ class UserPreferences internal constructor(private val store: androidx.datastore
             DailyActivityIds.ALL.associateWith { prefs[keyForActivity(it)] ?: 0 }
     }
 
-    val userLatitude: Flow<Double?> = store.data
-        .map { it[KEY_LATITUDE] }
+    val lastRecitationPosition: Flow<RecitationPosition?> = store.data.map { prefs ->
+        val surah = prefs[KEY_RECITATION_SURAH]
+        val ayah = prefs[KEY_RECITATION_AYAH]
+        val reader = prefs[KEY_RECITATION_READER]
+        if (surah != null && surah in 1..114 && ayah != null && ayah > 0 && !reader.isNullOrBlank()) {
+            RecitationPosition(surah, ayah, reader)
+        } else null
+    }
 
-    val userLongitude: Flow<Double?> = store.data
-        .map { it[KEY_LONGITUDE] }
+    val savedPrayerLocation: Flow<PrayerLocation?> = store.data.map { prefs ->
+        val latitude = prefs[KEY_LATITUDE]
+        val longitude = prefs[KEY_LONGITUDE]
+        if (latitude != null && latitude in -90.0..90.0 && longitude != null && longitude in -180.0..180.0) {
+            PrayerLocation(latitude, longitude, "موقع محفوظ", prefs[KEY_LOCATION_ZONE])
+        } else null
+    }
 
     val adhanSoundUri: Flow<String?> = store.data
         .map { it[KEY_ADHAN_SOUND_URI] }
@@ -252,10 +288,19 @@ class UserPreferences internal constructor(private val store: androidx.datastore
         }
     }
 
-    suspend fun saveLocation(latitude: Double, longitude: Double) {
+    suspend fun saveLastRecitation(position: RecitationPosition) {
+        store.edit { prefs ->
+            prefs[KEY_RECITATION_SURAH] = position.surahId
+            prefs[KEY_RECITATION_AYAH] = position.verseNumber
+            prefs[KEY_RECITATION_READER] = position.readerId
+        }
+    }
+
+    suspend fun saveLocation(latitude: Double, longitude: Double, timeZoneId: String? = null) {
         store.edit { prefs ->
             prefs[KEY_LATITUDE] = latitude
             prefs[KEY_LONGITUDE] = longitude
+            if (timeZoneId != null) prefs[KEY_LOCATION_ZONE] = timeZoneId else prefs.remove(KEY_LOCATION_ZONE)
         }
     }
 
@@ -321,8 +366,12 @@ class UserPreferences internal constructor(private val store: androidx.datastore
         val KEY_HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
         val KEY_LAST_READ_SURAH_ID = intPreferencesKey("last_read_surah_id")
         val KEY_LAST_READ_AYAH_NUMBER = intPreferencesKey("last_read_ayah_number")
+        val KEY_RECITATION_SURAH = intPreferencesKey("last_recitation_surah_id")
+        val KEY_RECITATION_AYAH = intPreferencesKey("last_recitation_ayah_number")
+        val KEY_RECITATION_READER = stringPreferencesKey("last_recitation_reader_id")
         val KEY_LATITUDE = doublePreferencesKey("user_latitude")
         val KEY_LONGITUDE = doublePreferencesKey("user_longitude")
+        val KEY_LOCATION_ZONE = stringPreferencesKey("user_location_timezone")
         val KEY_ADHAN_SOUND_URI = stringPreferencesKey("adhan_sound_uri")
         val KEY_FAVORITE_ASMA_IDS = stringSetPreferencesKey("favorite_asma_ids")
         val KEY_DAILY_ACTIVITY_DATE = stringPreferencesKey("daily_activity_date")

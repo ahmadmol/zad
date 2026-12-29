@@ -28,6 +28,7 @@ import com.example.feature.quran.domain.model.RecitationPosition
 import com.example.feature.quran.domain.repository.QuranRepository
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 
 class AudioPlayerHandler(context: Context, private val repository: QuranRepository? = null) {
 
@@ -165,7 +166,13 @@ class AudioPlayerHandler(context: Context, private val repository: QuranReposito
                 QuranAudioSourceResolver.remoteUrl(position.readerId, position.surahId, position.verseNumber))
         }
         val accepted = playAyah(url, position)
-        if (accepted) repo.saveLastRead(position.surahId, position.verseNumber)
+        if (accepted) {
+            try {
+                repo.saveLastRecitation(position)
+            } catch (_: IOException) {
+                android.util.Log.w("QuranPlayback", "recitation_position_save_failed")
+            }
+        }
         accepted
     }
 

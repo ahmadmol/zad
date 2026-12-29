@@ -41,6 +41,9 @@ class PrayerNotificationReceiver : BroadcastReceiver() {
                     DeliveryDecision.Deliver -> Unit
                 }
                 if (!settingsManager.prayerNotificationsEnabledFlow.first()) return@launch
+                if (alarm.kind == PrayerAlarmKind.EXACT &&
+                    settingsManager.prayerNotificationModesFlow.first().isMuted(alarm.prayerName)
+                ) return@launch
                 val previous = alarm.previousPrayer
                 val previousDate = alarm.previousPrayerDateEpochDay
                 if (alarm.kind == PrayerAlarmKind.PRE_PRAYER && previous != null && previousDate != null) {
@@ -68,7 +71,8 @@ class PrayerNotificationReceiver : BroadcastReceiver() {
                     message = alarm.message,
                     soundType = soundType,
                     customAdhanUri = customAdhanUri,
-                    notificationId = alarm.stableId
+                    notificationId = alarm.stableId,
+                    showAdhanDua = alarm.kind == PrayerAlarmKind.EXACT && alarm.prayerName.isNotifiable
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled

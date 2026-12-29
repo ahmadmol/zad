@@ -13,7 +13,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import android.hardware.SensorManager
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -133,17 +134,65 @@ class QiblaOfflineFirstStateTest {
         harness.viewModel.setCompassActive(true)
         runCurrent()
 
+        harness.rotations.emit(bearing)
+        runCurrent()
+        assertFalse(harness.viewModel.uiState.value.isAligned)
+        harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
+        runCurrent()
+        repeat(3) {
+            harness.rotations.emit(bearing + 2f)
+            runCurrent()
+            assertFalse(harness.viewModel.uiState.value.isAligned)
+            advanceTimeBy(500)
+        }
         harness.rotations.emit(bearing + 2f)
         runCurrent()
         assertTrue(harness.viewModel.uiState.value.isAligned)
-
         harness.rotations.emit(bearing + 6f)
+        runCurrent()
+        assertTrue(harness.viewModel.uiState.value.isAligned)
+
+        harness.rotations.emit(bearing + 8f)
         runCurrent()
         assertFalse(harness.viewModel.uiState.value.isAligned)
         harness.viewModel.setCompassActive(false)
         harness.rotations.emit(bearing)
         runCurrent()
         assertFalse(harness.viewModel.uiState.value.isAligned)
+    }
+
+    @Test
+    fun `low accuracy, stalled samples and unavailable location revoke confirmation`() = qiblaTest(
+        PrayerLocationState.Available(ALEPPO, PrayerLocationSource.Saved)
+    ) { harness ->
+        val vm = harness.viewModel
+        vm.setCompassActive(true)
+        runCurrent()
+        suspend fun align() {
+            harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+            runCurrent()
+            repeat(4) {
+                harness.rotations.emit(vm.uiState.value.qiblaAngle)
+                runCurrent()
+                advanceTimeBy(500)
+            }
+            assertTrue(vm.uiState.value.isAligned)
+        }
+        align()
+        harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_LOW
+        runCurrent()
+        assertFalse(vm.uiState.value.isAligned)
+        assertFalse(vm.uiState.value.hasFreshHeading)
+        align()
+        advanceTimeBy(1001)
+        runCurrent()
+        assertFalse(vm.uiState.value.isAligned)
+        align()
+        harness.repository.locations.value = PrayerLocationState.Unavailable(PrayerLocationUnavailableReason.STALE_LOCATION)
+        runCurrent()
+        assertFalse(vm.uiState.value.isAligned)
+        assertTrue(vm.uiState.value.hasCalculatedBearing)
+        vm.setCompassActive(false)
     }
 
     @Test
@@ -158,12 +207,15 @@ class QiblaOfflineFirstStateTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val rotations = MutableSharedFlow<Float>(extraBufferCapacity = 1)
+            val accuracy = MutableStateFlow(SensorManager.SENSOR_STATUS_UNRELIABLE)
             val manager = mockk<QiblaManager>(relaxed = true) {
                 every { getRotationFlow() } returns rotations
-                every { getAccuracyFlow() } returns emptyFlow()
+                every { hasCompassSensors } returns true
+                every { getAccuracyFlow() } returns accuracy
             }
             val repository = FakeLocationRepository(initialLocation)
-            val harness = Harness(QiblaViewModel(manager, repository), repository, rotations)
+            val harness = Harness(QiblaViewModel(manager, repository), repository, rotations, accuracy)
+            harness.viewModel.elapsedMillis = { testScheduler.currentTime }
             runCurrent()
             block(harness)
         } finally {
@@ -174,7 +226,8 @@ class QiblaOfflineFirstStateTest {
     private data class Harness(
         val viewModel: QiblaViewModel,
         val repository: FakeLocationRepository,
-        val rotations: MutableSharedFlow<Float>
+        val rotations: MutableSharedFlow<Float>,
+        val accuracy: MutableStateFlow<Int>
     )
 
     private class FakeLocationRepository(initial: PrayerLocationState) : PrayerLocationRepository {

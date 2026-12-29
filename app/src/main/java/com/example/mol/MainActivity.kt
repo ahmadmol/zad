@@ -1,6 +1,9 @@
 package com.example.mol
 
 import android.content.Intent
+import com.example.feature.reminders.ReminderNotifications
+import com.example.mol.navigation.ReminderOpenRequest
+import com.example.mol.navigation.reminderRoute
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,9 +25,26 @@ class MainActivity : ComponentActivity() {
     private var startupResolved = false
     private var routeResolved by androidx.compose.runtime.mutableStateOf(false)
     private var widgetRequest by androidx.compose.runtime.mutableStateOf<com.example.mol.widget.WidgetOpenRequest?>(null)
-    private fun readWidgetIntent(intent: Intent?) {
+    private var reminderRequest by androidx.compose.runtime.mutableStateOf<ReminderOpenRequest?>(null)
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("pending_reminder", reminderRequest != null)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun readOpenIntent(intent: Intent?) {
+        if (intent?.action == ReminderNotifications.OPEN) {
+            val route = reminderRoute(
+                intent.getStringExtra(ReminderNotifications.TARGET),
+                intent.getLongExtra(ReminderNotifications.DUA_ID, -1L)
+            ) ?: return
+            widgetRequest = null
+            reminderRequest = ReminderOpenRequest(android.os.SystemClock.elapsedRealtimeNanos(), route)
+            return
+        }
         val action = intent?.action
         if (action == com.example.mol.widget.WIDGET_OPEN_PRAYER || action == com.example.mol.widget.WIDGET_CONTINUE_QURAN) {
+            reminderRequest = null
             widgetRequest = com.example.mol.widget.WidgetOpenRequest(android.os.SystemClock.elapsedRealtimeNanos(), action)
         }
     }
@@ -48,7 +68,7 @@ class MainActivity : ComponentActivity() {
         }
         maybeTriggerDebugAdhanTest(intent)
         // After process death the system redelivers the launch intent; the restored back stack already holds it.
-        if (savedInstanceState == null) readWidgetIntent(intent)
+        if (savedInstanceState == null || savedInstanceState.getBoolean("pending_reminder")) readOpenIntent(intent)
         setContent {
             val settingsViewModel: SettingsViewModel = koinViewModel()
             val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -66,7 +86,13 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen(onStartupResolved = { routeResolved = true }, widgetRequest = widgetRequest, onWidgetConsumed = { widgetRequest = null; intent.action = Intent.ACTION_MAIN })
+                    MainScreen(
+                        onStartupResolved = { routeResolved = true },
+                        widgetRequest = widgetRequest,
+                        onWidgetConsumed = { widgetRequest = null; intent.action = Intent.ACTION_MAIN },
+                        reminderRequest = reminderRequest,
+                        onReminderConsumed = { reminderRequest = null; intent.action = Intent.ACTION_MAIN }
+                    )
                 }
             }
         }
@@ -76,7 +102,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         maybeTriggerDebugAdhanTest(intent)
-        readWidgetIntent(intent)
+        readOpenIntent(intent)
     }
 
     /**

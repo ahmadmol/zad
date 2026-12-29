@@ -1,5 +1,7 @@
 package com.example.mol.di
 
+import com.example.feature.core.backup.BackupViewModel
+import com.example.feature.ehsan.presentation.ContributionsViewModel
 import com.example.feature.asma.presentation.AsmaViewModel
 import com.example.feature.azkar.presentation.AzkarViewModel
 import com.example.feature.duas.presentation.DuaViewModel
@@ -42,6 +44,8 @@ val viewModelModule = module {
     viewModelOf(::AddEhsanViewModel)
     viewModelOf(::IhsanDetailsViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::ContributionsViewModel)
+    viewModelOf(::BackupViewModel)
     viewModelOf(::EditProfileViewModel)
     viewModelOf(::AuthViewModel)
 }

@@ -42,7 +42,7 @@ class ProfileReferenceUiBoundaryTest {
     }
 
     @Test
-    fun `main screen shows bottom bar on Home Ehsan and Profile roots`() {
+    fun `main screen shows bottom bar on its roots and profile opens contributions`() {
         val main = File(
             repoRoot,
             "app/src/main/java/com/example/mol/ui/MainScreen.kt"
@@ -52,7 +52,8 @@ class ProfileReferenceUiBoundaryTest {
             "app/src/main/java/com/example/mol/navigation/BottomBarDestination.kt"
         ).readText()
         assertTrue(main.contains("Screen.Home"))
-        assertTrue(main.contains("Screen.Donations"))
+        assertFalse(main.contains("Screen.Donations"))
+        assertTrue(File(repoRoot, "feature/src/main/java/com/example/feature/profile/ProfileScreen.kt").readText().contains("onOpenContributions"))
         assertTrue(main.contains("Screen.Profile"))
         assertTrue(main.contains("polish_nav_profile"))
         assertTrue(main.contains("resolveBottomBarDestination"))

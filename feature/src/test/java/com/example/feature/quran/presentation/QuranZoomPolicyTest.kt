@@ -21,6 +21,15 @@ class QuranZoomPolicyTest {
         assertEquals(anchor, QuranZoomPolicy.anchorAfterZoomCommit(anchor))
     }
 
+    @Test fun zoomCannotDisableBothPagingAndControls() {
+        listOf(20f, 28f, 28.5f, 28.51f, 28.6f, 29f, 48f).forEach { font ->
+            assertEquals(font <= 28.5f, QuranZoomPolicy.canSwipe(font))
+            assertEquals(font != 28f, QuranZoomPolicy.showControls(font))
+            assertTrue(QuranZoomPolicy.canSwipe(font) || QuranZoomPolicy.showControls(font))
+            assertEquals(!QuranZoomPolicy.canSwipe(font), QuranZoomPolicy.blocksHorizontalPaging(font / 28f, 1))
+        }
+    }
+
     @Test fun `one finger at the fitted size does not block the horizontal pager`() {
         assertFalse(QuranZoomPolicy.blocksHorizontalPaging(1f, 1))
         assertTrue(QuranZoomPolicy.blocksHorizontalPaging(1f, 2))

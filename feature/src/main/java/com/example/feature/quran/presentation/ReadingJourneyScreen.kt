@@ -40,6 +40,20 @@ internal fun readPageAnchors(context: android.content.Context): List<Pair<Int, I
     return (0 until array.length()).map { index -> array.getJSONArray(index).let { it.getInt(0) to it.getInt(1) } }
 }
 
+/** Mushaf page (1..604) of an ayah, from the same index. */
+internal fun List<Pair<Int, Int>>.pageNumberFor(surahId: Int, ayahNumber: Int): Int =
+    (indexOfLast { (s, a) -> s < surahId || (s == surahId && a <= ayahNumber) } + 1).coerceIn(1, 604)
+
+/** The page index read once off the main thread; null until it is ready. */
+@Composable
+internal fun rememberPageAnchors(): List<Pair<Int, Int>>? {
+    val context = LocalContext.current.applicationContext
+    val anchors by androidx.compose.runtime.produceState<List<Pair<Int, Int>>?>(null, context) {
+        value = withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { readPageAnchors(context) }.getOrNull() }
+    }
+    return anchors
+}
+
 @Composable
 fun ReadingJourneyScreen(onBack: () -> Unit, onRead: (Int, Int) -> Unit,
     initialSurah: Int = 0, initialAyah: Int = 0, initialTab: Int = 0,

@@ -147,7 +147,8 @@ class ReconcilePrayerScheduleUseCase(
         val policy = PrayerSchedulePolicy(
             includeSunrise = true,
             prePrayerMinutes = settings.prePrayerNotificationMinutes,
-            iqamahMinutes = settings.iqamahNotificationMinutes
+            iqamahMinutes = settings.iqamahNotificationMinutes,
+            modes = settings.notificationModes
         )
         val fingerprint = PrayerScheduleBuilder.settingsFingerprint(
             method = settings.method.name,

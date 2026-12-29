@@ -8,7 +8,7 @@ import com.example.feature.asma.domain.util.AsmaTodayResolver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
+import com.example.feature.core.search.ArabicSearch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -32,10 +32,7 @@ class AsmaViewModel @JvmOverloads constructor(
                 repository.loadAsma()
                 repository.getAllAsma().collect { names ->
                     _uiState.update { state ->
-                        val selected = names.find { it.id == (state.selectedName?.id ?: handle.get<Int>("selected")) }
-                            ?: AsmaTodayResolver.selectDailyName(names) ?: names.firstOrNull()
-                        state.copy(asmaList = names, visibleAsmaList = if (state.showFavoritesOnly) names.filter { it.isFavorite } else names,
-                            searchResults = filterNames(names, state.searchQuery), selectedName = selected, isLoading = false, error = null)
+                        state.copy(asmaList = names, isLoading = false, error = null).withVisibleNames()
                     }
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
@@ -61,7 +58,7 @@ class AsmaViewModel @JvmOverloads constructor(
             is AsmaAction.OnSearchQueryChange -> {
                 val query = action.query
                 handle["query"] = query
-                val filtered = filterNames(_uiState.value.asmaList, query)
+                val filtered = filterNames(_uiState.value.visibleAsmaList, query)
                 _uiState.update {
                     it.copy(
                         searchQuery = query,
@@ -69,30 +66,8 @@ class AsmaViewModel @JvmOverloads constructor(
                     )
                 }
             }
-            AsmaAction.OnSelectNext -> {
-                val list = _uiState.value.asmaList
-                if (list.isNotEmpty()) {
-                    val current = _uiState.value.selectedName
-                    val currentIndex = list.indexOfFirst { it.id == current?.id }
-                    val nextIndex = if (currentIndex != -1) (currentIndex + 1) % list.size else 0
-                    val nextName = list[nextIndex]
-                    handle["selected"] = nextName.id
-                    _uiState.update { it.copy(selectedName = nextName) }
-                }
-            }
-            AsmaAction.OnSelectPrevious -> {
-                val list = _uiState.value.asmaList
-                if (list.isNotEmpty()) {
-                    val current = _uiState.value.selectedName
-                    val currentIndex = list.indexOfFirst { it.id == current?.id }
-                    val prevIndex = if (currentIndex != -1) {
-                        (currentIndex - 1 + list.size) % list.size
-                    } else 0
-                    val prevName = list[prevIndex]
-                    handle["selected"] = prevName.id
-                    _uiState.update { it.copy(selectedName = prevName) }
-                }
-            }
+            AsmaAction.OnSelectNext -> moveSelection(1)
+            AsmaAction.OnSelectPrevious -> moveSelection(-1)
             is AsmaAction.OnToggleFavorite -> {
                 viewModelScope.launch {
                     try { repository.toggleFavorite(action.id) }
@@ -102,17 +77,7 @@ class AsmaViewModel @JvmOverloads constructor(
             }
             is AsmaAction.OnToggleFavoritesOnly -> {
                 handle["favorites"] = action.show
-                val visibleAsmaList = if (action.show) {
-                    _uiState.value.asmaList.filter { it.isFavorite }
-                } else {
-                    _uiState.value.asmaList
-                }
-                _uiState.update {
-                    it.copy(
-                        showFavoritesOnly = action.show,
-                        visibleAsmaList = visibleAsmaList
-                    )
-                }
+                _uiState.update { it.copy(showFavoritesOnly = action.show).withVisibleNames() }
             }
             AsmaAction.OnOpenDetails -> {
                 _uiState.update { it.copy(isDetailsOpen = true) }
@@ -123,24 +88,33 @@ class AsmaViewModel @JvmOverloads constructor(
         }
     }
 
-    private fun filterNames(list: List<AllahName>, query: String): List<AllahName> {
-        if (query.isBlank() || com.example.feature.core.search.ArabicSearch.key(query).isBlank()) return emptyList()
-        val cleanQuery = normalizeArabic(query.trim())
-        return list.filter { item ->
-            normalizeArabic(item.name).contains(cleanQuery, ignoreCase = true) ||
-                    normalizeArabic(item.explanation).contains(cleanQuery, ignoreCase = true) ||
-                    item.transliteration.contains(query.trim(), ignoreCase = true) ||
-                    item.meaning.contains(query.trim(), ignoreCase = true)
-        }
+    private fun AsmaUiState.withVisibleNames(): AsmaUiState {
+        val visible = if (showFavoritesOnly) asmaList.filter { it.isFavorite } else asmaList
+        val preferred = selectedName?.id ?: handle.get<Int>("selected")
+        val selected = visible.find { it.id == preferred }
+            ?: AsmaTodayResolver.selectDailyName(visible) ?: visible.firstOrNull()
+        return copy(visibleAsmaList = visible, selectedName = selected,
+            isDetailsOpen = isDetailsOpen && selected?.id == preferred && selected != null,
+            searchResults = filterNames(visible, searchQuery))
     }
 
-    private fun normalizeArabic(text: String): String {
-        return text
-            .replace(Regex("[\u064B-\u0652]"), "")
-            .replace("أ", "ا")
-            .replace("إ", "ا")
-            .replace("آ", "ا")
-            .replace("ة", "ه")
-            .replace("ى", "ي")
+    private fun moveSelection(step: Int) {
+        val state = _uiState.value
+        val names = state.visibleAsmaList
+        if (names.isEmpty()) return
+        val index = names.indexOfFirst { it.id == state.selectedName?.id }
+        val selected = names[if (index < 0) 0 else (index + step + names.size) % names.size]
+        handle["selected"] = selected.id
+        _uiState.update { it.copy(selectedName = selected) }
+    }
+
+    private fun filterNames(list: List<AllahName>, query: String): List<AllahName> {
+        val key = ArabicSearch.key(query)
+        if (key.isBlank()) return emptyList()
+        val id = key.toIntOrNull()
+        return list.filter { item ->
+            if (id != null) item.id == id
+            else ArabicSearch.matches(listOf(item.name, item.explanation, item.transliteration, item.meaning).joinToString(" "), key)
+        }
     }
 }

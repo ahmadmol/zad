@@ -1,25 +1,27 @@
 package com.example.feature.dashboard
 
-import com.example.feature.dashboard.presentation.components.serviceGridColumns
+import com.example.feature.dashboard.presentation.components.ihsanServices
+import com.example.feature.dashboard.presentation.components.matchingServices
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** The services page is a searchable list; these cover what the list is built from. */
 class ServiceGridLayoutTest {
-    @Test fun `regular phone shows three columns but narrow windows keep readable tiles`() {
-        assertEquals(3, serviceGridColumns(328f, 1f))
-        assertEquals(2, serviceGridColumns(240f, 1f))
-        assertEquals(1, serviceGridColumns(160f, 1f))
+    @Test fun `an empty search lists every service once`() {
+        assertEquals(ihsanServices, matchingServices(""))
+        assertEquals(ihsanServices.size, ihsanServices.distinctBy { it.route }.size)
     }
 
-    @Test fun `large Arabic text gets additional space per tile`() {
-        assertEquals(2, serviceGridColumns(328f, 1.3f))
-        assertEquals(1, serviceGridColumns(328f, 2f))
-        assertEquals(3, serviceGridColumns(720f, 2f))
+    @Test fun `services of one group stay together so each group has one title`() {
+        val groups = ihsanServices.map { it.group }
+        assertEquals(groups.distinct().size, groups.zipWithNext().count { (a, b) -> a != b } + 1)
     }
 
-    @Test fun `extreme window sizes always retain a usable column count`() {
-        assertEquals(1, serviceGridColumns(0f, 3f))
-        assertEquals(3, serviceGridColumns(2000f, 1f))
-        assertEquals(3, serviceGridColumns(328f, .85f))
+    @Test fun `contributions are found by their old and new names`() {
+        listOf("مساهماتي", "مجتمع إحسان", "صدقه").forEach { query ->
+            assertTrue(query, matchingServices(query).any { it.route == "donations" })
+        }
+        assertTrue(matchingServices("كلمة غير موجودة").isEmpty())
     }
 }

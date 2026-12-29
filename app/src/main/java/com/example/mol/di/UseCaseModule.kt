@@ -1,5 +1,6 @@
 package com.example.mol.di
 
+import com.example.feature.azkar.domain.usecase.DecrementCounterUseCase
 import com.example.feature.asma.domain.usecase.GetAsmaUseCase
 import com.example.feature.asma.domain.usecase.LoadAsmaUseCase
 import com.example.feature.azkar.domain.usecase.*
@@ -15,6 +16,7 @@ val useCaseModule = module {
     single { GetAzkarUseCase(get()) }
     single { IncrementCounterUseCase(get()) }
     single { ResetCounterUseCase(get()) }
+    single { DecrementCounterUseCase(get()) }
     single { ToggleFavoriteUseCase(get()) }
     single { AddCustomZikrUseCase(get()) }
     single { EditZikrUseCase(get()) }

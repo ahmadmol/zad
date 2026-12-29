@@ -59,7 +59,9 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
         route = "azkar_screen",
         title = "الأذكار",
         icon = Icons.Default.AutoStories
-    )
+    ) {
+        fun period(period: com.example.feature.azkar.domain.model.AzkarPeriod) = "$route?period=${period.name}"
+    }
     object Hadith : Screen(
         route = "hadith_screen",
         title = "الأحاديث",
@@ -169,7 +171,11 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
         route = "location_permission_screen",
         title = "الإذن",
         icon = Icons.Default.MyLocation
-    )
+    ) {
+        const val retryArgument = "retry"
+        val pattern = "$route?$retryArgument={$retryArgument}"
+        val retryRoute = "$route?$retryArgument=true"
+    }
     object GlobalSearch : Screen(
         route = "global_search",
         title = "بحث شامل",
@@ -366,6 +372,6 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
 
     companion object {
         val items: List<Screen>
-            get() = listOf(Home, Donations, Profile)
+            get() = listOf(Home, Quran, Prayer, Azkar, Profile)
     }
 }

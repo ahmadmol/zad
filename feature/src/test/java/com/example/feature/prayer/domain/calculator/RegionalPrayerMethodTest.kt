@@ -6,12 +6,14 @@ import com.example.feature.prayer.domain.model.PrayerCalculationMethod
 import com.example.feature.prayer.domain.model.PrayerCalculationMethod.*
 import com.example.feature.prayer.domain.model.PrayerCalculationSettings
 import com.example.feature.prayer.domain.model.PrayerLocation
+import com.example.feature.prayer.domain.model.PrayerMadhhab
 import com.example.feature.prayer.domain.model.PrayerName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.Instant
 import java.time.ZoneId
 
 class RegionalPrayerMethodTest {
@@ -36,6 +38,25 @@ class RegionalPrayerMethodTest {
     @Test fun `an explicit user choice is never overridden`() {
         assertEquals(KARACHI, RegionalPrayerMethod.resolve(KARACHI, 21.4225, 39.8262))
         assertEquals(UMM_AL_QURA, RegionalPrayerMethod.resolve(AUTO, 21.4225, 39.8262))
+    }
+
+    @Test fun `Aleppo matches the selected timetable and keeps manual overrides available`() {
+        val city = CityProvider.cities.first { it.name == "حلب" }
+        val location = PrayerLocation(city.lat, city.lng, city.name)
+        assertEquals(UMM_AL_QURA, method(36.21, 37.14))
+        assertEquals(EGYPTIAN, method(35.9306, 36.6339)) // Idlib
+        fun times(settings: PrayerCalculationSettings) = AdhanPrayerCalculator().calculate(
+            LocalDate.of(2026, 12, 20), location, settings, city.zoneId, 0L
+        ).instants.map {
+            Instant.ofEpochMilli(it.epochMillis).atZone(ZoneId.of(city.zoneId)).toLocalTime().toString()
+        }
+        val expected = listOf("06:03", "07:38", "12:29", "15:02", "17:20", "18:50")
+        assertEquals(expected, times(PrayerCalculationSettings(method = AUTO)))
+        assertEquals(expected, times(PrayerCalculationSettings(method = UMM_AL_QURA)))
+        assertEquals(
+            listOf("06:06", "07:38", "12:30", "15:41", "17:20", "18:47"),
+            times(PrayerCalculationSettings(method = MUSLIM_WORLD_LEAGUE, madhhab = PrayerMadhhab.HANAFI))
+        )
     }
 
     @Test fun `umm al-qura isha is 120 minutes after maghrib in ramadan and 90 otherwise`() {

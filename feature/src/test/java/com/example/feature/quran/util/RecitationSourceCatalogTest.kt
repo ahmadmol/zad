@@ -20,6 +20,11 @@ class RecitationSourceCatalogTest {
             .first { java.io.File(it, "settings.gradle.kts").exists() }
         val text = java.io.File(root, "feature/src/main/java/com/example/feature/quran/presentation/QuranReaderScreen.kt").readText()
         assertTrue(text.contains("state.errorMessage != com.example.feature.quran.util.RecitationAvailability.MESSAGE"))
-        assertTrue(text.contains("chromeVisible && kotlin.math.abs(state.fontSize - 28f) > 1f"))
+        // Navigation and reset must follow the reader chrome and stay outside the page.
+        val bottomBar = text.substringAfter("bottomBar = {").substringBefore("AnimatedVisibility(visible = showFontSettings)")
+        assertTrue(bottomBar.contains("AnimatedVisibility(visible = chromeVisible"))
+        assertTrue(bottomBar.contains("QuranZoomPolicy.showControls(state.fontSize)"))
+        assertTrue(bottomBar.contains("onUpdateFontSize(QuranZoomPolicy.FIT_FONT)"))
+        assertTrue(text.contains("userScrollEnabled = QuranZoomPolicy.canSwipe(state.fontSize)"))
     }
 }

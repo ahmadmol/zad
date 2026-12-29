@@ -184,7 +184,12 @@ class HomePrayerParityTest {
         assertEquals(summary.nextPrayerNameAr, vm.uiState.value.nextPrayerName)
         val next = facade.nextPrayer.value!!
         assertEquals(next.epochMillis, summary.nextPrayerEpochMillis)
-        assertEquals(com.example.feature.dashboard.presentation.ArabicClockFormatter.format(java.util.Date(next.epochMillis)), summary.nextPrayerTimeLabel)
+        assertEquals(com.example.feature.dashboard.presentation.ArabicClockFormatter.format(
+            java.util.Date(next.epochMillis), zone = java.time.ZoneId.of(zone)
+        ), summary.nextPrayerTimeLabel)
+        assertEquals(date, summary.prayerDate)
+        assertEquals(date, vm.uiState.value.prayerDate)
+        assertTrue(vm.uiState.value.nextPrayerTime.startsWith("غدًا "))
         assertTrue(summary.prayers.none { it.timestamp == summary.nextPrayerEpochMillis })
     }
 

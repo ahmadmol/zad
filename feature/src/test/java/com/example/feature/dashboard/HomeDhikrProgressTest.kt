@@ -19,6 +19,17 @@ class HomeDhikrProgressTest {
         category = category, isFavorite = false, source = "fixture"
     )
 
+    @Test fun morningCardUsesCompletedMorningItemsOnly() = runTest {
+        val items = listOf(
+            zikr(1, 3, 3, "أذكار الصباح"), zikr(2, 2, 3, "أذكار الصباح"),
+            zikr(3, 5, 5, "أذكار المساء"), zikr(4, 7, 0, "أذكار الصباح")
+        )
+        val get = mockk<GetAzkarUseCase> { every { this@mockk() } returns flowOf(items) }
+        val summary = (ObserveHomeDhikrSummaryUseCase(get)().first() as HomeSectionState.Content).value
+        assertEquals(0.5f, summary.morningProgress, 0.0001f)
+        assertEquals(8f / 9f, summary.progress, 0.0001f)
+    }
+
     private suspend fun progressOf(vararg azkar: Zikr): Float {
         val getAzkar = mockk<GetAzkarUseCase> { every { this@mockk() } returns flowOf(azkar.toList()) }
         val state = ObserveHomeDhikrSummaryUseCase(getAzkar)().first()

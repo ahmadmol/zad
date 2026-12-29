@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.ByteBuffer
 
 class HeaderAndSplashPolishTest {
 
@@ -47,16 +48,34 @@ class HeaderAndSplashPolishTest {
     }
 
     @Test
-    fun `splash logo has no opaque square background in Android 12 theme or Compose splash`() {
+    fun `splash uses the transparent wordmark inside the system mask`() {
         val v31Theme = read("app/src/main/res/values-v31/themes.xml")
-        assertTrue(v31Theme.contains("@drawable/splash_ihsan_logo_transparent"))
+        assertTrue(v31Theme.contains("@drawable/ihsan_system_splash_wordmark"))
         assertFalse("No dark square icon background color allowed", v31Theme.contains("windowSplashScreenIconBackgroundColor"))
-        assertFalse("No #202427 icon background allowed", v31Theme.contains("#202427"))
+        val legacy = read("app/src/main/res/drawable/ihsan_startup_window.xml")
+        assertTrue(legacy.contains("@drawable/ihsan_startup_wordmark"))
+        assertTrue(legacy.contains("@color/ihsan_startup_surface"))
+        assertTransparentLayer("ihsan_system_splash_wordmark.png", size = 576)
+    }
 
-        val lightAsset = File(repoRoot, "designsystem/src/main/res/drawable/splash_ihsan_logo_transparent.png")
-        val nightAsset = File(repoRoot, "designsystem/src/main/res/drawable-night/splash_ihsan_logo_transparent.png")
-        assertTrue(lightAsset.exists() && lightAsset.length() > 0)
-        assertTrue(nightAsset.exists() && nightAsset.length() > 0)
+    @Test
+    fun `adaptive launcher uses transparent wordmark layers in both color modes`() {
+        val launcher = read("app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml")
+        val foreground = read("app/src/main/res/drawable/ic_launcher_foreground.xml")
+        assertTrue(launcher.contains("@drawable/ihsan_launcher_monochrome"))
+        assertTrue(foreground.contains("@drawable/ihsan_launcher_wordmark"))
+        assertTransparentLayer("ihsan_launcher_wordmark.png", size = 432)
+        assertTransparentLayer("ihsan_launcher_monochrome.png", size = 432)
+    }
+
+    private fun assertTransparentLayer(fileName: String, size: Int) {
+        val image = File(repoRoot, "app/src/main/res/drawable-nodpi/$fileName").readBytes()
+        // The PNG IHDR chunk contains the width, height and color type.
+        assertEquals("IHDR", image.decodeToString(12, 16))
+        val header = ByteBuffer.wrap(image)
+        assertEquals(size, header.getInt(16))
+        assertEquals(size, header.getInt(20))
+        assertEquals("Expected an RGBA layer", 6, header.get(25).toInt())
     }
 
     @Test

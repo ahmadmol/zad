@@ -290,7 +290,7 @@
     <string name="ui_location_permission_screen_a26c2d3d">لم يُمنح الإذن. اختر مدينة، أو فعّل الموقع من إعدادات النظام.</string>
     <string name="ui_location_permission_screen_88afca45">نستخدم الموقع أثناء الاستخدام للصلاة والقبلة. يمكنك اختيار مدينة يدويًا دون منح الإذن.</string>
     <string name="ui_location_permission_screen_db15fbf4">مواقيت تناسب موقعك</string>
-    <string name="ui_location_permission_screen_f5d30393">جهّز ما يناسبك الآن، أو تابع واضبطه لاحقًا من الإعدادات.</string>
+    <string name="ui_location_permission_screen_f5d30393">فعّل إذن الموقع أثناء استخدام التطبيق، أو اختر مدينتك، لعرض مواقيت الصلاة واتجاه القبلة.</string>
     <string name="ui_location_permission_screen_9ce82919">يومك، على اختيارك</string>
     <string name="ui_haramain_visit_screen_60eafa3b">يفتح الرابط في تطبيق خارجي. إحسان لا يصدر تصاريح ولا يعرض توافر مواعيد ولا يجمع بيانات سفر.</string>
     <string name="ui_haramain_visit_screen_1f1028e1">فتح دليل خدمات نسك الرسمي</string>

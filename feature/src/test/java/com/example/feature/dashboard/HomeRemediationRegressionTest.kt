@@ -99,7 +99,7 @@ class HomeRemediationRegressionTest {
 
         assertTrue("Must accept onNavigateBack", tasbihCode.contains("onNavigateBack: () -> Unit"))
         assertFalse("No separate return-to-home action", tasbihCode.contains("onNavigateHome"))
-        assertTrue("Top header must use onNavigateBack", tasbihCode.contains("onNavigateBack = onNavigateBack"))
+        assertTrue("Top header must use onNavigateBack", tasbihCode.contains("onBack = onNavigateBack"))
     }
 
     @Test

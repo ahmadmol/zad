@@ -1,10 +1,10 @@
 package com.example.feature.prayer.domain.calculator
 
+import com.example.feature.prayer.domain.model.CityProvider
 import com.example.feature.prayer.domain.model.PrayerCalculationMethod
 
 /**
- * Picks the calculation method that local authorities use, so "automatic" matches the official
- * mosque timetable instead of one global default. Regions follow the adhan library's documented
+ * Suggests a calculation method based on the location. Regions follow the adhan library's documented
  * usage for each method (Arabian Peninsula → Umm al-Qura, Africa and the Levant → Egyptian, South
  * Asia → Karachi, North America → ISNA, South-East Asia → Singapore, Turkey → Diyanet).
  *
@@ -38,9 +38,12 @@ object RegionalPrayerMethod {
         Region(15.0, 72.0, -170.0, -50.0, PrayerCalculationMethod.NORTH_AMERICA)
     )
 
-    fun recommend(latitude: Double, longitude: Double): PrayerCalculationMethod =
-        regions.firstOrNull { it.contains(latitude, longitude) }?.method
+    fun recommend(latitude: Double, longitude: Double): PrayerCalculationMethod {
+        // The TimesPrayer Aleppo timetable uses Umm al-Qura, unlike our wider Levant preset.
+        if (CityProvider.isNearAleppo(latitude, longitude)) return PrayerCalculationMethod.UMM_AL_QURA
+        return regions.firstOrNull { it.contains(latitude, longitude) }?.method
             ?: PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE
+    }
 
     /** [PrayerCalculationMethod.AUTO] becomes a concrete method for these coordinates. */
     fun resolve(method: PrayerCalculationMethod, latitude: Double, longitude: Double): PrayerCalculationMethod =

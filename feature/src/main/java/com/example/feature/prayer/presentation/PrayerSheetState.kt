@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.combine
 
 @androidx.compose.runtime.Immutable
 internal data class PrayerSheetState(
-    val method: String = "UMM_AL_QURA",
+    val method: String = "AUTO",
     val madhab: String = "SHAFI",
     val autoLocation: Boolean = true,
     val cityName: String = "",
@@ -22,8 +22,8 @@ internal data class PrayerSheetState(
 )
 
 internal val prayerMethodChoices = listOf(
-    PrayerCalculationMethod.UMM_AL_QURA to "أم القرى (مكة)",
     PrayerCalculationMethod.AUTO to "تلقائي حسب المنطقة",
+    PrayerCalculationMethod.UMM_AL_QURA to "أم القرى (مكة)",
     PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE to "رابطة العالم الإسلامي",
     PrayerCalculationMethod.EGYPTIAN to "الهيئة المصرية العامة للمساحة",
     PrayerCalculationMethod.KARACHI to "جامعة العلوم الإسلامية بكراتشي",

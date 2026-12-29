@@ -72,7 +72,12 @@ class IhsanApp : Application(), Configuration.Provider, KoinComponent {
         )
 
         applicationScope.launch {
-            try { reminderCoordinator.reconcileAll() }
+            try {
+                val info = packageManager.getPackageInfo(packageName, 0)
+                getKoin().get<com.example.feature.azkar.data.local.SettingsManager>()
+                    .initializeReminders(info.firstInstallTime == info.lastUpdateTime)
+                reminderCoordinator.reconcileAll()
+            }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (failure: Exception) {
                 getKoin().get<com.example.feature.core.observability.AppLogger>()

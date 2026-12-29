@@ -26,7 +26,8 @@ data class HomePrayerSummary(
     val prayers: List<HomePrayerItem>,
     val isLocationUnavailable: Boolean,
     val nextPrayerTimeLabel: String = "",
-    val nextPrayerEpochMillis: Long? = null
+    val nextPrayerEpochMillis: Long? = null,
+    val prayerDate: java.time.LocalDate? = null
 )
 
 data class HomePrayerItem(
@@ -48,8 +49,15 @@ data class HomeDhikrSummary(
     val title: String,
     val progress: Float,
     val percentageLabel: String,
-    val previewItems: List<HomeDhikrPreviewItem>
+    val previewItems: List<HomeDhikrPreviewItem>,
+    val morningProgress: Float = 0f,
+    /** Keyed by azkar category, for the periods that have content. */
+    val periods: Map<String, HomeDhikrPeriodProgress> = emptyMap()
 )
+
+data class HomeDhikrPeriodProgress(val done: Int, val total: Int) {
+    val fraction: Float get() = if (total == 0) 0f else done.toFloat() / total
+}
 
 data class HomeDhikrPreviewItem(
     val id: Long,
