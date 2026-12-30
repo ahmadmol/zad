@@ -76,6 +76,8 @@
     <string name="qibla_from_north">القبلة على %1$s° من الشمال</string>
     <string name="qibla_last_location">تعذر تحديث الموقع. الزاوية من آخر موقع معروف</string>
     <string name="qibla_waiting">بانتظار قراءة موثوقة من البوصلة</string>
+    <string name="qibla_approximate">الاتجاه تقريبي. حرّك الهاتف على شكل ٨ لتحسين الدقة.</string>
+    <string name="qibla_field_disturbed">قراءة البوصلة مشوّشة. أبعد الهاتف عن المعادن والمغناطيس، ثم حرّكه على شكل ٨.</string>
     <string name="qibla_from_place">من %1$s، %2$s°</string>
     <string name="qibla_your_place">موقعك</string>
     <string name="qibla_calibrate_title">معايرة البوصلة</string>

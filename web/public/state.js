@@ -19,6 +19,7 @@ export const state = {
 export const serviceIds = tabs.map(([id]) => id).filter(id => !['home', 'services'].includes(id));
 state.pins = [...new Set(Array.isArray(state.pins) ? state.pins : [])].filter(id => serviceIds.includes(id)).slice(0, 6);
 if (![100, 110, 125].includes(state.scale)) state.scale = 100;
+if (!['light', 'dark', 'system'].includes(state.theme)) state.theme = 'light';
 if (!state.tasbih || typeof state.tasbih !== 'object') state.tasbih = { phrase: phrases[0][0], goal: 33, count: 0 };
 state.tasbih.counts = { ...state.tasbih.counts };
 
@@ -78,7 +79,7 @@ export function civilDate(key) {
 }
 
 export function localDayLabel(date, options, zone = currentCity().zone) {
-  return new Intl.DateTimeFormat('ar', { timeZone: zone, ...options }).format(date);
+  return new Intl.DateTimeFormat('ar-u-nu-arab', { timeZone: zone, ...options }).format(date);
 }
 
 export function hijri(date = new Date(), zone = currentCity().zone, options) {
@@ -155,16 +156,31 @@ export function timeLabel(time, city = currentCity()) {
   return localDayLabel(time, { hour: 'numeric', minute: '2-digit', hour12: true }, city.zone);
 }
 
-export function countdown(time, now = new Date()) {
+const hourUnit = count => count === 1 ? 'ساعة' : count === 2 ? 'ساعتين' : arNum(count) + (count < 11 ? ' ساعات' : ' ساعة');
+const minuteUnit = count => count === 1 ? 'دقيقة' : count === 2 ? 'دقيقتين' : arNum(count) + (count < 11 ? ' دقائق' : ' دقيقة');
+
+/** Time left in words, as the app says it: بعد ساعتين و٤١ دقيقة. */
+export function untilLabel(time, now = new Date()) {
   if (!Number.isFinite(time?.getTime())) return '—';
-  const seconds = Math.max(0, Math.ceil((time - now) / 1000));
-  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-    .map(unit => String(unit).padStart(2, '0')).join(':');
+  const minutes = Math.max(1, Math.ceil((time - now) / 60000));
+  const hours = Math.floor(minutes / 60);
+  return 'بعد ' + [hours && hourUnit(hours), minutes % 60 && minuteUnit(minutes % 60)].filter(Boolean).join(' و');
+}
+
+/** The civil day that is [offset] days from today in the chosen city. */
+export function dayFromToday(offset, now = new Date()) {
+  return new Date(Date.parse(dateKey(now) + 'T12:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
 }
 
 export function bearing() {
   const city = currentCity();
   return Qibla(new Coordinates(city.lat, city.lon));
+}
+
+/** Next to the Kaaba one city-wide angle is meaningless, so none is shown there. */
+export function isByKaaba({ lat, lon } = currentCity()) {
+  const east = (lon - 39.8262) * Math.cos(lat * Math.PI / 180);
+  return Math.hypot(lat - 21.4225, east) * 111.2 < 2;
 }
 
 export function esc(value) {

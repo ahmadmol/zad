@@ -4,7 +4,7 @@ import { load, normalize, arNum } from './state.js';
 const aliases = {
   prayer: 'الأذان المؤذن الفجر الظهر العصر المغرب العشاء', qibla: 'بوصلة القبلة الكعبة',
   quran: 'المصحف التلاوة', tasbih: 'المسبحة سبحة', duas: 'دعاء', hadith: 'حديث',
-  calendar: 'التاريخ', community: 'مبادرة', settings: 'التفضيلات الخط الوضع الداكن',
+  calendar: 'التاريخ', community: 'مبادرة', settings: 'الإعدادات التفضيلات الخط الوضع الداكن المظهر',
   live: 'مكة المدينة المسجد الحرام النبوي', favorites: 'المفضلة'
 };
 
@@ -51,7 +51,7 @@ export async function searchLibrary(term) {
   if (term.length > 1 && !/^\d+$/.test(term)) tasks.push(
     load('quran_full').then(chapters => {
       const hit = ({ chapter, verse }) => [`quran/${chapter.id}/${verse.id}`, verse.text, 'book',
-        `سورة ${chapter.name} · الآية ${arNum(verse.id)}`];
+        `سورة ${chapter.name}، الآية ${arNum(verse.id)}`];
       if (ref) {
         const chapter = chapters.find(row => row.id === Number(ref[1]));
         const verse = chapter?.verses.find(row => row.id === Number(ref[2]));

@@ -35,7 +35,10 @@ data class QiblaUiState(
     val hasCompassSensors: Boolean = true,
     val hasFreshHeading: Boolean = false,
     val locationUnavailable: Boolean = false,
-    val isAligned: Boolean = false
+    val isAligned: Boolean = false,
+    /** The heading is usable, but the sensor or the location is not good enough to confirm the qibla. */
+    val isApproximate: Boolean = false,
+    val isFieldDisturbed: Boolean = false
 )
 
 /** Qibla consumes Prayer's canonical saved/manual/device location source. */
@@ -52,7 +55,7 @@ class QiblaViewModel(
     private fun resetHeading() {
         centeredSince = null
         lastSample = null
-        _uiState.update { it.copy(isAligned = false, hasFreshHeading = false) }
+        _uiState.update { it.copy(isAligned = false, hasFreshHeading = false, isApproximate = false) }
     }
 
     private fun reliable(accuracy: Int?) = accuracy == SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM ||
@@ -77,7 +80,7 @@ class QiblaViewModel(
         } else {
             compassJob?.cancel(); accuracyJob?.cancel()
             resetHeading()
-            _uiState.update { it.copy(sensorAccuracy = null, calibrationMessage = null) }
+            _uiState.update { it.copy(sensorAccuracy = null, calibrationMessage = null, isFieldDisturbed = false) }
         }
     }
 
@@ -88,8 +91,19 @@ class QiblaViewModel(
             _uiState.update { it.copy(hasCompassSensors = false, error = "تعذر قراءة مستشعر الاتجاه، أعد فتح الشاشة للمحاولة") }
         }.collectLatest { rotation ->
             val state = _uiState.value
-            if (!rotation.isFinite() || !state.hasCompassSensors || !state.hasCalculatedBearing ||
-                state.locationUnavailable || state.isLoading || !reliable(state.sensorAccuracy)) {
+            val disturbed = qiblaManager.isFieldDisturbed
+            if (state.isFieldDisturbed != disturbed) _uiState.update { it.copy(isFieldDisturbed = disturbed) }
+            if (!rotation.isFinite() || !state.hasCompassSensors || !state.hasCalculatedBearing || disturbed) {
+                resetHeading()
+                return@collectLatest
+            }
+            // Many phones keep reporting weak accuracy although the reading is sound. Show such a heading
+            // as approximate instead of hiding the compass, and never confirm the qibla from it.
+            if (state.locationUnavailable || !reliable(state.sensorAccuracy)) {
+                centeredSince = null
+                lastSample = null
+                _uiState.update { it.copy(compassRotation = rotation, hasFreshHeading = true, isAligned = false, isApproximate = true) }
+                delay(1_000L)
                 resetHeading()
                 return@collectLatest
             }
@@ -101,7 +115,7 @@ class QiblaViewModel(
             if (difference <= QIBLA_ENTER_DEGREES && centeredSince == null) centeredSince = now
             val aligned = if (continuous && state.isAligned) difference <= QIBLA_EXIT_DEGREES
                 else centeredSince?.let { now - it >= 1_500L } == true
-            _uiState.update { it.copy(compassRotation = rotation, hasFreshHeading = true, isAligned = aligned) }
+            _uiState.update { it.copy(compassRotation = rotation, hasFreshHeading = true, isAligned = aligned, isApproximate = false) }
             // A new sample cancels this timeout. A stalled sensor clears the arrow and haptic lock.
             delay(1_000L)
             resetHeading()
@@ -114,7 +128,10 @@ class QiblaViewModel(
             resetHeading()
             _uiState.update { it.copy(sensorAccuracy=null,calibrationMessage="تعذر قراءة دقة المستشعر") }
         }.collect { accuracy ->
-            if (!reliable(accuracy)) resetHeading()
+            if (!reliable(accuracy)) {
+                centeredSince = null
+                _uiState.update { it.copy(isAligned = false) }
+            }
             val message = if (reliable(accuracy)) null else "حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة"
             _uiState.update { it.copy(calibrationMessage = message, sensorAccuracy = accuracy) }
         }

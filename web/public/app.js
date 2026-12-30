@@ -1,6 +1,7 @@
 import { searchLibrary } from './search.js';
 import { tabs, phrases, icon } from './catalog.js';
-import { serviceIds, hijri, localDayLabel, state, persist, load, dateKey, civilDate, schedule, countdown, timeLabel, normalize, arNum, azkarDay, esc, validTimeZone } from './state.js';
+import { serviceIds, hijri, localDayLabel, state, persist, load, dateKey, civilDate, currentCity, schedule, untilLabel, timeLabel, normalize, arNum, azkarDay, esc, validTimeZone } from './state.js';
+import { declination } from './declination.js';
 import { logPrefix, logged, recentDays, togglePrayer } from './prayer-log.js';
 import { pageForVerse, readHistoryPosition, readReading, trackReading } from './reading.js';
 import { resolveTimeZone } from './timezone.js';
@@ -17,6 +18,9 @@ let routeOnScreen = 'home';
 let orientationCleanup = () => {};
 let lastTrigger;
 let readingTracker;
+let prayerOffset = 0;
+let lastCounted = null;
+let advanceTimer;
 
 function route() {
   const path = location.hash.match(/^#\/(.*)$/)?.[1] || 'home';
@@ -40,12 +44,19 @@ function go(id) {
   render({ navigate: true });
 }
 
-function toast(message) {
+function toast(message, undo) {
   const target = document.querySelector('#toast');
   target.textContent = message;
+  if (undo) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'تراجع';
+    button.addEventListener('click', () => { target.hidden = true; undo(); }, { once: true });
+    target.append(button);
+  }
   target.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { target.hidden = true; }, 2700);
+  toastTimer = setTimeout(() => { target.hidden = true; }, undo ? 6000 : 2700);
 }
 
 function save(message) {
@@ -53,10 +64,13 @@ function save(message) {
   else if (message) toast(message);
 }
 
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
 function refreshTheme() {
+  const dark = state.theme === 'dark' || (state.theme === 'system' && systemDark.matches);
   document.documentElement.style.fontSize = state.scale + '%';
-  document.documentElement.dataset.theme = state.theme;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#14241e' : '#f6f3ea';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1210' : '#f5f1e8';
 }
 
 function tick(force = false) {
@@ -78,15 +92,24 @@ function tick(force = false) {
     render();
     return;
   }
-  timer.textContent = countdown(upcoming.next.time, now);
-  const key = [upcoming.day, upcoming.city.id, state.method, state.madhab, upcoming.next.id, upcoming.nextDay, upcoming.active?.id].join('|');
+  timer.textContent = untilLabel(upcoming.next.time, now);
+  const key = [Math.floor(now / 60000), upcoming.day, upcoming.city.id, state.method, state.madhab].join('|');
   if (!force && key === prayerSignature) return;
   prayerSignature = key;
-  main.querySelector('#next-prayer').textContent = 'صلاة ' + upcoming.next.name;
-  main.querySelector('[data-next-time]').textContent = (upcoming.nextDay ? 'غدًا ' : '') + timeLabel(upcoming.next.time, upcoming.city);
-  main.querySelector('[data-prayer-tiles]').innerHTML = view.prayerTiles(upcoming);
-  const list = main.querySelector('[data-prayer-list]');
-  if (list) list.innerHTML = view.prayerList(upcoming);
+  main.querySelector('#next-prayer').textContent = upcoming.next.name;
+  main.querySelector('[data-next-time]').textContent = view.nextTime(upcoming);
+  const put = (selector, build) => {
+    const target = main.querySelector(selector);
+    const focused = target?.contains(document.activeElement) && document.activeElement.dataset.prayer;
+    if (!target) return;
+    target.innerHTML = build(upcoming, now);
+    if (focused) target.querySelector(`[data-prayer="${focused}"]`)?.focus({ preventScroll: true });
+  };
+  put('[data-prayer-tiles]', view.prayerTiles);
+  put('[data-sun-arc]', view.sunArc);
+  put('[data-prayer-list]', view.prayerList);
+  put('[data-quick-log]', view.quickLog);
+  put('[data-day-ticks]', view.dayTicks);
 }
 
 const noRoute = () => view.page('الصفحة غير موجودة', '', view.link('home', 'العودة إلى الرئيسية'));
@@ -132,7 +155,7 @@ async function pageContent(section, part, detail) {
   }
   if (section === 'azkar') {
     const rows = await load('azkar_library');
-    return { html: view.azkarView(rows, part), rows };
+    return { html: view.azkarView(rows, part, { current: detail, list: Boolean(state.azkarList) }), rows };
   }
   if (section === 'hadith') {
     const rows = (await load('hadith_index')).records;
@@ -170,8 +193,11 @@ async function render({ navigate = false } = {}) {
   const key = ++generation;
   const [section, part, detail] = route();
   orientationCleanup();
+  clearTimeout(advanceTimer);
+  prayerOffset = 0;
   if (navigate) {
     hadithLimit = 18;
+    lastCounted = null;
     main.innerHTML = '<p class="loading" role="status">جارٍ فتح القسم…</p>';
   }
   try {
@@ -199,20 +225,17 @@ async function render({ navigate = false } = {}) {
     if (selected) {
       const card = document.getElementById(selected);
       card?.classList.add('selected-card');
-      card?.scrollIntoView({ block: 'center' });
+      if (section === 'live' || state.azkarList) card?.scrollIntoView({ block: 'center' });
     }
+    if (section === 'azkar') refreshAzkar();
     if (result.chapter) {
       updateReaderFont();
       readingTracker = trackReading(main.querySelector('.reader'), result.chapter, result.starts, result);
     }
-    if (section === 'qibla') {
-      const needle = main.querySelector('[data-bearing]');
-      if (needle) needle.style.setProperty('--bearing', needle.dataset.bearing + 'deg');
-    }
     const quote = main.querySelector('#daily-quote');
     if (quote) view.fillDailyQuote(quote).catch(() => {});
-    const daily = main.querySelector('[data-daily="azkar"]');
-    if (daily) view.fillDailyAzkar(daily).catch(() => {});
+    const progress = main.querySelectorAll('[data-azkar-group-progress]');
+    if (progress.length) view.fillAzkarProgress(progress).catch(() => {});
     tick(true);
   } catch (error) {
     if (key !== generation) return;
@@ -321,16 +344,93 @@ async function bookmark(key, button) {
   }
 }
 
+function refreshCounter() {
+  const { count, goal } = state.tasbih;
+  const { shown, rounds } = view.tasbihRound();
+  for (const button of main.querySelectorAll('[data-action="decrement"], [data-action="reset-count"]')) button.disabled = !count;
+  main.querySelector('[data-counter]').textContent = arNum(shown);
+  main.querySelector('[data-target]').textContent = 'من ' + arNum(goal);
+  main.querySelector('[data-total]').textContent = 'المجموع: ' + arNum(count);
+  const label = 'الجولات: ' + arNum(rounds);
+  const status = main.querySelector('[data-rounds]');
+  if (status.textContent !== label) status.textContent = label;
+  view.setRing(main.querySelector('.count-ring'), shown, goal);
+}
+
 function adjustCounter(change) {
   const next = change === 'reset' ? 0 : state.tasbih.count + change;
   state.tasbih.count = Math.max(0, Math.min(999999, next));
-  main.querySelector('[data-remaining]').textContent = view.remainingCount();
-  for (const button of main.querySelectorAll('[data-action="decrement"], [data-action="reset-count"]')) {
-    button.disabled = !state.tasbih.count;
-  }
-  main.querySelector('[data-counter]').textContent = arNum(state.tasbih.count);
-  main.querySelector('progress').value = Math.min(state.tasbih.count, state.tasbih.goal);
-  save(state.tasbih.count === state.tasbih.goal && change === 1 ? 'أتممت هدف التسبيح.' : '');
+  refreshCounter();
+  save(change === 1 && state.tasbih.count % state.tasbih.goal === 0 ? 'أتممت هدف التسبيح.' : '');
+}
+
+function setGoal(goal) {
+  state.tasbih.goal = goal;
+  main.querySelector('[data-goals]').innerHTML = view.goalChoices();
+  refreshCounter();
+  save();
+}
+
+const azkarDeck = () => main.querySelector('[data-azkar-deck]');
+
+/** Shows the state of the open section: which dhikr is open, what is done and what can be undone. */
+function refreshAzkar() {
+  const deck = azkarDeck();
+  if (!deck) return;
+  const counts = azkarDay();
+  const cards = [...deck.querySelectorAll('[data-zikr]')];
+  const isDone = card => (counts[card.dataset.zikr] || 0) >= Number(card.dataset.goal);
+  const open = deck.dataset.current;
+  const at = cards.findIndex(card => card.dataset.zikr === open);
+  const list = deck.dataset.mode === 'list';
+  cards.forEach((card, index) => {
+    const goal = Number(card.dataset.goal);
+    const count = counts[card.dataset.zikr] || 0;
+    card.classList.toggle('is-current', index === at);
+    const button = card.querySelector('[data-action="azkar-count"]');
+    button.disabled = count >= goal;
+    button.setAttribute('aria-label', `عدّ، ${arNum(count)} من ${arNum(goal)}`);
+    button.querySelector('bdi').textContent = arNum(count);
+    view.setRing(button, count, goal);
+    card.querySelector('[data-action="azkar-undo"]').disabled = !count && (list || !lastCounted);
+  });
+  const finished = cards.every(isDone);
+  deck.querySelector('[data-azkar-finished]').hidden = list ? !finished : at >= 0;
+  const position = main.querySelector('[data-azkar-position]');
+  position.textContent = list || at < 0 ? '' : `الذكر ${arNum(at + 1)} من ${arNum(cards.length)}`;
+  main.querySelector('[data-azkar-progress]').textContent = `أتممت ${arNum(cards.filter(isDone).length)} من ${arNum(cards.length)}`;
+  main.querySelectorAll('[data-azkar-segments] i').forEach((segment, index) => {
+    segment.className = (isDone(cards[index]) ? 'is-done' : '') + (!list && index === at ? ' is-current' : '');
+  });
+  const previous = main.querySelector('[data-action="azkar-previous"]');
+  previous.hidden = list;
+  previous.disabled = at === 0;
+  const total = main.querySelector('[data-prayer-tasbih]') && view.prayerTasbihText(counts);
+  for (const target of main.querySelectorAll('[data-prayer-tasbih]')) target.textContent = total;
+}
+
+/** Opens one dhikr, or the closing panel when [id] is empty, and keeps the keyboard where the person was. */
+function openZikr(id) {
+  const deck = azkarDeck();
+  if (!deck) return;
+  clearTimeout(advanceTimer);
+  const hadFocus = deck.contains(document.activeElement) || document.activeElement === document.body;
+  deck.dataset.current = id;
+  main.querySelector('.selected-card')?.classList.remove('selected-card');
+  refreshAzkar();
+  const target = id ? deck.querySelector(`[data-zikr="${id}"]`) : deck.querySelector('[data-azkar-finished]');
+  if (hadFocus) target.querySelector('[data-action="azkar-count"]:enabled, [data-action="azkar-next"], [data-action="azkar-reset"]')?.focus({ preventScroll: true });
+  if (main.querySelector('.azkar-status').getBoundingClientRect().top < 0) main.querySelector('.azkar-status').scrollIntoView({ block: 'start' });
+}
+
+function moveZikr(step) {
+  const ids = [...azkarDeck().querySelectorAll('[data-zikr]')].map(card => card.dataset.zikr);
+  const at = ids.indexOf(azkarDeck().dataset.current);
+  if (step < 0) return openZikr(ids[at < 0 ? ids.length - 1 : Math.max(0, at - 1)]);
+  if (at + 1 < ids.length) return openZikr(ids[at + 1]);
+  const counts = azkarDay();
+  const waiting = filterRows.find(row => ids.includes(row.id) && (counts[row.id] || 0) < row.targetCount);
+  openZikr(waiting ? waiting.id : '');
 }
 
 async function geolocate(button) {
@@ -413,11 +513,11 @@ async function startCompass(button) {
   const status = document.querySelector('#compass-status');
   if (button.getAttribute('aria-pressed') === 'true') {
     orientationCleanup();
-    status.textContent = 'توقفت البوصلة. حاذِ الشمال في الرسم مع الشمال الحقيقي.';
+    status.textContent = 'توقفت البوصلة.';
     return;
   }
   if (!window.DeviceOrientationEvent) {
-    status.textContent = 'مستشعر الاتجاه غير متاح. يمكنك قراءة الزاوية من الشمال الحقيقي.';
+    status.textContent = 'مستشعر الاتجاه غير متاح هنا. استخدم الزاوية من الشمال الحقيقي.';
     return;
   }
   try {
@@ -427,18 +527,47 @@ async function startCompass(button) {
       if (permission !== 'granted') throw new Error('permission denied');
     }
     if (!status.isConnected) return;
-    const needle = main.querySelector('[data-bearing]');
-    const startAngle = Number(needle.dataset.bearing);
+    const panel = main.querySelector('[data-bearing]');
+    const say = panel.querySelector('[data-qibla-say]');
+    const dial = panel.querySelector('[data-dial]');
+    const top = panel.querySelector('[data-dial-top]');
+    const bearing = Number(panel.dataset.bearing);
+    // Phones measure from magnetic north; the qibla is measured from true north.
+    const { lat, lon } = currentCity();
+    const correction = declination(lat, lon);
     let received = false;
-    let previousAngle = startAngle;
+    let heading = 0;
+    let shown = '';
+    const announce = text => { if (status.textContent !== text) status.textContent = text; };
     const update = event => {
-      const heading = event.webkitCompassHeading ?? (event.absolute && Number.isFinite(event.alpha) ? 360 - event.alpha : NaN);
-      if (!Number.isFinite(heading)) return;
-      if (!received) status.textContent = 'البوصلة مفعّلة. أمسك الهاتف أفقيًا.';
+      const fromApple = Number.isFinite(event.webkitCompassHeading);
+      const magnetic = fromApple ? event.webkitCompassHeading
+        : event.absolute && Number.isFinite(event.alpha) ? 360 - event.alpha : NaN;
+      if (!Number.isFinite(magnetic) || (fromApple && event.webkitCompassAccuracy < 0)) return;
+      if (Math.abs(event.beta) > 55 || Math.abs(event.gamma) > 55) {
+        received = true;
+        shown = '';
+        say.innerHTML = view.qiblaWords('أمسك الهاتف أفقيًا', 'ضعه مستويًا كأنه على راحة يدك');
+        say.classList.remove('is-aligned');
+        return;
+      }
+      const reading = magnetic + correction + (screen.orientation?.angle ?? window.orientation ?? 0);
+      const change = ((reading - heading + 180) % 360 + 360) % 360 - 180;
+      heading += received ? change * .3 : change;
       received = true;
-      const angle = startAngle - heading - (screen.orientation?.angle || window.orientation || 0);
-      previousAngle += ((angle - previousAngle + 180) % 360 + 360) % 360 - 180;
-      needle.style.setProperty('--bearing', previousAngle + 'deg');
+      top.textContent = 'أعلى هاتفك';
+      dial.style.setProperty('--turn', -heading + 'deg');
+      const turn = ((bearing - heading + 180) % 360 + 360) % 360 - 180;
+      const exact = fromApple && event.webkitCompassAccuracy <= 10;
+      const [title, hint, aligned] = view.qiblaGuidance(turn, exact);
+      if (shown !== title + hint) {
+        shown = title + hint;
+        say.innerHTML = view.qiblaWords(title, hint);
+      }
+      if (aligned && !say.classList.contains('is-aligned')) navigator.vibrate?.(40);
+      say.classList.toggle('is-aligned', aligned);
+      announce(aligned ? 'أنت باتجاه القبلة.' : exact ? 'أمسك الهاتف أفقيًا واستدر معه.'
+        : 'الاتجاه تقريبي. حرّك الهاتف على شكل ٨ وأبعده عن المعادن لتحسين الدقة.');
     };
     button.disabled = false;
     button.setAttribute('aria-pressed', 'true');
@@ -448,17 +577,19 @@ async function startCompass(button) {
     window.addEventListener('deviceorientation', update);
     const timeout = setTimeout(() => {
       if (received) return;
-      status.textContent = 'لم تصل قراءة من المستشعر. يمكنك استخدام الزاوية الظاهرة.';
       orientationCleanup();
-      button.disabled = false;
+      status.textContent = 'لا تصل قراءة بوصلة من هذا الجهاز. استخدم الزاوية من الشمال الحقيقي.';
     }, 2500);
     orientationCleanup = () => {
       clearTimeout(timeout);
-      needle.style.setProperty('--bearing', startAngle + 'deg');
-      button.setAttribute('aria-pressed', 'false');
-      button.textContent = 'استخدام بوصلة الجهاز';
       window.removeEventListener('deviceorientationabsolute', update);
       window.removeEventListener('deviceorientation', update);
+      dial.style.removeProperty('--turn');
+      top.textContent = 'الشمال';
+      say.innerHTML = view.qiblaAtRest(bearing);
+      say.classList.remove('is-aligned');
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = 'استخدام بوصلة الجهاز';
       orientationCleanup = () => {};
     };
   } catch {
@@ -473,8 +604,18 @@ function sources() {
     <li><a href="https://hadeethenc.com/ar/" target="_blank" rel="noopener">الموسوعة الحديثية HadeethEnc</a> للأحاديث وشروحها · <a href="/assets/licenses/HadeethEnc-ar-v1.7.0-NOTICE.txt" target="_blank">بيانات الإصدار</a>.</li>
     <li>تُحسب مواقيت الصلاة محليًا وفق الطريقة المختارة باستخدام <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noopener">مكتبة Adhan</a>.</li>
     <li><a href="/assets/licenses/Timezone-Lookup-NOTICE.txt" target="_blank">مصدر بيانات المناطق الزمنية وترخيصها</a>.</li>
-    <li><a href="/assets/licenses/IBMPlexSansArabic-OFL.txt" target="_blank">ترخيص خط IBM Plex Sans Arabic</a> و<a href="/assets/licenses/AmiriQuran-OFL.txt" target="_blank">ترخيص خط أميري قرآن</a>.</li>
+    <li><a href="/assets/licenses/IBMPlexSansArabic-OFL.txt" target="_blank">ترخيص خط IBM Plex Sans Arabic</a> و<a href="/assets/licenses/ReadexPro-OFL.txt" target="_blank">ترخيص خط Readex Pro</a> و<a href="/assets/licenses/AmiriQuran-OFL.txt" target="_blank">ترخيص خط أميري قرآن</a>.</li>
+    <li>فرق الشمال المغناطيسي عن الحقيقي من النموذج المغناطيسي العالمي <span dir="ltr">WMM2020</span> (<span dir="ltr">NOAA</span>، ملكية عامة).</li>
     </ul>`);
+}
+
+function privacy() {
+  showDialog('الخصوصية', `<ul class="source-list">
+    <li>الاسم والمدينة والموقع وسجل الصلاة والعدّادات والمحفوظات والمبادرات تُحفظ في هذا المتصفح، ولا يرسلها الموقع إلى أي جهة.</li>
+    <li>إذا سمحت بالموقع فهو يُستخدم داخل المتصفح لحساب المواقيت والقبلة.</li>
+    <li>لا إعلانات ولا أدوات تتبّع في الموقع.</li>
+    <li>قد يسجّل مزوّد الاستضافة بيانات تقنية عن الزيارة مثل عنوان الشبكة. والروابط الخارجية مثل يوتيوب تخضع لسياسات أصحابها.</li>
+    <li>لحذف كل بياناتك امسح بيانات هذا الموقع من إعدادات المتصفح.</li></ul>`);
 }
 
 async function about() {
@@ -491,15 +632,16 @@ async function about() {
 }
 
 function refreshPrayerLog() {
-  const stats = main.querySelector('[data-log-stats]');
-  if (!stats) return;
-  stats.innerHTML = view.prayerLogStats(recentDays());
-  for (const button of main.querySelectorAll('[data-action="log-prayer"]')) {
-    const selected = logged(button.dataset.date, button.dataset.prayer);
-    if (button.getAttribute('aria-pressed') === String(selected)) continue;
-    button.setAttribute('aria-pressed', String(selected));
-    button.innerHTML = icon(selected ? 'check' : 'plus');
+  for (const button of main.querySelectorAll('[data-action="log-prayer"][aria-pressed]')) {
+    button.setAttribute('aria-pressed', String(logged(button.dataset.date, button.dataset.prayer)));
   }
+  const stats = main.querySelector('[data-log-stats]');
+  if (stats) stats.innerHTML = view.prayerLogStats(recentDays());
+  const quick = main.querySelector('[data-quick-log]');
+  if (quick) quick.innerHTML = view.quickLog(schedule());
+  const note = main.querySelector('[data-logged-note]');
+  const day = main.querySelector('[data-prayer-day] [data-action="log-prayer"]')?.dataset.date;
+  if (note && day) note.textContent = view.loggedNote(day, prayerOffset);
 }
 
 function shareAyah(button) {
@@ -527,6 +669,19 @@ async function jumpToPage(form) {
     return;
   }
   go(`quran/${start[0]}/${start[1]}`);
+}
+
+function pressSegment(selected) {
+  for (const button of selected.parentElement.children) button.setAttribute('aria-pressed', String(button === selected));
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  refreshTheme();
+  save();
+  view.chrome(routeOnScreen);
+  const choice = main.querySelector(`[data-action="set-theme"][data-value="${theme}"]`);
+  if (choice) pressSegment(choice);
 }
 
 const handlers = {
@@ -558,7 +713,7 @@ const handlers = {
   },
   city: () => showDialog('موقع مواقيت الصلاة', view.cityForm()),
   'jump-settings': () => {
-    main.querySelector('.prayer-settings').scrollIntoView({ block: 'center' });
+    main.querySelector('.prayer-settings').scrollIntoView({ block: 'start' });
     main.querySelector('#method-field').focus({ preventScroll: true });
   },
   'aleppo-preset': () => {
@@ -569,6 +724,7 @@ const handlers = {
   },
   close: () => modal.close(),
   sources,
+  privacy,
   about,
   retry: () => render(),
   geolocate: button => geolocate(button),
@@ -578,7 +734,19 @@ const handlers = {
     const result = togglePrayer(button.dataset.date, button.dataset.prayer);
     if (!result) { render(); return; }
     refreshPrayerLog();
+    if (button.dataset.quick) {
+      main.querySelector('[data-quick-log] button')?.focus({ preventScroll: true });
+      const { date, prayer } = button.dataset;
+      toast('سُجّلت الصلاة.', () => { togglePrayer(date, prayer); refreshPrayerLog(); });
+    }
     if (!result.persisted) toast('تعذّر حفظ سجل الصلاة. سيبقى التغيير ظاهرًا حتى إغلاق الصفحة.');
+  },
+  'prayer-day': button => {
+    const step = Number(button.dataset.step);
+    prayerOffset = step ? Math.max(-6, Math.min(7, prayerOffset + step)) : 0;
+    const section = main.querySelector('[data-prayer-day]');
+    section.innerHTML = view.prayerDay(prayerOffset);
+    section.querySelector(`[data-step="${step || 1}"]:enabled, [data-step]:enabled`)?.focus({ preventScroll: true });
   },
   'share-ayah': shareAyah,
   'copy-ayah': async () => {
@@ -603,19 +771,22 @@ const handlers = {
     }
   },
   theme: () => {
-    state.theme = state.theme === 'dark' ? 'light' : 'dark';
-    refreshTheme();
-    save();
-    view.chrome(routeOnScreen);
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     document.querySelector('#topbar [data-action="theme"]').focus();
-    if (routeOnScreen === 'settings') document.querySelector('#theme-field').value = state.theme;
+  },
+  'set-theme': button => setTheme(button.dataset.value),
+  'set-scale': button => {
+    state.scale = Number(button.dataset.value);
+    refreshTheme();
+    pressSegment(button);
+    save();
   },
   'save-position': button => {
     const { id, ayah } = button.dataset;
     if (!readingTracker || !button.isConnected) return;
     main.querySelector('.active-ayah')?.classList.remove('active-ayah');
     button.closest('.ayah-row').classList.add('active-ayah');
-    main.querySelector('#jump-verse').value = ayah;
+    main.querySelector('#jump-verse').value = arNum(ayah);
     const share = main.querySelector('[data-action="share-ayah"]');
     share.dataset.ayah = ayah;
     share.querySelector('span').textContent = 'مشاركة الآية ' + arNum(Number(ayah));
@@ -624,24 +795,35 @@ const handlers = {
   },
   'font-up': () => { state.font++; updateReaderFont(); save(); },
   'font-down': () => { state.font--; updateReaderFont(); save(); },
-  'azkar-undo': button => handlers['azkar-count'](button, -1),
-  'azkar-count': (button, delta = 1) => {
-    const row = filterRows.find(item => item.id === button.dataset.id);
-    if (!row) return;
+  'azkar-undo': button => {
     const today = azkarDay();
-    today[row.id] = Math.max(0, Math.min(row.targetCount, (today[row.id] || 0) + delta));
-    const actions = button.closest('.actions');
-    actions.querySelector('[data-action="azkar-undo"]').disabled = !today[row.id];
-    button = actions.querySelector('[data-action="azkar-count"]');
-    save(today[row.id] === row.targetCount ? 'أُكمل الذكر.' : '');
+    const single = azkarDeck().dataset.mode === 'one';
+    const id = single && today[lastCounted] ? lastCounted : button.dataset.id;
+    if (!today[id]) return;
+    today[id]--;
+    lastCounted = null;
+    save();
+    if (single) openZikr(id);
+    else refreshAzkar();
+  },
+  'azkar-count': button => {
+    const row = filterRows.find(item => item.id === button.dataset.id);
+    const today = azkarDay();
+    if (!row || (today[row.id] || 0) >= row.targetCount) return;
+    today[row.id] = (today[row.id] || 0) + 1;
+    lastCounted = row.id;
     const done = today[row.id] === row.targetCount;
-    button.previousElementSibling.querySelector('bdi').textContent = arNum(today[row.id]) + ' / ' + arNum(row.targetCount);
-    button.disabled = done;
-    button.innerHTML = done ? icon('check') + 'اكتمل' : icon('plus') + 'تمّت القراءة';
-    const progress = main.querySelector('[data-azkar-progress]');
-    if (progress) progress.textContent = view.azkarProgressText(filterRows.filter(item => item.category === row.category), today);
-    const tasbih = main.querySelector('[data-prayer-tasbih]');
-    if (tasbih) tasbih.textContent = view.prayerTasbihText(today);
+    save(done && row.targetCount > 1 ? 'أُكمل الذكر.' : '');
+    refreshAzkar();
+    if (done && azkarDeck().dataset.mode === 'one') advanceTimer = setTimeout(() => moveZikr(1), 450);
+  },
+  'azkar-next': () => moveZikr(1),
+  'azkar-previous': () => moveZikr(-1),
+  'azkar-list': async () => {
+    state.azkarList = !state.azkarList;
+    save();
+    await render();
+    main.querySelector('[data-action="azkar-list"]')?.focus({ preventScroll: true });
   },
   'azkar-reset': () => {
     const group = main.querySelector('[data-azkar-group]')?.dataset.azkarGroup;
@@ -667,6 +849,11 @@ const handlers = {
   'reset-count': () => showDialog('تصفير عدّاد الذكر الحالي؟',
     '<p>ستبقى عدّادات الأذكار الأخرى كما هي.</p><div class="form-actions"><button type="button" class="button" data-action="confirm-reset">تصفير</button><button type="button" class="button secondary" data-action="close">إلغاء</button></div>'),
   'confirm-reset': () => { modal.close(); adjustCounter('reset'); },
+  'set-goal': button => {
+    const goal = Number(button.dataset.value);
+    setGoal(goal);
+    main.querySelector(`[data-action="set-goal"][data-value="${goal}"]`).focus();
+  },
   goal: () => {
     showDialog('هدف التسبيح', `<form data-form="goal"><div class="form-row"><label for="goal-field">عدد التسبيحات</label>
       <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]{1,5}" id="goal-field" class="field" value="${state.tasbih.goal}" required></div>
@@ -769,13 +956,7 @@ document.addEventListener('submit', event => {
       break;
     case 'settings':
       state.name = value('display-name').trim();
-      state.scale = Number(value('scale-field'));
-      state.theme = value('theme-field');
-      state.method = value('method-field');
-      state.madhab = value('madhab-field');
-      refreshTheme();
-      view.chrome('settings');
-      save('حُفظت التفضيلات.');
+      save('حُفظ الاسم.');
       break;
     case 'jump': {
       const field = form.querySelector('#jump-verse');
@@ -800,8 +981,9 @@ document.addEventListener('submit', event => {
         if (row.category === form.dataset.category) delete today[row.id];
       }
       modal.close();
+      lastCounted = null;
       save('صُفّرت عدادات القسم.');
-      render().then(() => main.querySelector('[data-action="azkar-reset"]')?.focus({ preventScroll: true }));
+      render().then(() => main.querySelector('.is-current [data-action="azkar-count"], [data-action="azkar-count"]')?.focus({ preventScroll: true }));
       break;
     }
     case 'goal': {
@@ -812,12 +994,8 @@ document.addEventListener('submit', event => {
         field.reportValidity();
         return;
       }
-      state.tasbih.goal = goal;
       modal.close();
-      main.querySelector('[data-target]').textContent = 'الهدف ' + arNum(state.tasbih.goal);
-      main.querySelector('progress').max = state.tasbih.goal;
-      main.querySelector('progress').value = Math.min(state.tasbih.count, state.tasbih.goal);
-      main.querySelector('[data-remaining]').textContent = view.remainingCount();
+      setGoal(goal);
       save('حُفظ الهدف.');
       break;
     }
@@ -856,6 +1034,11 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('storage', event => {
   if (event.key === null || event.key.startsWith(logPrefix)) refreshPrayerLog();
+});
+systemDark.addEventListener('change', () => {
+  if (state.theme !== 'system') return;
+  refreshTheme();
+  view.chrome(routeOnScreen);
 });
 refreshTheme();
 history.scrollRestoration = 'manual';

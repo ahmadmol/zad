@@ -182,7 +182,10 @@ class QiblaOfflineFirstStateTest {
         harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_LOW
         runCurrent()
         assertFalse(vm.uiState.value.isAligned)
-        assertFalse(vm.uiState.value.hasFreshHeading)
+        harness.rotations.emit(vm.uiState.value.qiblaAngle)
+        runCurrent()
+        assertFalse(vm.uiState.value.isAligned)
+        assertTrue(vm.uiState.value.isApproximate)
         align()
         advanceTimeBy(1001)
         runCurrent()
@@ -193,6 +196,85 @@ class QiblaOfflineFirstStateTest {
         assertFalse(vm.uiState.value.isAligned)
         assertTrue(vm.uiState.value.hasCalculatedBearing)
         vm.setCompassActive(false)
+    }
+
+    @Test
+    fun `weak accuracy still shows a moving compass but never confirms the qibla`() = qiblaTest(
+        PrayerLocationState.Available(ALEPPO, PrayerLocationSource.Saved)
+    ) { harness ->
+        val vm = harness.viewModel
+        vm.setCompassActive(true)
+        runCurrent()
+        harness.rotations.emit(40f)
+        runCurrent()
+        assertTrue(vm.uiState.value.hasFreshHeading)
+        assertEquals(40f, vm.uiState.value.compassRotation)
+        repeat(6) {
+            harness.rotations.emit(vm.uiState.value.qiblaAngle)
+            runCurrent()
+            assertTrue(vm.uiState.value.hasFreshHeading)
+            assertTrue(vm.uiState.value.isApproximate)
+            assertFalse(vm.uiState.value.isAligned)
+            advanceTimeBy(500)
+        }
+        advanceTimeBy(1001)
+        runCurrent()
+        assertFalse("A stalled sensor must clear the compass", vm.uiState.value.hasFreshHeading)
+        vm.setCompassActive(false)
+    }
+
+    @Test
+    fun `the compass keeps working from the last known location`() = qiblaTest(
+        PrayerLocationState.Available(ALEPPO, PrayerLocationSource.Saved)
+    ) { harness ->
+        val vm = harness.viewModel
+        vm.setCompassActive(true)
+        harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+        harness.repository.locations.value = PrayerLocationState.Unavailable(PrayerLocationUnavailableReason.TIMEOUT)
+        runCurrent()
+        harness.rotations.emit(90f)
+        runCurrent()
+        assertTrue(vm.uiState.value.hasFreshHeading)
+        assertTrue(vm.uiState.value.isApproximate)
+        assertFalse(vm.uiState.value.isAligned)
+        vm.setCompassActive(false)
+    }
+
+    @Test
+    fun `a disturbed magnetic field hides the compass even when accuracy is high`() = qiblaTest(
+        PrayerLocationState.Available(ALEPPO, PrayerLocationSource.Saved)
+    ) { harness ->
+        val vm = harness.viewModel
+        every { harness.manager.isFieldDisturbed } returns true
+        vm.setCompassActive(true)
+        harness.accuracy.value = SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+        runCurrent()
+        harness.rotations.emit(90f)
+        runCurrent()
+        assertFalse(vm.uiState.value.hasFreshHeading)
+        assertTrue(vm.uiState.value.isFieldDisturbed)
+        every { harness.manager.isFieldDisturbed } returns false
+        harness.rotations.emit(91f)
+        runCurrent()
+        assertTrue(vm.uiState.value.hasFreshHeading)
+        assertFalse(vm.uiState.value.isFieldDisturbed)
+        vm.setCompassActive(false)
+    }
+
+    @Test
+    fun `field strength separates a normal reading from a magnet or an uncalibrated sensor`() {
+        // A real reading from a phone that reports weak accuracy, then strong bias, then almost no field.
+        assertFalse(QiblaManager.isMagneticFieldDisturbed(floatArrayOf(14.85f, -32.79f, -21.23f), 46.5f))
+        assertTrue(QiblaManager.isMagneticFieldDisturbed(floatArrayOf(219f, -68f, -1f), 46.5f))
+        assertTrue(QiblaManager.isMagneticFieldDisturbed(floatArrayOf(5f, 5f, 5f), 46.5f))
+        assertFalse("Unknown location cannot judge the field", QiblaManager.isMagneticFieldDisturbed(floatArrayOf(219f, 0f, 0f), 0f))
+    }
+
+    @Test
+    fun `approximate guidance never claims an exact qibla`() {
+        assertEquals("القبلة أمامك تقريبًا", qiblaGuidance(3f, aligned = false, approximate = true).title)
+        assertEquals("استدر يمينًا ٤٠°", qiblaGuidance(40f, aligned = false, approximate = true).title)
+        assertEquals("ثبّت الهاتف قليلًا", qiblaGuidance(3f, aligned = false).title)
     }
 
     @Test
@@ -214,7 +296,7 @@ class QiblaOfflineFirstStateTest {
                 every { getAccuracyFlow() } returns accuracy
             }
             val repository = FakeLocationRepository(initialLocation)
-            val harness = Harness(QiblaViewModel(manager, repository), repository, rotations, accuracy)
+            val harness = Harness(QiblaViewModel(manager, repository), repository, rotations, accuracy, manager)
             harness.viewModel.elapsedMillis = { testScheduler.currentTime }
             runCurrent()
             block(harness)
@@ -227,7 +309,8 @@ class QiblaOfflineFirstStateTest {
         val viewModel: QiblaViewModel,
         val repository: FakeLocationRepository,
         val rotations: MutableSharedFlow<Float>,
-        val accuracy: MutableStateFlow<Int>
+        val accuracy: MutableStateFlow<Int>,
+        val manager: QiblaManager
     )
 
     private class FakeLocationRepository(initial: PrayerLocationState) : PrayerLocationRepository {

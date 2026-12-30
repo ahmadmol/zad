@@ -1,13 +1,15 @@
 import { matcher, matchingSurahs, matchingTabs } from './search.js';
-import { tabs, descriptions, cityList, methods, dailyItems, phrases, icon } from './catalog.js';
-import { state, load, currentCity, calculationMethod, isNearAleppo, schedule, timeLabel, dateKey, civilDate, localDayLabel, hijri, arNum, dailyVerse, azkarDay, esc, bearing } from './state.js';
+import { tabs, mainTabs, parentTab, descriptions, cityList, methods, phrases, icon } from './catalog.js';
+import { state, load, currentCity, calculationMethod, isNearAleppo, isByKaaba, schedule, timeLabel, untilLabel, dateKey, dayFromToday, civilDate, localDayLabel, hijri, arNum, dailyVerse, azkarDay, esc, bearing } from './state.js';
 import { logPrayers, recentDays, logged } from './prayer-log.js';
 import { positionLabel, readReading } from './reading.js';
 
 const asset = '/assets/media/';
 export const href = (route = 'home') => '#/' + route;
 const navItems = Object.fromEntries(tabs.map(([id, title, symbol]) => [id, { title, symbol }]));
-const serviceTones = { azkar: 'warm', qibla: 'warm', live: 'cream', hadith: 'cream', duas: 'warm', prayer: 'warm', calendar: 'cream' };
+const longList = ['tasbih', 'qibla', 'hadith', 'duas', 'asma', 'calendar', 'live', 'favorites', 'community', 'services'];
+const shortTitles = { qibla: 'القبلة', asma: 'الأسماء الحسنى', calendar: 'التقويم', services: 'كل الخدمات', quran: 'القرآن', prayer: 'الصلاة' };
+const shortTitle = id => shortTitles[id] || navItems[id].title;
 
 export function tile(symbol, tone = '') {
   return `<span class="icon-tile ${tone}">${icon(symbol)}</span>`;
@@ -22,29 +24,43 @@ export function link(route, text, classes = 'button', symbol = '') {
 }
 
 const brand = cls => `<a class="brand ${cls}" href="${href()}" aria-label="إحسان – الرئيسية">
-  <img width="46" height="46" src="${asset}ihsan-brand.png" alt=""><span><strong>إحسان</strong><small>رفيقك اليومي</small></span></a>`;
+  <img width="44" height="44" src="${asset}ihsan-brand.png" alt=""><strong>إحسان</strong></a>`;
+
+/** Choices that sit side by side in one track, as in the app. Each is [value, label]. */
+function segments(name, label, choices, current) {
+  return `<div class="segments" role="group" aria-label="${label}">${choices.map(([value, title]) =>
+    `<button type="button" data-action="${name}" data-value="${value}" aria-pressed="${value === current}">${title}</button>`).join('')}</div>`;
+}
+
+/** Progress ring. The value is a presentation attribute because the site's CSP forbids inline styles. */
+function ring(done, total) {
+  const share = Math.min(100, total ? done / total * 100 : 0);
+  return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/>
+    <circle class="ring-value" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${share} 100" opacity="${share ? 1 : 0}"/></svg>`;
+}
+
+export function setRing(element, done, total) {
+  const value = element.querySelector('.ring-value');
+  const share = Math.min(100, done / total * 100);
+  value.setAttribute('stroke-dasharray', share + ' 100');
+  value.setAttribute('opacity', share ? 1 : 0);
+}
 
 export function chrome(page) {
-  const pageItem = navItems[page] || navItems.home;
-  const navLink = (id, cls = 'side-link', title = navItems[id].title) => {
-    const selected = page === id || (id === 'services' && !['home', 'quran', 'prayer', 'azkar'].includes(page) && cls === 'mobile-link');
-    return `<a href="${href(id)}" class="${cls}" ${selected ? 'aria-current="page"' : ''}>${icon(navItems[id].symbol)}<span>${title}</span></a>`;
-  };
-  document.querySelector('#sidebar').innerHTML = brand('') + `<nav class="sidebar-nav" aria-label="أقسام إحسان">
-    <span class="nav-label">المساحة اليومية</span>
-    <div class="nav-list">${['home', 'quran', 'prayer', 'azkar', 'tasbih', 'qibla'].map(id => navLink(id)).join('')}</div>
-    <span class="nav-label">المكتبة والخدمات</span>
-    <div class="nav-list">${['hadith', 'duas', 'asma', 'calendar', 'live', 'favorites', 'community', 'services'].map(id => navLink(id)).join('')}</div>
-  </nav><a class="profile-link" href="${href('settings')}" ${page === 'settings' ? 'aria-current="page"' : ''}>
-    ${tile('user')}<span><strong>${esc(state.name || 'حسابي')}</strong><small>الإعدادات والتفضيلات</small></span></a>`;
-  document.querySelector('#topbar').innerHTML = brand('mobile-brand') + `<span class="topbar-label">${icon(pageItem.symbol)}${pageItem.title}</span>
-    <button type="button" class="search-launch" data-action="search" aria-label="البحث في إحسان" title="البحث في إحسان">${icon('search')}<span>ابحث في إحسان</span><kbd>Ctrl K</kbd></button>
-    <a class="icon-button favorites-toolbar" href="${href('favorites')}" aria-label="المحفوظات" title="المحفوظات">${icon('bookmark')}</a>
-    ${action('theme', state.theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن', state.theme === 'dark' ? 'sun' : 'moon')}`;
-  document.querySelector('#mobile-nav').innerHTML = [
-    ['home', 'الرئيسية'], ['quran', 'القرآن'], ['prayer', 'الصلاة'], ['azkar', 'الأذكار'], ['services', 'الخدمات'],
-  ].map(([id, title]) => navLink(id, 'mobile-link', title)).join('');
-  const active = document.querySelector('.sidebar-nav [aria-current="page"]');
+  const chain = [page];
+  while (parentTab[chain.at(-1)]) chain.push(parentTab[chain.at(-1)]);
+  const current = id => page === id ? 'aria-current="page"' : chain.includes(id) ? 'aria-current="true"' : '';
+  const tabLinks = mainTabs.map(([id, title, symbol]) =>
+    `<a href="${href(id)}" class="tab-link" ${current(id)}><span class="tab-icon">${icon(symbol)}</span><span>${title}</span></a>`).join('');
+  document.querySelector('#sidebar').innerHTML = `${brand('')}<nav class="rail-nav" aria-label="أقسام إحسان">${tabLinks}
+    <div class="more-links"><span class="nav-label">الخدمات</span>${longList.map(id =>
+      `<a href="${href(id)}" class="more-link" ${page === id ? 'aria-current="page"' : ''}>${icon(navItems[id].symbol)}<span>${navItems[id].title}</span></a>`).join('')}</div></nav>`;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.querySelector('#topbar').innerHTML = `<button type="button" class="search-launch" data-action="search" aria-label="البحث في إحسان" title="البحث في إحسان">${icon('search')}<span>ابحث في إحسان</span><kbd>Ctrl K</kbd></button>
+    <a class="icon-button toolbar-extra" href="${href('favorites')}" aria-label="المحفوظات" title="المحفوظات">${icon('bookmark')}</a>
+    ${action('theme', dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن', dark ? 'sun' : 'moon', '', 'icon-button toolbar-extra')}`;
+  document.querySelector('#mobile-nav').innerHTML = tabLinks;
+  const active = document.querySelector('.more-link[aria-current]');
   if (active) {
     const nav = active.closest('nav');
     const delta = active.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom;
@@ -52,116 +68,193 @@ export function chrome(page) {
   }
 }
 
-export function page(title, description, contents, back = '') {
+export function page(title, description, contents, back = '', actions = '') {
   return `<div class="page-content"><header class="page-title">
-    ${back ? link(back, 'رجوع', 'text-button', 'next') : ''}
-    <h1>${title}</h1>${description ? `<p>${description}</p>` : ''}</header>${contents}</div>`;
+    ${back ? `<a class="back-link" href="${href(back)}" aria-label="رجوع" title="رجوع">${icon('back')}</a>` : ''}
+    <div class="page-heading"><h1>${title}</h1>${description ? `<p>${description}</p>` : ''}</div>
+    ${actions ? `<div class="page-actions">${actions}</div>` : ''}</header>${contents}</div>`;
 }
 
-export function cityButton(classes = 'city-chip') {
-  return `<button type="button" class="${classes}" data-action="city">${icon('pin')}<span>${esc(currentCity().name)}</span>${icon('down')}</button>`;
+export function cityButton(classes = 'chip city-chip', prefix = '') {
+  const name = currentCity().name;
+  return `<button type="button" class="${classes}" data-action="city" aria-label="${esc(name)}">${icon('pin')}<span>${prefix}${esc(name.split('،')[0])}</span></button>`;
 }
 
-export function prayerHero(onPrayerPage = false) {
-  const data = schedule();
-  return `<section class="hero${onPrayerPage ? ' prayer-hero' : ''}" data-prayer-date="${data.day}" aria-labelledby="next-prayer">
-    <div class="hero-top"><span class="hero-tag">${icon('clock')} الصلاة القادمة</span>${cityButton()}</div>
-    <div class="hero-body"><div class="hero-main">
-      <div class="hero-appointment"><h2 id="next-prayer">صلاة ${data.next.name}</h2>
-        <span data-next-time></span></div>
-      <div class="hero-count"><bdi dir="ltr" data-countdown>—</bdi><span>متبقية على الأذان</span></div>
-    </div>${onPrayerPage ? link('qibla', 'اتجاه القبلة', 'hero-cta', 'compass') : link('prayer', 'جدول الصلاة', 'hero-cta', 'calendar')}</div>
-    <div class="hero-times" data-prayer-tiles></div>
-    ${onPrayerPage ? `<div class="hero-shortcuts">${link('qibla', 'اتجاه القبلة', 'text-button', 'compass')}
-      <button type="button" class="text-button" data-action="jump-settings">${icon('settings')}ضبط المواقيت</button></div>` : ''}
-  </section>`;
+const shortTime = (time, city) => timeLabel(time, city).replace(/\s*[صم]$/, '');
+const lunarDate = (date, zone) => hijri(date, zone).replace(/\s*هـ$/, '');
+const weekday = date => localDayLabel(date, { weekday: 'long' }, 'UTC');
+
+/** Morning adhkar until Asr, evening adhkar from Asr until the next Fajr, as in the app. */
+export function currentAzkarGroup(now = new Date()) {
+  const { entries } = schedule(now);
+  const time = id => entries.find(entry => entry.id === id).time;
+  return now >= time('fajr') && now < time('asr') ? 'أذكار الصباح' : 'أذكار المساء';
 }
+
+function nextPrayerText({ next, nextDay, city }) {
+  return `<h2 class="hero-next"><span id="next-prayer">${next.name}</span> <bdi data-next-time>${nextTime({ next, nextDay, city })}</bdi></h2>
+    <strong class="hero-until" data-countdown>${untilLabel(next.time)}</strong>`;
+}
+
+export const nextTime = ({ next, nextDay, city }) => (nextDay ? 'غدًا ' : '') + timeLabel(next.time, city);
 
 export function prayerTiles({ entries, next, nextDay, city }) {
-  return entries.map(item => `<a href="${href('prayer')}" class="hero-time${!nextDay && item.id === next.id ? ' is-next' : ''}">
-    ${icon(item.icon)}<div><strong>${item.name}</strong><span><bdi>${timeLabel(item.time, city)}</bdi></span></div></a>`).join('');
+  return entries.filter(item => item.id !== 'sunrise').map(item =>
+    `<div class="hero-time${!nextDay && item.id === next.id ? ' is-next' : ''}"><span>${item.name}</span><bdi>${shortTime(item.time, city)}</bdi></div>`).join('');
 }
 
-function serviceCard(id, expanded = false) {
-  const { title, symbol } = navItems[id];
-  return `<a class="service-card" href="${href(id)}">${tile(symbol, serviceTones[id] || '')}
-    <strong>${title}</strong>${expanded && descriptions[id] ? `<span>${descriptions[id]}</span>` : ''}</a>`;
+export function logTick(day, id, name, label, available = true) {
+  const checked = logged(day, id);
+  return `<button type="button" class="log-tick" data-action="log-prayer" data-date="${day}" data-prayer="${id}"
+    aria-pressed="${checked}" aria-label="${esc(label)}" title="${name}"${available ? '' : ' disabled'}>${icon('check')}</button>`;
+}
+
+/** The latest prayer whose time has come and that is not logged yet. */
+export function quickLog({ entries, day }, now = new Date()) {
+  const due = entries.filter(item => item.id !== 'sunrise' && item.time <= now);
+  const open = due.findLast(item => !logged(day, item.id));
+  if (open) return `<strong>صلّيت ${open.name}؟</strong><button type="button" class="button" data-action="log-prayer" data-quick="true"
+    data-date="${day}" data-prayer="${open.id}">${icon('check')}نعم، سجّلها</button>`;
+  return `<span class="quick-done">${icon('check')}<strong>${due.length ? 'سجّلت كل ما حان وقته' : 'يبدأ التسجيل مع أذان الفجر'}</strong></span>`;
+}
+
+export function dayTicks({ entries, day }, now = new Date()) {
+  return entries.filter(item => item.id !== 'sunrise').map(item =>
+    `<div>${logTick(day, item.id, item.name, 'صلاة ' + item.name, item.time <= now)}<span>${item.name}</span></div>`).join('');
 }
 
 export function home() {
+  const now = new Date();
+  const data = schedule(now);
   const reading = readReading();
-  const dailyMeta = [
-    'ابدأ ورد الأذكار',
-    state.tasbih.count ? `${arNum(state.tasbih.count)} من ${arNum(state.tasbih.goal)} تسبيحة` : 'ابدأ العدّ',
-    'اقرأ الآية في سياقها',
-  ];
-  return `<header class="intro"><div><div class="eyebrow">${icon('spark')}السلام عليكم</div>
-    <h1>${state.name ? `أهلًا بك، ${esc(state.name)}` : 'أهلًا بك في إحسان'}</h1>
-    <p>القرآن، الصلاة، والذكر في رحلتك اليومية.</p></div>
-    <a class="date-tile" href="${href('calendar')}">${icon('calendar')}<div>
-      <strong>${hijri()}</strong><span>${localDayLabel(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></a>
-  </header>
-  ${prayerHero()}
-  <div class="home-pair">
-    <section class="reading-card"><img class="reading-art" width="600" height="600" src="${asset}quran-cover.webp" alt="">
-      <div class="reading-copy"><div class="reading-label">${icon('book')}القرآن الكريم</div>
-      <h2>${reading ? `سورة ${esc(reading.name)}` : 'ابدأ وردك القرآني'}</h2>
-      <p>${reading ? positionLabel(reading.ayah, reading.page) : 'اقرأ من المصحف أو تصفّح فهرس السور.'}</p>
-      ${link(reading ? 'quran/resume' : 'quran', reading ? 'متابعة القراءة' : 'فتح المصحف', 'button gold', 'book')}</div>
-    </section>
-    <section class="panel daily-panel"><div class="panel-heading"><h2>وردك اليومي</h2></div>
-    ${dailyItems.map(([id, title, part, symbol, tone], index) => {
-      const [surah, ayah] = dailyVerse();
-      const target = id === 'daily-ayah' ? `quran/${surah}/${ayah}` : part ? `${id}/${encodeURIComponent(part)}` : id;
-      return `<a class="daily-row" href="${href(target)}">${tile(symbol, tone)}<div><strong>${title}</strong><small data-daily="${id}">${dailyMeta[index]}</small></div>${icon('chevron', 'row-end')}</a>`;
-    }).join('')}</section>
+  const group = currentAzkarGroup(now);
+  const { count, goal } = state.tasbih;
+  const [, phraseTitle] = phrases.find(([key]) => key === state.tasbih.phrase) || phrases[0];
+  const shortcuts = [...new Set([...state.pins, 'qibla', 'tasbih', 'hadith', 'duas', 'asma', 'calendar', 'live'])]
+    .slice(0, 7).concat('services');
+  const azkarRow = title => `<a class="day-row" href="${href('azkar/' + encodeURIComponent(title))}" data-azkar-group-progress="${title}">
+    <span>${title}</span><progress max="1" value="0" aria-hidden="true"></progress><small data-text></small></a>`;
+  return `<div class="page-content home"><header class="page-title">
+    ${brand('home-brand')}
+    <div class="page-heading"><h1><span class="on-phone">إحسان</span><span class="on-wide">${state.name ? `أهلًا، ${esc(state.name)}` : 'السلام عليكم'}</span></h1>
+      <p><a href="${href('calendar')}">${localDayLabel(now, { weekday: 'long' })}، ${lunarDate(now)}</a></p></div>
+    <div class="page-actions">${cityButton()}</div></header>
+  <div class="home-grid"><div class="home-main">
+    <section class="hero" data-prayer-date="${data.day}" aria-labelledby="next-prayer">
+      <a class="hero-main" href="${href('prayer')}"><div><span class="hero-kicker">الصلاة القادمة</span>${nextPrayerText(data)}</div>
+        <span class="dome" aria-hidden="true"></span></a>
+      <div class="hero-times" data-prayer-tiles>${prayerTiles(data)}</div></section>
+    <section class="card mint quick-log" data-quick-log aria-label="تسجيل الصلاة">${quickLog(data, now)}</section>
+    <a class="card row-card" href="${href(reading ? 'quran/resume' : 'quran/1')}"><span class="arch">${icon('book')}</span>
+      <span class="row-text"><strong>${reading ? `تابع سورة ${esc(reading.name)}` : 'ابدأ وردك القرآني'}</strong>
+        <small>${reading ? positionLabel(reading.ayah, reading.page) : 'من سورة الفاتحة'}</small></span>${icon('chevron', 'row-end')}</a>
+    <a class="card warm row-card" href="${href('azkar/' + encodeURIComponent(group))}" data-azkar-group-progress="${group}">
+      <span class="row-symbol">${icon(group === 'أذكار الصباح' ? 'sunrise' : 'sunset')}</span>
+      <span class="row-text"><strong>${group}</strong><span class="row-progress"><progress max="1" value="0" aria-hidden="true"></progress>
+        <small data-text data-daily="azkar"></small></span></span>${icon('chevron', 'row-end')}</a>
   </div>
-  <section aria-labelledby="services-title"><div class="section-header"><h2 id="services-title">الخدمات</h2>
-    ${link('services', 'عرض الكل', 'text-button')}</div><div class="service-grid">
-    ${[...new Set([...state.pins, 'qibla', 'hadith', 'duas', 'asma', 'calendar', 'live'])].slice(0, 6).map(id => serviceCard(id)).join('')}</div></section>
-  <section class="quote-card" id="daily-quote" hidden></section>`;
+  <nav class="service-grid" aria-label="الخدمات">${shortcuts.map(id =>
+    `<a class="service-card" href="${href(id)}">${icon(navItems[id].symbol)}<span>${shortTitle(id)}</span></a>`).join('')}</nav>
+  <div class="home-side">
+    <section class="card day-card"><div class="panel-heading"><h2>يومك</h2>${link('prayer/log', 'السجل', 'text-button')}</div>
+      <div class="day-ticks" data-day-ticks>${dayTicks(data, now)}</div>
+      ${azkarRow('أذكار الصباح')}${azkarRow('أذكار المساء')}
+      <a class="day-row" href="${href('tasbih')}"><span>${phraseTitle}</span><progress max="${goal}" value="${Math.min(count, goal)}" aria-hidden="true"></progress>
+        <small>${arNum(count)} من ${arNum(goal)}</small></a></section>
+    <section class="card quote-card" id="daily-quote" hidden></section>
+  </div></div></div>`;
 }
 
-export async function fillDailyAzkar(element) {
-  const rows = (await load('azkar_library')).filter(row => row.category === dailyItems[0][2]);
-  if (!element.isConnected || !rows.length) return;
+export async function fillAzkarProgress(elements) {
+  const library = await load('azkar_library');
   const counts = azkarDay();
-  element.textContent = rows.every(row => (counts[row.id] || 0) >= row.targetCount)
-    ? 'اكتمل ورد الصباح' : 'المكتمل · ' + azkarProgressText(rows, counts);
+  for (const element of elements) {
+    if (!element.isConnected) continue;
+    const rows = library.filter(row => row.category === element.dataset.azkarGroupProgress);
+    const bar = element.querySelector('progress');
+    bar.max = rows.length;
+    bar.value = rows.filter(row => (counts[row.id] || 0) >= row.targetCount).length;
+    element.querySelector('[data-text]').textContent = azkarProgressText(rows, counts);
+  }
 }
 
 export async function fillDailyQuote(element) {
   const [surahId, verseId] = dailyVerse();
   const verse = (await load('daily_verses')).verses.find(row => row.surah === surahId && row.id === verseId);
   if (!element.isConnected || !verse) return;
-  element.innerHTML = `<div class="section-header"><h2>آية اليوم</h2>${link(`quran/${surahId}/${verseId}`, 'اقرأ في المصحف', 'text-button')}</div>
-    <blockquote>${esc(verse.text)}</blockquote><div class="credit">سورة ${esc(verse.name)} · الآية ${arNum(verseId)} · <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a></div>`;
+  element.innerHTML = `<div class="panel-heading"><h2>آية اليوم</h2>${link(`quran/${surahId}/${verseId}`, 'اقرأ في المصحف', 'text-button')}</div>
+    <blockquote>${esc(verse.text)}</blockquote><div class="credit">سورة ${esc(verse.name)}، الآية ${arNum(verseId)}. <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a></div>`;
   element.hidden = false;
 }
 
 export function services() {
-  return page('خدمات إحسان', 'اضغط النجمة لتثبيت ما يصل إلى ست خدمات في الرئيسية.',
-    filterBox('services', 'ابحث عن خدمة') + '<div id="filtered">' + serviceRows() + '</div>');
+  return page('كل الخدمات', '', filterBox('services', 'ماذا تريد أن تفعل؟') + '<div id="filtered">' + serviceRows() + '</div>', 'home');
 }
 
 export function serviceRows(_, query = '') {
   const found = matchingTabs(query).map(([id]) => id);
   const groups = [
-    ['عبادات اليوم', ['prayer', 'qibla', 'azkar', 'tasbih', 'calendar']],
+    ['عبادتك', ['prayer', 'qibla', 'azkar', 'tasbih', 'calendar']],
     ['القراءة والاستماع', ['quran', 'hadith', 'duas', 'asma', 'live']],
     ['مساحتك', ['favorites', 'community', 'settings']],
   ];
-  return `<p class="pin-count" role="status">المثبّتة في الرئيسية · ${arNum(state.pins.length)} من ٦</p>` +
-    (groups.map(([name, ids]) => {
+  return `<p class="pin-count" role="status">المس النجمة لتثبيت خدمة في الرئيسية: ${arNum(state.pins.length)} من ٦</p>` +
+    (`<div class="service-groups">${groups.map(([name, ids]) => {
       const visible = ids.filter(id => found.includes(id));
       if (!visible.length) return '';
-      return `<section class="service-group"><h2>${name}</h2><div class="service-grid all-services">${visible.map(id => {
+      return `<section class="service-group"><h2>${name}</h2><div class="card rows">${visible.map(id => {
         const pinned = state.pins.includes(id);
         const label = (pinned ? 'إلغاء تثبيت ' : 'تثبيت ') + navItems[id].title;
-        return `<div class="service-choice">${serviceCard(id, true)}
-          ${action('pin-service', label, 'star', `data-key="${id}" aria-pressed="${pinned}"`)}</div>`;
+        return `<div class="service-choice"><a class="row-link" href="${href(id)}">${icon(navItems[id].symbol)}
+          <span><strong>${navItems[id].title}</strong><small>${descriptions[id]}</small></span></a>
+          ${action('pin-service', label, 'star', `data-key="${id}" aria-pressed="${pinned}"`, 'icon-button plain')}</div>`;
       }).join('')}</div></section>`;
-    }).join('') || empty('لم نجد هذه الخدمة. جرّب كلمة أخرى.'));
+    }).join('')}</div>`).replace('<div class="service-groups"></div>', empty('لم نجد هذه الخدمة. جرّب كلمة أخرى.'));
+}
+
+/** The day drawn as the sun's path, right to left, with the geometry of the app's PrayerSunArc. Decorative. */
+export function sunArc({ entries }, now = new Date()) {
+  const points = entries.filter(item => item.id !== 'sunrise');
+  const [first, last] = [points[0].time, points.at(-1).time];
+  const share = time => Math.max(0, Math.min(1, (time - first) / (last - first)));
+  const at = part => [164 + 146 * Math.cos(part * Math.PI), 108 - 86 * Math.sin(part * Math.PI)];
+  const time = id => entries.find(item => item.id === id).time;
+  const day = now >= time('sunrise') && now < time('maghrib');
+  const [sx, sy] = at(share(now));
+  const n = value => Number(value.toFixed(2));
+  return `<svg class="sun-arc" viewBox="0 0 328 128" aria-hidden="true">
+    <path class="arc-rest" d="M18 108A146 86 0 0 1 310 108"/><path class="arc-gone" d="M${n(sx)} ${n(sy)}A146 86 0 0 1 310 108"/>
+    <path class="arc-ground" d="M0 108H328"/>${points.map(item => {
+      const part = share(item.time);
+      const [x, y] = at(part);
+      const high = y < 55;
+      const near = Math.hypot(sx - x, sy - y) < 24;
+      const gap = near ? 28 : 12;
+      const [tx, anchor] = high ? [x, 'middle'] : part > .5 ? [x + gap, 'start'] : [x - gap, 'end'];
+      const ty = high ? y - (near ? 19 : 14) : Math.min(y + 2, 102);
+      return `<circle class="${item.time <= now ? 'arc-past' : 'arc-next'}" cx="${n(x)}" cy="${n(y)}" r="5"/><text x="${n(tx)}" y="${n(ty)}" text-anchor="${anchor}">${item.name}</text>`;
+    }).join('')}
+    <circle class="${day ? 'arc-sun' : 'arc-moon'}" cx="${n(sx)}" cy="${n(sy)}" r="12"/>${day ? '' : `<circle class="arc-shade" cx="${n(sx - 5)}" cy="${n(sy - 3)}" r="10"/>`}</svg>`;
+}
+
+/** One day's times. [offset] counts days from today; the log keeps the last seven days. */
+export function prayerDay(offset = 0, now = new Date()) {
+  const day = dayFromToday(offset, now);
+  const noon = new Date(day + 'T12:00:00Z');
+  const data = offset ? schedule(now, { ...state }, day) : schedule(now);
+  const name = { 0: 'اليوم، ', 1: 'غدًا، ', '-1': 'أمس، ' }[offset] || '';
+  return `<div class="day-switch">${action('prayer-day', 'اليوم السابق', 'next', `data-step="-1"${offset <= -6 ? ' disabled' : ''}`, 'icon-button plain')}
+      <div aria-live="polite"><strong>${name}${weekday(noon)}</strong><small>${lunarDate(noon, 'UTC')}، ${localDayLabel(noon, { day: 'numeric', month: 'long' }, 'UTC')}</small></div>
+      ${action('prayer-day', 'اليوم التالي', 'chevron', `data-step="1"${offset >= 7 ? ' disabled' : ''}`, 'icon-button plain')}</div>
+    ${offset ? '<button type="button" class="text-button day-return" data-action="prayer-day" data-step="0">ارجع لليوم</button>' : ''}
+    <div class="card prayer-list" ${offset ? '' : 'data-prayer-list'}>${prayerList(data, now, offset)}</div>
+    <p class="small log-note" data-logged-note>${loggedNote(day, offset)}</p>`;
+}
+
+export function loggedNote(day, offset = 0) {
+  const count = logPrayers.filter(([id]) => logged(day, id)).length;
+  if (offset > 0) return 'يبدأ التسجيل بعد دخول وقت الصلاة.';
+  return `سجّلت ${arNum(count)} من ${arNum(logPrayers.length)}${offset ? '' : ' اليوم'}. المس الدائرة بعد الصلاة لتسجيلها.`;
 }
 
 export function prayer() {
@@ -169,36 +262,36 @@ export function prayer() {
   const method = calculationMethod(city);
   const hanafi = state.madhab === 'hanafi';
   const offerPreset = isNearAleppo(city) && (method !== 'UmmAlQura' || hanafi);
-  const date = localDayLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const place = city.id === 'gps' && isNearAleppo(city) ? 'بالقرب من حلب' : city.name;
   const offset = new Intl.DateTimeFormat('en', { timeZone: city.zone, timeZoneName: 'shortOffset' })
     .formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value || city.zone;
-  return page('مواقيت الصلاة', `${date} · ${hijri()}`, `${prayerHero(true)}
-    <div class="prayer-layout">
-      <section class="panel pad prayer-table"><div class="panel-heading"><h2>جدول اليوم</h2>
-        ${link('prayer/log', 'سجل الصلاة', 'button soft', 'calendar')}</div>
-        <div class="prayer-list" data-prayer-list></div>
-      </section>
-      <form class="panel pad prayer-settings" data-form="prayer-settings">
-        <div class="panel-heading"><h2>ضبط المواقيت</h2>${icon('settings')}</div>
+  const data = schedule();
+  return page('الصلاة', '', `<div class="prayer-layout"><div class="prayer-main">
+      <section class="hero prayer-hero" data-prayer-date="${data.day}" aria-labelledby="next-prayer">
+        <div class="hero-main"><div>${nextPrayerText(data)}</div>${cityButton('city-chip hero-city')}</div>
+        <div data-sun-arc>${sunArc(data)}</div></section>
+      <section class="prayer-day" data-prayer-day aria-label="مواقيت اليوم">${prayerDay()}</section>
+      ${link('prayer/log', 'سجل الصلاة', 'button secondary wide', 'calendar')}</div>
+      <form class="card pad prayer-settings" data-form="prayer-settings">
+        <div class="panel-heading"><h2>ضبط المواقيت</h2></div>
         <div class="prayer-place">${icon('pin')}<strong>${esc(place)}</strong><bdi>${esc(offset)}</bdi></div>
         ${calculationFields()}
         <div class="method-note small" data-method-note aria-live="polite">${methods[method]} · العصر ${hanafi ? 'عند الحنفية' : 'عند الجمهور'}</div>
         <div class="prayer-preview" data-preview aria-live="polite" hidden></div>
-        <button type="submit" class="button" disabled>حفظ المواقيت</button>
+        <button type="submit" class="button wide" disabled>حفظ المواقيت</button>
         ${offerPreset ? '<button type="button" class="text-button" data-action="aleppo-preset">استخدام إعدادات حلب (أم القرى والعصر عند الجمهور)</button>' : ''}
-      </form>
-    </div>`);
+      </form></div>`, '',
+    `${link('qibla', 'القبلة', 'chip', 'compass')}${action('jump-settings', 'ضبط المواقيت', 'settings', '', 'icon-button plain settings-jump')}`);
 }
 
-export function prayerList({ entries, next, nextDay, city, active }) {
+export function prayerList({ entries, next, nextDay, city, active, day }, now = new Date(), offset = 0) {
   return entries.map(item => {
-    const upcoming = !nextDay && item.id === next.id;
-    const label = upcoming ? 'القادمة' : item === active ? 'الحالية' : '';
+    if (item.id === 'sunrise') return `<div class="list-row sunrise-row">${icon('sunrise')}<span>${item.name}</span><bdi>${timeLabel(item.time, city)}</bdi></div>`;
+    const upcoming = !offset && !nextDay && item.id === next.id;
+    const label = upcoming ? 'القادمة' : !offset && item === active ? 'الحالية' : '';
     return `<div class="list-row${upcoming ? ' is-next' : ''}">
-      ${tile(item.icon, upcoming ? 'warm' : '')}<strong>${item.name}</strong>
-      ${label ? `<small>${label}</small>` : ''}
-      <bdi>${timeLabel(item.time, city)}</bdi></div>`;
+      ${logTick(day, item.id, item.name, 'صلاة ' + item.name, item.time <= now)}<strong>${item.name}</strong>
+      ${label ? `<small>${label}</small>` : ''}<bdi>${timeLabel(item.time, city)}</bdi></div>`;
   }).join('');
 }
 
@@ -228,17 +321,15 @@ export function prayerLogStats(days) {
 
 export function prayerLog() {
   const days = recentDays();
-  return page('سجل الصلاة', 'اضغط على أي صلاة لتسجيلها أو إلغاء تسجيلها. يُحفظ السجل على هذا المتصفح.', `
-    <section class="panel log-panel" data-prayer-log="${days[0].id}">
+  return page('سجل الصلاة', 'المس أي صلاة لتسجيلها أو إلغاء تسجيلها.', `
+    <section class="card log-panel" data-prayer-log="${days[0].id}">
       <div class="log-stats" data-log-stats aria-live="polite">${prayerLogStats(days)}</div>
       <table class="log-table" aria-label="الصلوات المسجّلة خلال آخر سبعة أيام">
         <thead><tr><th scope="col">اليوم</th>${logPrayers.map(([, name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
         <tbody>${days.map((day, index) => `<tr${index === 0 ? ' class="log-today"' : ''}>
           <th scope="row"><span class="visually-hidden">${day.label}</span><span aria-hidden="true">${index === 0 ? 'اليوم' : day.short}</span></th>
           ${logPrayers.map(([id, name]) => {
-            const checked = logged(day.id, id);
-            return `<td>${action('log-prayer', `${name} · ${day.label}`, checked ? 'check' : 'plus',
-              `data-date="${day.id}" data-prayer="${id}" aria-pressed="${checked}"`, 'log-toggle')}</td>`;
+            return `<td>${logTick(day.id, id, name, `${name} · ${day.label}`)}</td>`;
           }).join('')}</tr>`).join('')}</tbody>
       </table>
     </section>`, 'prayer');
@@ -262,23 +353,25 @@ export function surahRows(rows, query = '') {
   const results = matchingSurahs(rows, query);
   return results.map(row => `<div class="list-row"><a class="row-link" href="${href('quran/' + row.id)}">
     <span class="list-number">${arNum(row.id)}</span><span><strong>سورة ${esc(row.name)}</strong>
-    <small>${esc(row.revelationType)} · ${arNum(row.totalVerses)} آية</small></span>
+    <small>${esc(row.revelationType)}، ${arNum(row.totalVerses)} آية</small></span>
     </a>${mark('surah-' + row.id)}</div>`).join('') || empty('لم يُعثر على سورة تطابق البحث.');
 }
 
 function quranNav(selected) {
   const entries = [['quran', 'السور'], ['quran/index/juz', 'الأجزاء'], ['quran/index/pages', 'الصفحات']];
-  return `<nav class="tab-list" aria-label="فهرس المصحف">${entries.map(([route, title]) => `
-    <a class="pill" href="${href(route)}"${route === selected ? ' aria-current="page"' : ''}>${title}</a>`).join('')}</nav>`;
+  return `<nav class="segments" aria-label="فهرس المصحف">${entries.map(([route, title]) => `
+    <a href="${href(route)}"${route === selected ? ' aria-current="page"' : ''}>${title}</a>`).join('')}</nav>`;
 }
+
+const savedLink = () => link('favorites', 'المحفوظات', 'chip', 'bookmark');
 
 export function quranIndex(rows) {
   const resume = readReading();
-  return page('القرآن الكريم', 'فهرس السور · ١١٤ سورة', `${resume ? `<div class="panel pad toolbar">
-    ${tile('book')}<span><strong>سورة ${esc(resume.name)}</strong><br><small class="muted">${positionLabel(resume.ayah, resume.page)}</small></span>
-    ${link('quran/resume', 'متابعة القراءة', 'button')}</div>` : ''}
-    ${quranNav('quran')}${filterBox('quran', 'ابحث باسم السورة أو رقمها')}
-    <div class="list-grid" id="filtered">${surahRows(rows)}</div>${quranCredit}`);
+  return page('القرآن', '', `${resume ? `<div class="card brand-card resume-card"><span class="arch">${icon('book')}</span>
+    <span class="row-text"><strong>سورة ${esc(resume.name)}</strong><small>${positionLabel(resume.ayah, resume.page)}</small></span>
+    ${link('quran/resume', 'متابعة القراءة', 'button gold')}</div>` : ''}
+    <div class="list-tools">${quranNav('quran')}${filterBox('quran', 'ابحث باسم السورة أو رقمها')}</div>
+    <div class="list-grid" id="filtered">${surahRows(rows)}</div>${quranCredit}`, '', savedLink());
 }
 
 export function quranJuzIndex(starts, surahs) {
@@ -286,30 +379,31 @@ export function quranJuzIndex(starts, surahs) {
     const name = surahs.find(row => row.id === id).name;
     return `<div class="list-row"><a class="row-link" href="${href(`quran/${id}/${ayah}`)}">
       <span class="list-number">${arNum(index + 1)}</span><span><strong>الجزء ${arNum(index + 1)}</strong>
-      <small>سورة ${esc(name)} · الآية ${arNum(ayah)}</small></span></a></div>`;
+      <small>سورة ${esc(name)}، الآية ${arNum(ayah)}</small></span></a></div>`;
   }).join('');
-  return page('القرآن الكريم', 'انتقل إلى أول آية في الجزء.', `${quranNav('quran/index/juz')}
-    <div class="list-grid">${parts}</div>${quranCredit}`);
+  return page('القرآن', '', `${quranNav('quran/index/juz')}
+    <div class="list-grid">${parts}</div>${quranCredit}`, '', savedLink());
 }
 
 export function quranPageIndex(count) {
-  return page('القرآن الكريم', 'انتقل إلى الآية التي تبدأ عندها الصفحة في مصحف المدينة.', `${quranNav('quran/index/pages')}
-    <form class="panel pad ritual-layout" data-form="jump-page">
+  return page('القرآن', '', `${quranNav('quran/index/pages')}
+    <form class="card pad ritual-layout" data-form="jump-page">
+      <p class="small">انتقل إلى الآية التي تبدأ عندها الصفحة في مصحف المدينة.</p>
       <div class="form-row"><label for="mushaf-page">رقم الصفحة <span class="muted">(١–${arNum(count)})</span></label>
         <input id="mushaf-page" class="field page-field" type="text" pattern="[0-9٠-٩۰-۹]{1,3}"
           inputmode="numeric" aria-describedby="page-status" required></div>
       <div class="form-actions"><button type="submit" class="button">فتح الصفحة</button></div>
       <p class="status-line" id="page-status" data-page-status role="status"></p>
-    </form>${quranCredit}`);
+    </form>${quranCredit}`, '', savedLink());
 }
 
 export function reader(chapter, ayah, pageNumber) {
   const id = chapter.id;
   const count = chapter.total_verses;
-  return page('سورة ' + esc(chapter.name), `${chapter.type === 'meccan' ? 'مكية' : 'مدنية'} · ${arNum(count)} آية`,
+  return page('سورة ' + esc(chapter.name), `${chapter.type === 'meccan' ? 'مكية' : 'مدنية'}، ${arNum(count)} آية`,
     `<div class="reader"><div class="reader-tools">
       <form data-form="jump" data-id="${id}"><label for="jump-verse">الآية</label>
-      <input id="jump-verse" class="field" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]{1,3}" data-max="${count}" value="${ayah}" required>
+      <input id="jump-verse" class="field" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]{1,3}" data-max="${count}" value="${arNum(ayah)}" required>
       <button type="submit" class="button secondary">انتقال</button></form>
       ${action('font-down', 'تصغير خط المصحف', 'minus')}
       ${action('font-up', 'تكبير خط المصحف', 'plus')}
@@ -344,70 +438,134 @@ export function prayerTasbihText(counts) {
   return `${arNum(count)} من ٩٩`;
 }
 
-export function azkarView(rows, selected) {
+export function azkarView(rows, selected, { current, list = false } = {}) {
   const groups = [...new Set(rows.map(row => row.category))];
-  const group = groups.includes(selected) ? selected : groups[0];
+  const group = groups.includes(selected) ? selected : currentAzkarGroup();
   const entries = rows.filter(row => row.category === group);
   const counts = azkarDay();
+  const finished = row => (counts[row.id] || 0) >= row.targetCount;
+  const open = entries.find(row => row.id === current)?.id ?? entries.find(row => !finished(row))?.id ?? '';
   const [intro, closing] = azkarNotes[group] || [];
-  return page('الأذكار', 'وردك يُحفظ تلقائيًا لهذا اليوم.', `<div class="ritual-layout" data-azkar-date="${dateKey()}" data-azkar-group="${esc(group)}">
-    <nav class="tab-list" aria-label="أقسام الأذكار">${groups.map(title =>
-      `<a class="pill${title === group ? ' selected' : ''}" href="${href('azkar/' + encodeURIComponent(title))}" ${title === group ? 'aria-current="page"' : ''}>${title}</a>`).join('')}</nav>
-    <section class="panel pad azkar-summary"><div class="panel-heading"><div>
-      <h2>الأذكار المكتملة</h2><strong data-azkar-progress aria-live="polite">${azkarProgressText(entries, counts)}</strong></div>
-      <button type="button" class="button secondary" data-action="azkar-reset">${icon('reset')}إعادة الضبط</button></div>
-      ${intro ? `<p class="small">${intro}</p>` : ''}
-      ${group === 'أذكار بعد الصلاة' ? `<p class="small">ورد السور ثلاث مرات في
-        ${link('azkar/' + encodeURIComponent('أذكار الصباح'), 'أذكار الصباح', 'text-button')} و${link('azkar/' + encodeURIComponent('أذكار المساء'), 'أذكار المساء', 'text-button')}.</p>` : ''}
-    </section>
-    ${entries.map(row => {
+  const symbols = { 'أذكار الصباح': 'sunrise', 'أذكار المساء': 'sunset', 'أذكار بعد الصلاة': 'beads', 'أذكار النوم': 'moon' };
+  return page('الأذكار', '', `<div class="ritual-layout" data-azkar-date="${dateKey()}" data-azkar-group="${esc(group)}">
+    <nav class="chip-row" aria-label="أقسام الأذكار">${groups.map(title =>
+      `<a class="chip" href="${href('azkar/' + encodeURIComponent(title))}" ${title === group ? 'aria-current="page"' : ''}>${icon(symbols[title] || 'spark')}${title.replace('أذكار ', '')}</a>`).join('')}</nav>
+    <div class="azkar-status">${action('azkar-previous', 'الذكر السابق', 'next', '', 'icon-button plain')}<strong data-azkar-position></strong><span data-azkar-progress aria-live="polite">أتممت ${azkarProgressText(entries, counts)}</span></div>
+    <div class="azkar-segments" data-azkar-segments aria-hidden="true">${entries.map(row => `<i data-id="${row.id}"></i>`).join('')}</div>
+    <div class="azkar-deck" data-azkar-deck data-mode="${list ? 'list' : 'one'}" data-current="${open}">
+    ${entries.map((row, index) => {
       const count = counts[row.id] || 0;
-      return `${row.id === 'ps-6' ? `<section class="panel pad azkar-summary">
-        <div class="panel-heading"><h2>المسبحة الإلكترونية</h2><strong data-prayer-tasbih aria-live="polite">${prayerTasbihText(counts)}</strong></div></section>` : ''}
-      <article class="panel pad azkar-card" id="zikr-${row.id}"><div class="section-header"><h2>${esc(row.title)}</h2>${mark("zikr-" + row.id)}</div>
-      <p class="hadith-text">${esc(row.text)}</p><p class="credit">${esc(row.publisherId ? row.source.split('https://')[0] : row.source)}
-      ${row.publisherId ? `<a href="https://hadeethenc.com/ar/browse/hadith/${Number(row.publisherId)}" target="_blank" rel="noopener">المصدر</a>` : ''}</p>
-      <div class="actions">${action("azkar-undo", "تراجع عن آخر عدّة", "minus", `data-id="${row.id}" ${count ? "" : "disabled"}`)}<span class="small"><bdi>${arNum(count)} / ${arNum(row.targetCount)}</bdi></span>
-      <button type="button" class="button" data-action="azkar-count" data-id="${row.id}" ${count >= row.targetCount ? 'disabled' : ''}>
-        ${icon(count >= row.targetCount ? 'check' : 'plus')}${count >= row.targetCount ? 'اكتمل' : 'تمّت القراءة'}</button></div></article>`;
+      return `<article class="card azkar-card" id="zikr-${row.id}" data-zikr="${row.id}" data-goal="${row.targetCount}">
+        <div class="panel-heading"><h2>${esc(row.title)}</h2>${mark('zikr-' + row.id)}</div>
+        ${intro && index === 0 ? `<p class="small azkar-intro">${intro}</p>` : ''}
+        ${/^ps-[678]$/.test(row.id) ? `<p class="small azkar-intro">مجموع التسبيح: <bdi data-prayer-tasbih>${prayerTasbihText(counts)}</bdi></p>` : ''}
+        <p class="devotional">${esc(row.text)}</p>
+        <details class="azkar-source"><summary>المصدر</summary><p class="credit">${esc(row.publisherId ? row.source.split('https://')[0] : row.source)}
+          ${row.publisherId ? `<a href="https://hadeethenc.com/ar/browse/hadith/${Number(row.publisherId)}" target="_blank" rel="noopener">الموسوعة الحديثية</a>` : ''}</p></details>
+        <div class="azkar-controls">${action('azkar-undo', 'تراجع عن آخر عدّة', 'undo', `data-id="${row.id}" ${count ? '' : 'disabled'}`, 'icon-button plain')}
+          <button type="button" class="count-ring" data-action="azkar-count" data-id="${row.id}" ${finished(row) ? 'disabled' : ''}
+            aria-label="عدّ، ${arNum(count)} من ${arNum(row.targetCount)}">${ring(count, row.targetCount)}<strong><bdi>${arNum(count)}</bdi></strong><small>من ${arNum(row.targetCount)}</small></button>
+          ${action('azkar-next', 'الذكر التالي', 'chevron', '', 'icon-button plain step')}</div>
+      </article>`;
     }).join('')}
-    ${closing ? `<aside class="panel pad"><h2>دعاء عام</h2><p>${closing}</p></aside>` : ''}
+      <section class="azkar-finished" data-azkar-finished><span class="arch large">${icon('check')}</span><h2>أتممت ${group}</h2><p>تقبّل الله منك</p>
+        ${closing ? `<div class="card pad"><strong>دعاء عام</strong><p>${closing}</p></div>` : ''}
+        <button type="button" class="button secondary" data-action="azkar-reset">${icon('reset')}البدء من جديد</button></section>
+    </div>
     <p class="credit">${group === 'أذكار بعد الصلاة'
       ? '<a href="https://ibnbaz.org/fatwas/15999/" target="_blank" rel="noopener">كيفية الذكر بعد الفريضة</a>'
       : group !== 'أذكار النوم' ? '<a href="https://risala.prh.gov.sa/en/content/51" target="_blank" rel="noopener">حصن المسلم</a>' : ''}</p>
-    ${quranCredit}</div>`);
+    ${quranCredit}</div>`, '',
+    `${link('tasbih', 'التسبيح', 'chip', 'beads')}
+     ${action('azkar-list', list ? 'عرض ذكر واحد' : 'عرض القائمة', list ? 'card' : 'list', `aria-pressed="${list}"`, 'icon-button plain')}`);
+}
+
+/** The saved number is the running total; a round is one full goal. */
+export function tasbihRound({ count, goal } = state.tasbih) {
+  return { shown: count ? (count - 1) % goal + 1 : 0, rounds: Math.floor(count / goal) };
 }
 
 export function tasbih() {
   const { phrase, count, goal } = state.tasbih;
   const selected = (phrases.find(item => item[0] === phrase) || phrases[0])[2];
-  return page('التسبيح', 'اختر الذكر واضغط العدّاد مع كل تسبيحة.', `<div class="ritual-layout">
-    <div class="tab-list" aria-label="الأذكار">${phrases.map(([key, title]) => `<button class="pill" type="button"
+  const { shown, rounds } = tasbihRound();
+  return page('التسبيح', '', `<div class="ritual-layout tasbih">
+    <div class="chip-row" role="group" aria-label="الأذكار">${phrases.map(([key, title]) => `<button class="chip" type="button"
       data-action="phrase" data-key="${key}" aria-pressed="${phrase === key}">${title}</button>`).join('')}</div>
-    <div class="panel pad tasbih-panel"><button class="counter-arc" type="button" data-action="count" aria-label="زيادة عداد التسبيح">
-    <span>${selected}</span><strong data-counter>${arNum(count)}</strong><small data-target>الهدف ${arNum(goal)}</small></button>
-    <progress max="${goal}" value="${Math.min(count, goal)}" aria-label="التقدّم نحو الهدف"></progress>
-    <p data-remaining class="small" role="status">${remainingCount()}</p>
-    <div class="counter-actions">${action('decrement', 'إنقاص العداد', 'minus', count ? '' : 'disabled')}
-      ${action('reset-count', 'إعادة العداد للصفر', 'reset', count ? '' : 'disabled')}<button type="button" class="button secondary" data-action="goal">تعديل الهدف</button></div></div>
-    </div>`);
+    <p class="devotional tasbih-phrase">${selected}</p>
+    <button class="count-ring large" type="button" data-action="count" aria-label="زيادة عداد التسبيح">${ring(shown, goal)}
+      <strong data-counter>${arNum(shown)}</strong><small data-target>من ${arNum(goal)}</small></button>
+    <div class="tasbih-row"><button type="button" class="text-button" data-action="decrement" ${count ? '' : 'disabled'}>${icon('undo')}تراجع</button>
+      <strong data-rounds role="status">الجولات: ${arNum(rounds)}</strong>
+      <button type="button" class="text-button" data-action="reset-count" ${count ? '' : 'disabled'}>${icon('reset')}تصفير</button></div>
+    <div data-goals>${goalChoices()}</div>
+    <p class="small" data-total>المجموع: ${arNum(count)}</p></div>`, 'azkar');
 }
 
-export function remainingCount() {
-  const left = state.tasbih.goal - state.tasbih.count;
-  return left > 0 ? 'المتبقي للهدف · ' + arNum(left) : 'أتممت الهدف';
+export function goalChoices() {
+  const { goal } = state.tasbih;
+  const custom = ![33, 99, 100].includes(goal);
+  return `<div class="segments" role="group" aria-label="الهدف">${[33, 99, 100].map(value =>
+    `<button type="button" data-action="set-goal" data-value="${value}" aria-pressed="${value === goal}">${arNum(value)}</button>`).join('')}
+    <button type="button" data-action="goal" aria-pressed="${custom}">${custom ? arNum(goal) : 'هدف آخر'}</button></div>`;
 }
+
+const winds = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
+export const windName = degrees => winds[Math.round(degrees / 45) % 8];
+
+/**
+ * What to tell the person holding the phone. [turn] is positive to the right, within ±180.
+ * Browsers rarely report how accurate the compass is, so alignment is confirmed only when [exact].
+ */
+export function qiblaGuidance(turn, exact) {
+  const degrees = Math.round(Math.abs(turn));
+  if (exact && degrees <= 4) return ['أنت باتجاه القبلة', 'ثبّت الهاتف وابدأ صلاتك', true];
+  if (degrees <= (exact ? 4 : 10)) return ['القبلة أمامك تقريبًا', 'طابق الاتجاه مع علامة تعرفها حولك', false];
+  return [`استدر ${turn > 0 ? 'يمينًا' : 'يسارًا'} ${arNum(degrees)}°`,
+    degrees > 120 ? 'القبلة خلفك تقريبًا' : degrees > 45 ? 'القبلة إلى جانبك' : 'اقتربت، تابع ببطء', false];
+}
+
+function qiblaDial(direction) {
+  const point = (angle, radius) => {
+    const a = angle * Math.PI / 180;
+    return [150 + radius * Math.sin(a), 150 - radius * Math.cos(a)].map(value => value.toFixed(1));
+  };
+  const marks = Array.from({ length: 60 }, (_, index) => {
+    const [from, to] = [point(index * 6, 126), point(index * 6, index % 15 ? index % 5 ? 121 : 117 : 113)];
+    return `<path class="${index % 5 ? 'minor' : ''}" d="M${from.join(' ')}L${to.join(' ')}"/>`;
+  }).join('');
+  const letters = [['ش', 0], ['ق', 90], ['ج', 180], ['غ', 270]].map(([letter, angle]) => {
+    const [x, y] = point(angle, 84);
+    return `<g transform="translate(${x} ${y})"><text class="upright" y="6">${letter}</text></g>`;
+  }).join('');
+  return `<svg class="dial" data-dial viewBox="0 0 300 300" role="img" aria-label="القبلة على ${arNum(Math.round(direction) % 360)} درجة من الشمال">
+    <circle class="dial-halo" cx="150" cy="150" r="148"/><circle class="dial-face" cx="150" cy="150" r="136"/>
+    <g class="rose">${marks}${letters}
+      <g transform="rotate(${direction.toFixed(2)} 150 150)"><path class="qibla-line" d="M150 84V130"/>
+        <g transform="translate(150 32) scale(1.3)"><path class="kaaba" d="M-11-10h22v20h-22z"/><path class="kaaba-band" d="M-11-4h22v4h-22z"/></g></g></g>
+    <path class="dial-pointer" d="M150 3l10 17h-20z"/><circle class="dial-hub" cx="150" cy="150" r="7"/></svg>`;
+}
+
+export function qiblaWords(title, hint) {
+  return `<strong>${title}</strong><span>${hint}</span>`;
+}
+
+export const qiblaAtRest = direction => qiblaWords(`القبلة على ${arNum(Math.round(direction) % 360)}° من الشمال`,
+  `جهة ${windName(direction)}. مع عقارب الساعة من الشمال الحقيقي.`);
 
 export function qibla() {
+  const place = cityButton('chip city-chip', 'من ');
+  if (isByKaaba()) {
+    return page('القبلة', '', `<div class="ritual-layout qibla"><div class="card qibla-say">${qiblaWords('أنت عند المسجد الحرام',
+      'اتجه إلى الكعبة نفسها. في بقية مكة المكرمة استخدم موقعك الدقيق لحساب الاتجاه.')}</div>${place}</div>`, 'prayer');
+  }
   const direction = bearing();
-  return page('اتجاه القبلة', 'الاتجاه من الشمال الحقيقي في اتجاه عقارب الساعة.', `<div class="panel pad compass-panel">
-    ${cityButton('button secondary')}
-    <div class="compass-face" aria-hidden="true">
-      <span class="north">ش</span><span class="east">شرق</span><span class="south">ج</span><span class="west">غرب</span>
-      <div class="compass-needle" data-bearing="${direction}"></div></div>
-    <h2>${arNum(Math.round(direction) % 360)}°</h2><p class="small" id="compass-status">حاذِ الشمال في الرسم مع الشمال الحقيقي لقراءة الاتجاه.</p>
-    <div class="counter-actions"><button type="button" class="button secondary" data-action="compass">استخدام بوصلة الجهاز</button></div>
-    </div>`);
+  return page('القبلة', '', `<div class="ritual-layout qibla" data-bearing="${direction}">
+    <div class="card qibla-say" data-qibla-say>${qiblaAtRest(direction)}</div>
+    ${qiblaDial(direction)}
+    <p class="dial-legend"><span class="legend-kaaba" aria-hidden="true"></span>علامة الكعبة تدل على القبلة، والسهم العلوي هو <span data-dial-top>الشمال</span>.</p>
+    <div class="qibla-actions"><button type="button" class="button" data-action="compass" aria-pressed="false">استخدام بوصلة الجهاز</button>${place}</div>
+    <p class="small" id="compass-status" role="status">على الهاتف، شغّل البوصلة لنقول لك كيف تستدير.</p></div>`, 'prayer');
 }
 
 export function cityForm() {
@@ -432,20 +590,30 @@ function calculationFields() {
 }
 
 export function settings() {
-  return page('حسابي والإعدادات', 'تُحفظ تفضيلاتك ومتابعتك في هذا المتصفح.', `<div class="ritual-layout">
-    <form class="panel pad" data-form="settings">
-      <div class="form-row"><label for="display-name">الاسم المعروض</label>
-        <input id="display-name" class="field" maxlength="35" value="${esc(state.name)}" placeholder="اسمك"></div>
-      <div class="form-row"><label for="scale-field">حجم خط الواجهة</label><select id="scale-field" class="field">
-        ${[100, 110, 125].map(size => `<option value="${size}" ${state.scale === size ? 'selected' : ''}>${arNum(size)}٪</option>`).join('')}</select></div>
-      <div class="form-row"><label for="theme-field">المظهر</label><select id="theme-field" class="field">
-        <option value="light" ${state.theme === 'light' ? 'selected' : ''}>فاتح</option><option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>داكن</option></select></div>
-      ${calculationFields()}
-      <div class="form-actions"><button class="button" type="submit">حفظ التفضيلات</button></div>
-    </form><div><section class="panel pad"><div class="panel-heading"><h2>الموقع</h2>${cityButton('button secondary')}</div></section>
-    <section class="panel pad"><div class="panel-heading"><h2>عن إحسان</h2>
-      <button type="button" class="text-button" data-action="about">معلومات الإصدار</button></div></section></div>
-    </div>`);
+  const row = (attrs, symbol, title, detail, tag = 'a') => `<${tag} class="row-link" ${attrs}>${icon(symbol)}<span><strong>${title}</strong>
+    ${detail ? `<small>${detail}</small>` : ''}</span>${icon('chevron', 'row-end')}</${tag}>`;
+  const button = (id, ...rest) => row(`type="button" data-action="${id}"`, ...rest, 'button');
+  const saved = Object.keys(state.favorites).length;
+  return page('حسابي', '', `<div class="settings-layout"><div>
+    <form class="card pad profile-card" data-form="settings"><span class="avatar">${icon('user')}</span>
+      <div class="form-row"><label for="display-name">الاسم</label>
+        <div class="inline-field"><input id="display-name" class="field" maxlength="35" value="${esc(state.name)}" placeholder="أضف اسمك إن أحببت" autocomplete="off">
+        <button class="button secondary" type="submit">حفظ</button></div></div></form>
+    <section class="card pad privacy-note">${icon('shield')}<div><h2>بياناتك في هذا المتصفح</h2>
+      <p class="small">سجلك وعدّاداتك ومحفوظاتك محفوظة هنا فقط. مسح بيانات المتصفح يحذفها.</p></div></section>
+    <section class="card pad"><h2>المظهر</h2>${segments('set-theme', 'المظهر', [['light', 'فاتح'], ['dark', 'داكن'], ['system', 'حسب النظام']], state.theme)}</section>
+    <section class="card pad"><h2>حجم النص</h2>${segments('set-scale', 'حجم النص', [[100, 'عادي'], [110, 'كبير'], [125, 'أكبر']], state.scale)}
+      <p class="devotional sample">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p></section></div>
+    <div><section class="card rows">
+      ${button('city', 'pin', 'الموقع', esc(currentCity().name))}
+      ${row(`href="${href('prayer')}"`, 'clock', 'مواقيت الصلاة', methods[calculationMethod(currentCity())])}
+      ${row(`href="${href('prayer/log')}"`, 'calendar', 'سجل الصلاة', 'آخر سبعة أيام')}
+      ${row(`href="${href('favorites')}"`, 'bookmark', 'المحفوظات', saved ? `عدد المحفوظات: ${arNum(saved)}` : 'الآيات والأذكار التي تحفظها')}
+      ${row(`href="${href('community')}"`, 'heart', 'مجتمع إحسان', 'دفتر مبادراتك للخير')}</section>
+    <section class="card rows">
+      ${button('privacy', 'lock', 'الخصوصية', 'ما الذي نحفظه وأين')}
+      ${button('sources', 'scroll', 'مصادر المحتوى والتراخيص', '')}
+      ${button('about', 'info', 'معلومات الإصدار', '')}</section></div></div>`);
 }
 
 export function calendar(year, month) {
@@ -464,13 +632,13 @@ export function calendar(year, month) {
     cells.push(`<button type="button" data-action="calendar-day" data-date="${date.toISOString().slice(0, 10)}" class="day${isToday ? ' today' : ''}" ${isToday ? 'aria-current="date"' : ''}><strong>${arNum(day)}</strong>
       <small title="${hijri(date, 'UTC')}">${hijri(date, 'UTC', { day: 'numeric', month: 'short' }).replace(/ هـ/g, '')}</small></button>`);
   }
-  return page('التقويم الهجري', 'التاريخ الهجري حسب تقويم أم القرى وقد يختلف بحسب رؤية الهلال.', `<div class="panel pad ritual-layout">
+  return page('التقويم الهجري', 'التاريخ الهجري حسب تقويم أم القرى وقد يختلف بحسب رؤية الهلال.', `<div class="card pad calendar-card">
     <div class="section-header"><span class="small">اختر يومًا لعرض مواقيت الصلاة</span>${link("calendar", "اليوم", "text-button")}</div>
     <div class="calendar-head">${previous.getUTCFullYear() >= 1900 ? link(monthRoute(previous), 'السابق', 'button secondary') : '<span></span>'}
     <div class="calendar-label"><strong>${title}</strong><small class="muted">${hijri(first, 'UTC')} – ${hijri(last, 'UTC')}</small></div>
     ${next.getUTCFullYear() <= 2199 ? link(monthRoute(next), 'التالي', 'button secondary') : '<span></span>'}</div>
     <div class="calendar-grid">${['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
-      .map(day => `<strong class="day-title">${day}</strong>`).join('')}${cells.join('')}</div></div>`);
+      .map(day => `<strong class="day-title">${day}</strong>`).join('')}${cells.join('')}</div></div>`, 'prayer');
 }
 
 const hadithCredit = '<p class="credit">المصدر <a href="https://hadeethenc.com/ar/" target="_blank" rel="noopener">الموسوعة الحديثية HadeethEnc</a> · <a href="/assets/licenses/HadeethEnc-ar-v1.7.0-NOTICE.txt" target="_blank">بيانات الإصدار</a></p>';
@@ -488,11 +656,11 @@ export function hadithRows(rows, query = '', limit = 18) {
 
 export function hadithIndex(rows) {
   return page('الأحاديث النبوية', `${arNum(rows.length)} حديثًا مع التخريج والشرح`,
-    `${filterBox('hadith', 'ابحث في عناوين الأحاديث والتخريج')}<div class="list-grid single" id="filtered">${hadithRows(rows)}</div>${hadithCredit}`);
+    `${filterBox('hadith', 'ابحث في عناوين الأحاديث والتخريج')}<div class="list-grid single" id="filtered">${hadithRows(rows)}</div>${hadithCredit}`, 'services');
 }
 
 export function hadithDetail(row) {
-  return page('الحديث النبوي', '', `<article class="panel pad">
+  return page('الحديث النبوي', '', `<article class="card pad">
     <div class="section-header"><strong>${esc(row.grade)} · ${esc(row.takhrij)}</strong>${mark('hadith-' + row.id)}</div>
     <p class="hadith-text">${esc(row.hadith_text)}</p>
     <details open><summary>الشرح</summary><p class="detail-copy">${esc(row.explanation)}</p></details>
@@ -504,7 +672,7 @@ export function hadithDetail(row) {
 export function duaRows(rows, query = '') {
   const match = matcher(query);
   return rows.filter(row => match(row.title, row.category, row.text, row.reference, row.source)).map(row => `
-    <article class="panel pad"><div class="section-header"><div><h2>${esc(row.title)}</h2><span class="small">${esc(row.category)}</span></div>
+    <article class="card pad"><div class="section-header"><div><h2>${esc(row.title)}</h2><span class="small">${esc(row.category)}</span></div>
     ${mark('dua-' + row.id)}</div>
     <p class="${row.category === 'أدعية قرآنية' ? 'quran-text' : 'hadith-text'}">${esc(row.text)}</p>
     <p class="credit">${esc(row.reference || row.source)}</p></article>`).join('') || empty('لم يُعثر على دعاء يطابق البحث.');
@@ -514,20 +682,20 @@ export function duas(rows, selected) {
   const single = rows.find(row => String(row.id) === selected);
   return page('الأدعية', 'أدعية من القرآن والسنة مع مراجعها.', single
     ? duaRows([single]) + quranCredit
-    : `${filterBox('duas', 'ابحث عن دعاء')}<div id="filtered">${duaRows(rows)}</div>${quranCredit}`, single ? 'duas' : '');
+    : `${filterBox('duas', 'ابحث عن دعاء')}<div id="filtered" class="card-grid">${duaRows(rows)}</div>${quranCredit}`, single ? 'duas' : 'services');
 }
 
 export function nameRows(rows, query = '') {
   const match = matcher(query);
-  return rows.filter(row => match(row.name, row.explanation, row.transliteration, row.id)).map(row => `<article class="panel pad name-card">
+  return rows.filter(row => match(row.name, row.explanation, row.transliteration, row.id)).map(row => `<article class="card pad name-card">
     <div class="section-header"><span class="small">${arNum(row.id)}</span>${mark("asma-" + row.id)}</div><h2>${esc(row.name)}</h2><p>${esc(row.explanation)}</p></article>`).join('') || empty('لم يُعثر على اسم يطابق البحث.');
 }
 
 export function asma(rows, selected) {
   const single = rows.find(row => String(row.id) === selected);
   if (single) return page('أسماء الله الحسنى', '', nameRows([single]), 'asma');
-  return page('أسماء الله الحسنى', 'الأسماء ومعانيها كما وردت في مكتبة إحسان.',
-    `${filterBox('asma', 'ابحث في الأسماء')}<div id="filtered" class="names-grid">${nameRows(rows)}</div>`);
+  return page('أسماء الله الحسنى', '',
+    `${filterBox('asma', 'ابحث في الأسماء')}<div id="filtered" class="names-grid">${nameRows(rows)}</div>`, 'services');
 }
 
 export const channels = [
@@ -536,7 +704,7 @@ export const channels = [
   ];
 export function live() {
   return page('بث الحرمين', 'شاهد البث عبر القنوات الرسمية.', `<div class="stream-grid">${channels.map(([name, city, image, alt, channel]) =>
-    `<article class="panel stream-card" id="stream-${channel}"><img width="960" height="540" src="${asset + image}" alt="${alt}">
+    `<article class="card stream-card" id="stream-${channel}"><img width="960" height="540" src="${asset + image}" alt="${alt}">
     <div class="pad"><div class="section-header"><h2>${name}</h2>${mark("live-" + channel)}</div><p class="muted">${city}</p>
     <a class="button" href="https://www.youtube.com/channel/${channel}/live" target="_blank" rel="noopener">افتح البث في يوتيوب ${icon('external')}</a>
     </div></article>`).join('')}</div>
@@ -544,26 +712,26 @@ export function live() {
     <p class="credit stream-credits">صور البطاقات بعد قصّها وتغيير حجمها.
       <a href="https://commons.wikimedia.org/wiki/File:View_of_the_courtyard_of_the_Great_Mosque_of_Mecca,_Saudi_Arabia_(3).jpg" target="_blank" rel="noopener">المسجد الحرام · Richard Mortel</a>
       (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>)،
-      <a href="https://commons.wikimedia.org/wiki/File:Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg" target="_blank" rel="noopener">المسجد النبوي · TheHadiRahim · CC0</a>.</p>`);
+      <a href="https://commons.wikimedia.org/wiki/File:Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg" target="_blank" rel="noopener">المسجد النبوي · TheHadiRahim · CC0</a>.</p>`, 'services');
 }
 
 export function community() {
   const entries = Object.entries(state.journal).filter(([key]) => /^\d+$/.test(key));
   const complete = entries.filter(([, item]) => item.done).length;
-  return page('مجتمع إحسان', 'دوّن مبادرات الخير وتابعها في دفتر شخصي على هذا المتصفح.', `<div class="panel pad">
+  return page('مجتمع إحسان', 'دوّن مبادرات الخير وتابعها في دفتر شخصي على هذا المتصفح.', `<div class="card pad">
     <div class="section-header"><h2>مبادراتي</h2><button type="button" class="button" data-action="new-initiative">${icon('plus')}إضافة مبادرة</button></div>
-    ${entries.length ? `<p class="small">المنجزة · ${arNum(complete)} من ${arNum(entries.length)}</p><progress value="${complete}" max="${entries.length}" aria-label="المبادرات المنجزة"></progress>` : ""}
+    ${entries.length ? `<p class="small">المنجزة: ${arNum(complete)} من ${arNum(entries.length)}</p><progress value="${complete}" max="${entries.length}" aria-label="المبادرات المنجزة"></progress>` : ""}
     ${entries.sort(([a], [b]) => Number(b) - Number(a)).map(([id, item]) => `<div class="list-row initiative-row">
       <div class="row-link">${tile(item.done ? 'check' : 'heart')}<div><strong>${esc(item.title)}</strong><small>${esc(item.details)}</small></div></div>
       <div class="actions">${action("edit-initiative", "تعديل المبادرة", "edit", `data-key="${id}"`)}
       ${action('initiative-done', item.done ? 'إعادة فتح المبادرة' : 'إتمام المبادرة', 'check', `data-key="${id}" aria-pressed="${item.done}"`)}
       ${action('initiative-remove', 'حذف المبادرة', 'trash', `data-key="${id}"`)}</div></div>`).join('') || empty('أضف مبادرتك الأولى.')}
-    </div>`);
+    </div>`, 'settings');
 }
 
 export function favorites() {
   return page('المحفوظات', 'ارجع إلى ما حفظته من المكتبة والأذكار وبث الحرمين.',
-    filterBox('favorites', 'ابحث في المحفوظات') + '<div class="list-grid single" id="filtered">' + favoriteRows() + '</div>');
+    filterBox('favorites', 'ابحث في المحفوظات') + '<div class="list-grid single" id="filtered">' + favoriteRows() + '</div>', 'settings');
 }
 
 export function favoriteRows(_, query = '') {

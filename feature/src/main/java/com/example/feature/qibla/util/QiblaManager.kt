@@ -29,6 +29,14 @@ class QiblaManager(private val context: Context) : SensorEventListener {
     // declination correction (magnetic -> true)
     private var declination: Float = 0f
 
+    // Earth's field where the user is, in microtesla. Zero until a location is known.
+    private var expectedField = 0f
+
+    /** True while something magnetic nearby, or a badly uncalibrated sensor, makes any heading meaningless. */
+    @Volatile
+    var isFieldDisturbed: Boolean = false
+        private set
+
     private var onRotationChanged: ((Float) -> Unit)? = null
 
     // sensor accuracy flow
@@ -60,9 +68,11 @@ class QiblaManager(private val context: Context) : SensorEventListener {
     fun getAccuracyFlow(): Flow<Int> = accuracyFlow.asStateFlow()
 
     fun updateDeclinationFromLocation(lat: Double, lng: Double, alt: Double = 0.0) {
-        declination = android.hardware.GeomagneticField(
+        val field = android.hardware.GeomagneticField(
             lat.toFloat(), lng.toFloat(), alt.toFloat(), System.currentTimeMillis()
-        ).declination
+        )
+        declination = field.declination
+        expectedField = field.fieldStrength / 1000f
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -76,6 +86,7 @@ class QiblaManager(private val context: Context) : SensorEventListener {
             magneticAt = event.timestamp
             accuracyFlow.value = event.accuracy
             geomagnetic = event.values.copyOf()
+            isFieldDisturbed = isMagneticFieldDisturbed(geomagnetic, expectedField)
         }
 
         // Samples from just one functioning sensor must never keep an old heading alive.
@@ -143,6 +154,13 @@ class QiblaManager(private val context: Context) : SensorEventListener {
     companion object {
         private const val KAABA_LAT = 21.4225
         private const val KAABA_LNG = 39.8262
+
+        /** Compares the measured field strength with the one expected here; both in microtesla. */
+        internal fun isMagneticFieldDisturbed(measured: FloatArray, expected: Float): Boolean {
+            if (expected <= 0f || measured.size < 3) return false
+            val strength = sqrt(measured[0] * measured[0] + measured[1] * measured[1] + measured[2] * measured[2])
+            return strength < expected * 0.5f || strength > expected * 1.6f
+        }
 
         fun calculateQiblaDirection(userLat: Double, userLng: Double): Float {
             val phi1 = Math.toRadians(userLat)

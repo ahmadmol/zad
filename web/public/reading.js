@@ -44,7 +44,7 @@ export function pageForVerse(starts, surah, ayah) {
 }
 
 export function positionLabel(ayah, page) {
-  return `${page ? 'الصفحة ' + arNum(page) + ' · ' : ''}الآية ${arNum(ayah)}`;
+  return `${page ? 'الصفحة ' + arNum(page) + '، ' : ''}الآية ${arNum(ayah)}`;
 }
 
 export function trackReading(reader, chapter, starts, initial) {

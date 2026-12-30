@@ -111,10 +111,11 @@ fun QiblaScreen(
     val weak = uiState.hasCompassSensors && uiState.calibrationMessage != null
     var calibrating by rememberSaveable { mutableStateOf(false) }
     var offered by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(weak) {
-        if (!weak) calibrating = false
-        else if (!offered) {
-            // The first readings are often weak for a moment; ask for calibration only when they stay so.
+    LaunchedEffect(weak) { if (!weak) calibrating = false }
+    val blocked = weak && !uiState.hasFreshHeading
+    LaunchedEffect(blocked) {
+        if (blocked && !offered) {
+            // Interrupt only when no direction can be shown at all; an approximate one explains itself on screen.
             delay(WEAK_SENSOR_SHEET_DELAY_MS)
             offered = true
             calibrating = true
@@ -140,10 +141,11 @@ fun QiblaScreen(
                     val degrees = uiState.qiblaAngle.roundToInt().arabic()
                     QiblaStatus(
                         guidance = when {
-                            uiState.hasFreshHeading -> qiblaGuidance(qiblaTurn(uiState.compassRotation, uiState.qiblaAngle), uiState.isAligned)
+                            uiState.hasFreshHeading -> qiblaGuidance(qiblaTurn(uiState.compassRotation, uiState.qiblaAngle), uiState.isAligned, uiState.isApproximate)
                             else -> QiblaGuidance(
                                 stringResource(R.string.qibla_from_north, degrees),
                                 when {
+                                    uiState.isFieldDisturbed -> stringResource(R.string.qibla_field_disturbed)
                                     uiState.locationUnavailable -> stringResource(R.string.qibla_last_location)
                                     !uiState.hasCompassSensors -> stringResource(R.string.ui_qibla_screen_73867b94)
                                     else -> uiState.calibrationMessage ?: stringResource(R.string.qibla_waiting)
@@ -152,7 +154,11 @@ fun QiblaScreen(
                         },
                         aligned = uiState.isAligned
                     )
-                    // Without a trustworthy reading the dial would point somewhere, so it is not shown at all.
+                    if (uiState.isApproximate) Text(
+                        stringResource(if (weak) R.string.qibla_approximate else R.string.qibla_last_location),
+                        style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary, textAlign = TextAlign.Center
+                    )
+                    // With no reading, or a disturbed one, the dial would point anywhere, so it is not shown.
                     if (uiState.hasFreshHeading) QiblaCompass(
                         bearing = uiState.compassRotation,
                         qiblaDirection = uiState.qiblaAngle,
